@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const Book = require('../models/Book');
 
 async function connectDB() {
   const uri = process.env.MONGODB_URI;
@@ -8,6 +9,7 @@ async function connectDB() {
   }
 
   await mongoose.connect(uri);
+  await Book.init();
   console.log('Connected to MongoDB');
 }
 
