@@ -17,20 +17,3 @@ export async function createBook(book) {
 
   return data;
 }
-
-export async function getBooksHandler() {
-  const response = await fetch(`${API_BASE_URL}/api/books`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new Error(data?.message || 'Failed to fetch books.');
-  }
-
-  return data;
-}
