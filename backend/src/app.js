@@ -1,10 +1,10 @@
-const express = require('express');
-const booksRouter = require('./modules/books/books.routes');
+import express, { json } from 'express';
+import booksRouter from './modules/books/books.routes.js';
 
 const app = express();
 
-app.use(express.json());
+app.use(json());
 
 app.use('/api/books', booksRouter);
 
-module.exports = app;
+export default app;

@@ -1,10 +1,10 @@
-const express = require('express');
-const { createBookHandler, getBooksHandler } = require('./books.controller');
+import { Router } from 'express';
+import { createBookHandler, getBooksHandler } from './books.controller.js';
 
-const router = express.Router();
+const router = Router();
 
 router.post('/', createBookHandler);
 
 router.get('/', getBooksHandler);
 
-module.exports = router;
+export default router;

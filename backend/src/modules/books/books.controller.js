@@ -1,4 +1,4 @@
-const { createBook, getBooks } = require('./books.service');
+import { createBook, getBooks } from './books.service.js';
 
 async function createBookHandler(request, response) {
   try {
@@ -44,4 +44,4 @@ async function getBooksHandler(request, response) {
   }
 }
 
-module.exports = { createBookHandler, getBooksHandler };
+export { createBookHandler, getBooksHandler };

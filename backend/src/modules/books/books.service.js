@@ -1,4 +1,4 @@
-const Book = require('../../models/Book');
+import Book from '../../models/Book.js';
 
 async function createBook(bookData) {
   return Book.create(bookData);
@@ -8,4 +8,4 @@ async function getBooks() {
   return Book.find();
 }
 
-module.exports = { createBook, getBooks };
+export { createBook, getBooks };

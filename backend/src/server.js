@@ -1,6 +1,6 @@
-const { port } = require('./config/env');
-const { connectDB } = require('./config/db');
-const app = require('./app');
+import { port } from './config/env.js';
+import { connectDB } from './config/db.js';
+import app from './app.js';
 
 async function startServer() {
   await connectDB();
