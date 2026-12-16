@@ -4,4 +4,8 @@ async function createBook(bookData) {
   return Book.create(bookData);
 }
 
-module.exports = { createBook };
+async function getBooks() {
+  return Book.find();
+}
+
+module.exports = { createBook, getBooks };

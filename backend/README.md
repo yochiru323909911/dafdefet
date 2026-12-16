@@ -12,6 +12,6 @@ To run it by itself:
 npm run dev
 ```
 
-The basic health endpoint is available at `http://127.0.0.1:3001/api/health`.
+The basic health endpoint is available at `http://127.0.0.1:3001/api/`.
 MongoDB connects when the server starts; no extra health-check query is run.
 Copy `.env.example` to `.env` to override the default port.

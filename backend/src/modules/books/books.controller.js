@@ -1,4 +1,4 @@
-const { createBook } = require('./books.service');
+const { createBook, getBooks } = require('./books.service');
 
 async function createBookHandler(request, response) {
   try {
@@ -32,4 +32,16 @@ async function createBookHandler(request, response) {
   }
 }
 
-module.exports = { createBookHandler };
+async function getBooksHandler(request, response) {
+  try {
+    const books = await getBooks();
+    return response.status(200).json(books);
+  } catch (error) {
+    console.error('Failed to fetch books:', error);
+    return response.status(500).json({
+      message: 'Failed to fetch books.',
+    });
+  }
+}
+
+module.exports = { createBookHandler, getBooksHandler };

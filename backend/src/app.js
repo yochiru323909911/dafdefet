@@ -7,8 +7,4 @@ app.use(express.json());
 
 app.use('/api/books', booksRouter);
 
-app.get('/api/health', (request, response) => {
-  response.json({ message: 'Hello World from the Dafdafet API!' });
-});
-
 module.exports = app;
