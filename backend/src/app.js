@@ -1,11 +1,10 @@
-const express = require('express');
+import express, { json } from 'express';
+import booksRouter from './modules/books/books.routes.js';
 
 const app = express();
 
-app.use(express.json());
+app.use(json());
 
-app.get('/api/health', (request, response) => {
-  response.json({ message: 'Hello World from the Dafdafet API!' });
-});
+app.use('/api/books', booksRouter);
 
-module.exports = app;
+export default app;
