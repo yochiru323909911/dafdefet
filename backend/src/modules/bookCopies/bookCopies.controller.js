@@ -1,5 +1,5 @@
 
-import { createBookCopy } from './bookCopies.service.js';
+import { createBookCopy, getBookCopies } from './bookCopies.service.js';
 
 async function createBookCopyHandler(request, response) {
   try {
@@ -19,4 +19,17 @@ async function createBookCopyHandler(request, response) {
   }
 }
 
-export { createBookCopyHandler };
+async function getBookCopiesHandler(request, response) {
+  try {
+    const bookId = request.params.id || request.params.bookId;
+    const bookCopies = await getBookCopies(bookId);
+    return response.status(200).json(bookCopies);
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return response.status(400).json({ message: 'Invalid book id.' });
+    } 
+    return response.status(400).json({ message: error.message });
+  }
+}
+
+export { createBookCopyHandler, getBookCopiesHandler };

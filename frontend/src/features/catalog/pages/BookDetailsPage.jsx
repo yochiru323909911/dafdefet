@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { getBookById } from '../catalog.api.js'
+import CopyList from '../components/CopyList.jsx'
 
 const BookDetailsPage = () => {
   const { id } = useParams()
@@ -27,11 +28,12 @@ const BookDetailsPage = () => {
       {loading ? (
         <p>טוען פרטי ספר...</p>
       ) : book ? (
-        <div>
+        <>
           <h1>{book.title}</h1>
           <p>{book.author}</p>
           <p>{book.description}</p>
-        </div>
+          <CopyList bookId={id} />
+        </>
       ) : (
         <p>ספר לא קיים</p>
       )}

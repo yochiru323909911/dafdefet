@@ -25,4 +25,12 @@ async function createBookCopy(bookId, copyData = {}) {
   return BookCopy.create(copy);
 }
 
-export { createBookCopy };
+async function getBookCopies(bookId) {
+  if (!mongoose.isValidObjectId(bookId)) {
+    throw new Error('Invalid book id.');
+  }
+
+  return BookCopy.find({ bookId });
+}
+
+export { createBookCopy, getBookCopies };

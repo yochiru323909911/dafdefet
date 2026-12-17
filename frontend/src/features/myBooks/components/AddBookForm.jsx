@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BOOK_COPY_CONDITIONS } from '../../../utils/constants.js';
 
 const initialValues = {
   title: '',
@@ -48,10 +49,9 @@ export default function AddBookForm({
           <label>
             מצב העותק
             <select name="condition" value={values.condition} onChange={update}>
-              <option value="new">חדש</option>
-              <option value="good">טוב</option>
-              <option value="fair">סביר</option>
-              <option value="poor">ישן / פגום</option>
+              {Object.entries(BOOK_COPY_CONDITIONS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
             </select>
           </label>
           <button type="submit" disabled={loading}>
@@ -94,10 +94,9 @@ export default function AddBookForm({
       <label>
         מצב העותק
         <select name="condition" value={values.condition} onChange={update}>
-          <option value="new">חדש</option>
-          <option value="good">טוב</option>
-          <option value="fair">סביר</option>
-          <option value="poor">ישן / פגום</option>
+          {Object.entries(BOOK_COPY_CONDITIONS).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
         </select>
       </label>
 

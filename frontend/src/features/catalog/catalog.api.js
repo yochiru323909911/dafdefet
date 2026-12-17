@@ -87,3 +87,17 @@ export async function getGenres() {
   }
   return data;
 }
+
+export async function getBookCopies(bookId) {
+  const response = await fetch(`${API_BASE_URL}/api/books/${bookId}/copies`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'Failed to fetch book copies.');
+  }
+  return data;
+}
