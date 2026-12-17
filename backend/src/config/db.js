@@ -8,7 +8,9 @@ async function connectDB() {
   }
 
   const encodedUri = encodeMongoCredentials(uri);
-  await connect(encodedUri);
+  await connect(encodedUri, {
+    dbName: 'dafdefet'
+  });
   console.log('Connected to MongoDB');
 }
 
