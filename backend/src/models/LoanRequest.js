@@ -1,7 +1,13 @@
 import mongoose from 'mongoose'
 const loanRequestSchema=new mongoose.Schema({
-bookCopyId:ObjectId,
-borrowerId:ObjectId,
+bookCopyId:{
+  type:mongoose.Schema.Types.ObjectId,
+  ref:"BookCopy"
+},
+borrowerId:{
+  type:mongoose.Schema.Types.ObjectId,
+  ref:"User"
+},
 status:{
     type:String,
     enum:[
