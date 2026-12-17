@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getBooksHandler } from '../catalog.api.js'
-import { BookFilters } from '../components/BookFilters.jsx'
+import BookFilters from '../components/BookFilters.jsx'
+import BookCard from '../components/BookCard.jsx'
 
 const CatalogPage = () => {
   const [books, setBooks] = useState([])
@@ -40,7 +41,7 @@ const CatalogPage = () => {
       ) : filteredBooks?.length > 0 ? (
         <ul>
           {filteredBooks.map((book) => (
-            <li key={book.id}>{book.title}</li>
+            <BookCard key={book.id} book={book}/>
           ))}
         </ul>
       ) : (
