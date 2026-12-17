@@ -12,12 +12,14 @@ const bookSchema = new mongoose.Schema(
       trim: true,
     },
     category: {
-      type: String,
-      trim: true,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Category',
+      required: true,
     },
     genre: {
-      type: String,
-      trim: true,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Genre',
+      required: true,
     },
   },
   {

@@ -1,7 +1,6 @@
 import { API_BASE_URL } from '../../services/api';
 
 export async function getBooksHandler() {
-    console.log('API_BASE_URL', API_BASE_URL);
   const response = await fetch(`${API_BASE_URL}/api/books`, {
     method: 'GET',
     headers: {
@@ -15,5 +14,90 @@ export async function getBooksHandler() {
     throw new Error(data?.message || 'Failed to fetch books.');
   }
 
+  return data;
+}
+
+export async function findExistingBook(title, author = '') {
+  const params = new URLSearchParams({ title });
+  if (author) {
+    params.set('author', author);
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/books?${params.toString()}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'Failed to search books.');
+  }
+
+  return data[0] || null;
+}
+
+export async function getBookById(bookId) {
+  const response = await fetch(`${API_BASE_URL}/api/books/${bookId}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'Failed to fetch book.');
+  }
+  return data;
+}
+
+export async function searchBooks(searchTerm) {
+  const params = new URLSearchParams({ search: searchTerm });
+  const response = await fetch(`${API_BASE_URL}/api/books?${params.toString()}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'Failed to search books.');
+  }
+
+  return data;
+}
+
+export async function getCategories() {
+  const response = await fetch(`${API_BASE_URL}/api/categories`);
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'Failed to fetch categories.');
+  }
+  return data;
+}
+
+export async function getGenres() {
+  const response = await fetch(`${API_BASE_URL}/api/genres`);
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'Failed to fetch genres.');
+  }
+  return data;
+}
+
+export async function getBookCopies(bookId) {
+  const response = await fetch(`${API_BASE_URL}/api/books/${bookId}/copies`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'Failed to fetch book copies.');
+  }
   return data;
 }
