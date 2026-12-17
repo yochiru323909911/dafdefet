@@ -13,7 +13,8 @@ const LoanScema=new mongoose.Schema({
       "AwaitingPickup",
       "Active",
       "Returned",
-      "Expired"
+      "Expired",
+      "Canceled"
     ]
   },
 

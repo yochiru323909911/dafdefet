@@ -1,4 +1,4 @@
-import requestService from './loanRequests.service'
+import * as requestService from './loanRequests.service.js'
 export const addLoanRequest=async(req,res)=>{
 const userId=req.user.id;
 try{
@@ -9,7 +9,7 @@ catch(error){
     res.status(500).json({message:error.message})
 }
 }
-export const getMyLoanRequests=async(req,res)=>{
+export const getMyLoanRequests=async(req,res)=>{    
 const userId=req.user.id;
 try{
     const myRequests=await requestService.getMyLoanRequests(userId)
