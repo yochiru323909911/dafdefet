@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react';
+
+const initialValues = {
+  title: '',
+  author: '',
+  category: '',
+  genre: '',
+  condition: 'good',
+};
+
+export default function AddBookForm({
+  onSubmit,
+  loading,
+  categories = [],
+  genres = [],
+  initialBook,
+}) {
+  const [values, setValues] = useState(initialValues);
+
+  useEffect(() => {
+    if (!initialBook) {
+      return;
+    }
+
+    setValues((current) => ({
+      ...current,
+      title: initialBook.title || '',
+      author: initialBook.author || '',
+      category: initialBook.category?._id || initialBook.category || '',
+      genre: initialBook.genre?._id || initialBook.genre || '',
+    }));
+  }, [initialBook]);
+
+  const update = (event) => {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+    onSubmit(values);
+  };
+
+  return (
+    <form className="add-book-form" onSubmit={submit}>
+      {initialBook ? (
+        <div className="copy-only-fields">
+          <label>
+            מצב העותק
+            <select name="condition" value={values.condition} onChange={update}>
+              <option value="new">חדש</option>
+              <option value="good">טוב</option>
+              <option value="fair">סביר</option>
+              <option value="poor">ישן / פגום</option>
+            </select>
+          </label>
+          <button type="submit" disabled={loading}>
+            {loading ? 'יוצר עותק...' : 'הוסף עותק'}
+          </button>
+        </div>
+      ) : (
+        <>
+      <label>
+        שם הספר *
+        <input name="title" value={values.title} onChange={update} required />
+      </label>
+
+      <label>
+        מחבר
+        <input name="author" value={values.author} onChange={update} />
+      </label>
+
+      <div className="add-book-form__row">
+        <label>
+          קטגוריה
+          <select name="category" value={values.category} onChange={update} required>
+            <option value="">בחר קטגוריה</option>
+            {categories.map((option) => (
+              <option key={option._id} value={option._id}>{option.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          ז'אנר
+          <select name="genre" value={values.genre} onChange={update} required>
+            <option value="">בחר ז'אנר</option>
+            {genres.map((option) => (
+              <option key={option._id} value={option._id}>{option.name}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <label>
+        מצב העותק
+        <select name="condition" value={values.condition} onChange={update}>
+          <option value="new">חדש</option>
+          <option value="good">טוב</option>
+          <option value="fair">סביר</option>
+          <option value="poor">ישן / פגום</option>
+        </select>
+      </label>
+
+      <button type="submit" disabled={loading}>
+        {loading ? 'יוצר עותק...' : 'הוסף ספר'}
+      </button>
+        </>
+      )}
+    </form>
+  );
+}

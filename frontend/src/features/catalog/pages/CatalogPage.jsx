@@ -25,8 +25,9 @@ const CatalogPage = () => {
   }, [])
 
   useEffect(() => {
+    const normalizedSearch = searchTerm.trim().toLowerCase()
     const filtered = books.filter((book) =>
-      book.title.toLowerCase().includes(searchTerm.toLowerCase())
+      book.title?.toLowerCase().includes(normalizedSearch)
     )
     setFilteredBooks(filtered)
   }, [books, searchTerm])
@@ -41,7 +42,7 @@ const CatalogPage = () => {
       ) : filteredBooks?.length > 0 ? (
         <ul>
           {filteredBooks.map((book) => (
-            <BookCard key={book.id} book={book}/>
+            <BookCard key={book._id} book={book}/>
           ))}
         </ul>
       ) : (
