@@ -9,7 +9,7 @@ export const createRequest=async(userId,request)=>{
     const findBookCopy=await BookCopy.findById(request.bookCopyId)
     if(!findBookCopy)
         throw new Error("book copy not found");
-    if(!findBookCopy.isAvailable)     
+    if(findBookCopy.availabilityStatus!=="available")     
         throw new Error("book copy is not available");
     if(findBookCopy.ownerId.toString()===userId.toString())
         throw new Error("the owner could'nt request himself");
@@ -17,9 +17,9 @@ export const createRequest=async(userId,request)=>{
         {borrowerId:userId,bookCopyId:request.bookCopyId,status:{$in:["Pending","Approved"]}})
         if(existRequest)
             throw new Error("the user has an existing request");
-     const countRequests=await LoanRequest.countDocuments({
+     const countRequests=await Loan.countDocuments({
         borrowerId:userId,
-        status:"Approved"
+        status:{$in:["AwaitingPickup","Active"]}
      })
      if(countRequests>=2)
         throw new Error("there are already 2 approved requests");
@@ -57,7 +57,7 @@ export const approveLoanRequest=async(userId,requestId)=>{
        const findBookCopy=await BookCopy.findById(request.bookCopyId)
     if(!findBookCopy)
         throw new Error("book copy not found");
-    if(!findBookCopy.isAvailable)
+    if(findBookCopy.availabilityStatus!=="available")
        throw new Error("bookCopy is not available");
     if(request.status!=="Pending")
         throw new Error("request is not pending");
@@ -76,7 +76,7 @@ export const approveLoanRequest=async(userId,requestId)=>{
         approvedAt:now,
         pickupDeadline:new Date(now.getTime() + 48 * 60 * 60 * 1000)
     })
-    findBookCopy.isAvailable=false
+    findBookCopy.availabilityStatus="awaiting_pickup"
     await findBookCopy.save()
     await request.save()
     return request
@@ -119,7 +119,7 @@ export const cancelLoanRequest=async(userId,requestId)=>{
             throw new Error("loan not found");
            if(loan.status!=="AwaitingPickup")
             throw new Error("the loan is not wait for pick up");
-            findBookCopy.isAvailable=true
+            findBookCopy.availabilityStatus="available"
             await findBookCopy.save()
             loan.status="Canceled"
             await loan.save()

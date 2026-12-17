@@ -10,8 +10,8 @@ catch(error){
 }
 }
 export const getMyLoanRequests=async(req,res)=>{    
-const userId=req.user.id;
 try{
+    const userId=req.user.id;
     const myRequests=await requestService.getMyLoanRequests(userId)
     res.status(200).json(myRequests)
 }
