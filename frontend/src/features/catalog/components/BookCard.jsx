@@ -1,14 +1,23 @@
 import { useNavigate } from 'react-router'
 import './BookCard.css'
 
-const BookCard = ({ book }) => {
+const BookCard = ({ book, onSelect, compact = false, readOnly = false }) => {
     const navigate = useNavigate()
 
+    const openBook = () => {
+        if (readOnly) return
+        if (onSelect) {
+            onSelect(book)
+            return
+        }
+        navigate(`/books-catalog/${book._id}`)
+    }
+
     return (
-        <div className="book-card" onClick={() => navigate(`/books-catalog/${book.id}`)}>
+        <button type="button" disabled={readOnly} className={`book-card${compact ? ' book-card--compact' : ''}`} onClick={openBook}>
         <h2>{book.title}</h2>
         <p>{book.author}</p>
-        </div>
+        </button>
     )
 }
 

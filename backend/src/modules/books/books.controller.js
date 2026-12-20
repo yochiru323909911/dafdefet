@@ -1,4 +1,4 @@
-import { createBook, getBooks } from './books.service.js';
+import { createBook, getBookById, getBooks } from './books.service.js';
 
 async function createBookHandler(request, response) {
   try {
@@ -9,6 +9,18 @@ async function createBookHandler(request, response) {
     if (!title) {
       return response.status(400).json({
         message: 'Book title is required.',
+      });
+    }
+
+    if (!request.body?.category) {
+      return response.status(400).json({
+        message: 'Category is required.',
+      });
+    }
+
+    if (!request.body?.genre) {
+      return response.status(400).json({
+        message: 'Genre is required.',
       });
     }
 
@@ -24,6 +36,14 @@ async function createBookHandler(request, response) {
         message: error.message,
       });
     }
+    if (
+      error.message === 'Valid category is required.' ||
+      error.message === 'Valid genre is required.' ||
+      error.message === 'Category not found.' ||
+      error.message === 'Genre not found.'
+    ) {
+      return response.status(400).json({ message: error.message });
+    }
 
     console.error('Failed to create book:', error);
     return response.status(500).json({
@@ -34,7 +54,7 @@ async function createBookHandler(request, response) {
 
 async function getBooksHandler(request, response) {
   try {
-    const books = await getBooks();
+    const books = await getBooks(request.query);
     return response.status(200).json(books);
   } catch (error) {
     console.error('Failed to fetch books:', error);
@@ -44,4 +64,17 @@ async function getBooksHandler(request, response) {
   }
 }
 
-export { createBookHandler, getBooksHandler };
+async function getBookByIdHandler(request, response) {
+  try {
+    const book = await getBookById(request.params.id);
+    if (!book) {
+      return response.status(404).json({ message: 'Book not found.' });
+    }
+    return response.status(200).json(book);
+  } catch (error) {
+    console.error('Failed to fetch book:', error);
+    return response.status(500).json({ message: 'Failed to fetch book.' });
+  }
+}
+
+export { createBookHandler, getBooksHandler, getBookByIdHandler };
