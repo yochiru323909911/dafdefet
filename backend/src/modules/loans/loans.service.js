@@ -67,12 +67,23 @@ export const returnBook=async(userId,loanId)=>{
  loan.status="Returned"
   book.availabilityStatus="available"
   //notify
+  ///check if to unblock this user
+  const secondLoan=await Loan.find({borrowerId:loan.borrowerId,_id:{$ne:loan._id},status:"Active",dueDate:{$lt:new Date()}})
+  const borrower=await User.findById(loan.borrowerId)
+  if(borrower?.isBlocked&&secondLoan.length===0){
+   borrower.isBlocked=false
+  await borrower.save()
+  }
+  
   loan.returnedAt=new Date()
   await loan.save()
   await book.save()
 
  return loan
 }
+// const SwitchToUnBlockUser=(userId)=>{
+//  const 
+// }
 export const cancelLoan=async(userId,loanId)=>{
     const user=await User.findById(userId)
  if(!user||user.isBlocked)
