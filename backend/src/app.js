@@ -4,6 +4,7 @@ import booksRouter from './modules/books/books.routes.js';
 import bookCopiesRouter from './modules/bookCopies/bookCopies.routes.js';
 import categoriesRouter from './modules/categories/categories.routes.js';
 import genresRouter from './modules/genres/genres.routes.js';
+import requestRouter from './modules/loanRequests/loanRequests.routes.js';
 
 const app = express();
 
@@ -15,5 +16,6 @@ app.use('/api/books', booksRouter);
 app.use('/api/books/:id/copies', bookCopiesRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/genres', genresRouter);
+app.use('/api/loan-request',requestRouter)
 
 export default app;
