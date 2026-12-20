@@ -11,8 +11,8 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"npm run dev --workspace=@dafdafet/backend\" \"npm run dev --workspace=@dafdafet/frontend\"",
-    "build": "npm run build --workspace=@dafdafet/frontend",
+    "dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"npm run dev --workspace=@dafdafet/backend\" \"npm run dev --workspace=frontend\"",
+    "build": "npm run build --workspace=frontend",
     "start": "npm run start --workspace=@dafdafet/backend"
   },
   "devDependencies": {
