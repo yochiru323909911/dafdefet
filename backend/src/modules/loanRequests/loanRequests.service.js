@@ -2,27 +2,29 @@ import LoanRequest from "../../models/LoanRequest.js";
 import User from "../../models/User.js";
 import BookCopy from "../../models/BookCopy.js";
 import Loan from "../../models/Loan.js";
+import ApiError from "../../utils/ApiError.js";
 export const createRequest=async(userId,request)=>{
     const findUser=await User.findById(userId)
     if(!findUser||findUser.isBlocked)
-        throw new Error("user not found or is blocked");
+        throw new ApiError("user not found or is blocked",404);
+       
     const findBookCopy=await BookCopy.findById(request.bookCopyId)
     if(!findBookCopy)
-        throw new Error("book copy not found");
+       throw new ApiError("book copy not found",404)
     if(findBookCopy.availabilityStatus!=="available")     
-        throw new Error("book copy is not available");
-    if(findBookCopy.ownerId.toString()===userId.toString())
-        throw new Error("the owner could'nt request himself");
+        throw new ApiError("book copy is not available",409);
+    if(findBookCopy.OwnerId?.toString()===userId.toString())
+        throw new ApiError("the owner could'nt request himself",403);
     const existRequest=await LoanRequest.findOne(
         {borrowerId:userId,bookCopyId:request.bookCopyId,status:{$in:["Pending","Approved"]}})
         if(existRequest)
-            throw new Error("the user has an existing request");
+            throw new ApiError("the user has an existing request",409);
      const countRequests=await Loan.countDocuments({
         borrowerId:userId,
         status:{$in:["AwaitingPickup","Active"]}
      })
      if(countRequests>=2)
-        throw new Error("there are already 2 approved requests");
+        throw new ApiError("there are already 2 approved requests",409);
         const newRequest=await LoanRequest.insertOne({
             bookCopyId:request.bookCopyId,
             borrowerId:userId,
@@ -37,15 +39,15 @@ export const createRequest=async(userId,request)=>{
 export const getMyLoanRequests=async(userId)=>{
      const findUser=await User.findById(userId)
      if(!findUser||findUser.isBlocked)
-        throw new Error("user not found or is blocked");
+        throw new ApiError("user not found or is blocked",404);
     const myRequests=await LoanRequest.find({borrowerId:userId})
         return myRequests
 }
 export const getReceivedRequests=async(userId)=>{
       const findUser=await User.findById(userId)
      if(!findUser||findUser.isBlocked)
-        throw new Error("user not found or is blocked");
-    const ReceiverBooks=await BookCopy.find({ownerId:userId},{_id:1})
+        throw new ApiError("user not found or is blocked",404);
+    const ReceiverBooks=await BookCopy.find({OwnerId:userId},{_id:1})
     const bookCopiesId=ReceiverBooks.map(book=>book._id)
     const ReceiverRequests=await LoanRequest.find({bookCopyId:{$in:bookCopiesId}})
     return ReceiverRequests
@@ -53,17 +55,17 @@ export const getReceivedRequests=async(userId)=>{
 export const approveLoanRequest=async(userId,requestId)=>{
       const request=await LoanRequest.findById(requestId)
     if(!request)
-        throw new Error("request not found");
+        throw new ApiError("request not found",404);
        const findBookCopy=await BookCopy.findById(request.bookCopyId)
     if(!findBookCopy)
-        throw new Error("book copy not found");
+        throw new ApiError("book copy not found",404);
     if(findBookCopy.availabilityStatus!=="available")
-       throw new Error("bookCopy is not available");
+       throw new ApiError("bookCopy is not available",409);
     if(request.status!=="Pending")
-        throw new Error("request is not pending");
-    const findUser=findBookCopy.ownerId
-    if(findUser.toString()!=userId.toString())
-        throw new Error("user not found or blocked");
+        throw new ApiError("request is not pending",409);
+    const findUser=findBookCopy.OwnerId
+    if(findUser?.toString()!=userId.toString())
+        throw new ApiError("user not found or blocked",404);
     request.status="Approved"
     request.respondedAt=new Date()
     const now=new Date()
@@ -86,15 +88,15 @@ export const approveLoanRequest=async(userId,requestId)=>{
 export const rejectLoanRequest=async(userId,requestId)=>{
      const request=await LoanRequest.findById(requestId)
     if(!request)
-        throw new Error("request not found");
+        throw new ApiError("request not found",404);
        const findBookCopy=await BookCopy.findById(request.bookCopyId)
     if(!findBookCopy)
-        throw new Error("book copy not found");
+        throw new ApiError("book copy not found",404);
     if(request.status!=="Pending")
-        throw new Error("request is not pending");
-    const findUser=findBookCopy.ownerId
-    if(findUser.toString()!=userId.toString())
-        throw new Error("user not found");
+        throw new ApiError("request is not pending",409);
+    const findUser=findBookCopy.OwnerId
+    if(findUser?.toString()!=userId.toString())
+        throw new ApiError("user not found",404);
     request.status="Rejected"
     request.respondedAt=new Date()
 
@@ -104,33 +106,33 @@ export const rejectLoanRequest=async(userId,requestId)=>{
 export const cancelLoanRequest=async(userId,requestId)=>{
  const request=await LoanRequest.findById(requestId)
     if(!request)
-        throw new Error("request not found");
+        throw new ApiError("request not found",404);
        const findBookCopy=await BookCopy.findById(request.bookCopyId)
     if(!findBookCopy)
-        throw new Error("book copy not found");
+        throw new ApiError("book copy not found",404);
     if(request.borrowerId.toString()!=userId.toString())
-        throw new Error("user not found or blocked");
+        throw new ApiError("user not found or blocked",404);
     if(request.status==="Pending")
-            request.status="Canceled"
+            request.status="Cancelled"
     else{
         if(request.status==='Approved'){
           const loan=await Loan.findOne({requestId:requestId})
           if(!loan)
-            throw new Error("loan not found");
+            throw new ApiError("loan not found",404);
            if(loan.status!=="AwaitingPickup")
-            throw new Error("the loan is not wait for pick up");
+            throw new ApiError("the loan is not wait for pick up",409);
             findBookCopy.availabilityStatus="available"
             await findBookCopy.save()
-            loan.status="Canceled"
+            loan.status="Cancelled"
             await loan.save()
         }
         else{
-            throw new Error("status is not pending or wait to pick up");
+            throw new ApiError("status is not pending or wait to pick up",409);
             
         }
            
     }
-        request.status="Canceled"
+        request.status="Cancelled"
         request.respondedAt=new Date()
 
     await request.save()

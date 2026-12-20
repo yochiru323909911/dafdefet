@@ -9,6 +9,7 @@ const Header = () => {
                 <NavLink to={"/books-catalog"}>קטלוג הספרים</NavLink>
                 <NavLink to={"/register"}>הרשמה</NavLink>
                 <NavLink to={"/login"}>התחברות</NavLink>
+                <NavLink to={"/AddBook"}>הוסף ספר</NavLink>
             </nav>
         </div>
     )

@@ -1,6 +1,5 @@
 import jwt from 'jsonwebtoken'
 const authMiddleware=(req,res,next)=>{
-    console.log("middleware get my");
     
     const authHeader=req.headers.authorization
     if(!authHeader)
