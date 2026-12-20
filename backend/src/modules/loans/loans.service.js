@@ -3,6 +3,7 @@ import User from "../../models/User.js"
 import ApiError from "../../utils/ApiError.js"
 import BookCopy from "../../models/BookCopy.js"
 import { getBooksHandler } from "../books/books.controller.js"
+import LoanRequest from "../../models/LoanRequest.js"
 export const getMyBorrowings=async(userId)=>{
 const user=await User.findById(userId)
 if(!user||user.isBlocked)
@@ -119,4 +120,23 @@ export const checkOverdueLoans=async()=>{
     }
    }
 
+}
+export const expirePickup=async()=>{
+   const loans=await Loan.find({status:"AwaitingPickup",pickupDeadline:{$lt:new Date()}})
+   for(const loan of loans){
+      loan.status="Expired"
+      const request=await LoanRequest.findById(loan.requestId)
+      if(request){
+      request.status="Expired"
+      await request.save()
+   }
+      const book=await BookCopy.findById(loan.bookCopyId)
+   if(book){
+       book.availabilityStatus="available"
+       await book.save()
+
+   }
+     
+      await loan.save()
+   }
 }
