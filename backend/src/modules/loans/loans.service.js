@@ -2,6 +2,7 @@ import Loan from "../../models/Loan.js"
 import User from "../../models/User.js"
 import ApiError from "../../utils/ApiError.js"
 import BookCopy from "../../models/BookCopy.js"
+import { getBooksHandler } from "../books/books.controller.js"
 export const getMyBorrowings=async(userId)=>{
 const user=await User.findById(userId)
 if(!user||user.isBlocked)
@@ -92,4 +93,19 @@ export const cancelLoan=async(userId,loanId)=>{
   await loan.save()
   await book.save()
  return loan
+}
+////functions for cron
+export const checkOverdueLoans=async()=>{
+   const loans=await Loan.find({status:'Active'})
+   for(const loan of loans){
+        if(loan.dueDate<new Date())
+        {
+            const user=await User.findById(loan.borrowerId)
+            if(user&&!user.isBlocked){
+            user.isBlocked=true
+            await user.save()}
+
+    }
+   }
+
 }
