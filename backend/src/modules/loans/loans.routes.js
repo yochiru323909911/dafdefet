@@ -1,9 +1,10 @@
 import express from 'express'
-import authMiddleware from '../../middleware/auth.middleware'
-import {getMyBorrowed,getMylents,pickupBook,returnBook} from './loans.controller'
+import authMiddleware from '../../middleware/auth.middleware.js'
+import {getMyBorrowings,getMylents,pickupBook,returnBook,cancelLoan} from './loans.controller.js'
 const router=express.Router()
-//in the app:app.use(routerLoans,'/loans')
-router.get('/myBorrowed',authMiddleware,getMyBorrowed)
+router.get('/myBorrowed',authMiddleware,getMyBorrowings)
 router.get('/myLent',authMiddleware,getMylents)
 router.patch('/:id/pickup',authMiddleware,pickupBook)
 router.patch('/:id/return',authMiddleware,returnBook)
+router.patch('/:id/cancel',authMiddleware,cancelLoan)
+export default router

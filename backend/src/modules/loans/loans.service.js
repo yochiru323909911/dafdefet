@@ -1,0 +1,95 @@
+import Loan from "../../models/Loan.js"
+import User from "../../models/User.js"
+import ApiError from "../../utils/ApiError.js"
+import BookCopy from "../../models/BookCopy.js"
+export const getMyBorrowings=async(userId)=>{
+const user=await User.findById(userId)
+if(!user||user.isBlocked)
+    throw new ApiError('user not found or blocked',404)
+const myBorrowed=await Loan.find({borrowerId:userId})
+return myBorrowed
+}
+export const getMylents=async(userId)=>{
+const user=await User.findById(userId)
+if(!user||user.isBlocked)
+    throw new ApiError('user not found or blocked',404)
+const myLents=await Loan.find({lenderId:userId})
+return myLents
+}
+export const pickupBook=async(userId,loanId)=>{
+ const user=await User.findById(userId)
+ if(!user||user.isBlocked)
+    throw new ApiError('user not found or blocked',404)
+ const loan=await Loan.findById(loanId)
+ if(!loan)
+    throw new ApiError("loan not found",404)
+ if(loan.lenderId.toString()!==userId.toString())
+    throw new ApiError("Only the lender can perform this action",403)
+ if(loan.status!=="AwaitingPickup")
+    throw new ApiError("the loan is not on status AwaitingPickup",400)
+ const now = new Date();
+ const book=await BookCopy.findById(loan.bookCopyId)
+ if (!book)
+    throw new ApiError("Book copy not found", 404)
+ if(loan.pickupDeadline<now){
+    loan.status="Expired"
+    book.availabilityStatus="available"
+    //notify the waiy list   //request get expire?
+    await loan.save()
+    await book.save()
+    throw new ApiError("pick up deadline has passed",400)}
+ 
+
+loan.status = "Active";
+book.availabilityStatus="borrowed"
+loan.pickedUpAt = now;
+loan.dueDate = new Date(now);
+loan.dueDate.setDate(now.getDate() + 14);
+await loan.save();
+await book.save();
+return loan
+}
+export const returnBook=async(userId,loanId)=>{
+ const user=await User.findById(userId)
+ if(!user||user.isBlocked)
+    throw new ApiError('user not found or blocked',404)
+ const loan=await Loan.findById(loanId)
+ if(!loan)
+    throw new ApiError("loan not found",404)
+ if(loan.lenderId.toString()!==userId.toString())
+    throw new ApiError("Only the lender can perform this action",403)
+ if(loan.status!=="Active")
+    throw new ApiError("the loan is not on status Active",400)
+ const book=await BookCopy.findById(loan.bookCopyId)
+ if (!book)
+    throw new ApiError("Book copy not found", 404)
+ loan.status="Returned"
+  book.availabilityStatus="available"
+  //notify
+  loan.returnedAt=new Date()
+  await loan.save()
+  await book.save()
+
+ return loan
+}
+export const cancelLoan=async(userId,loanId)=>{
+    const user=await User.findById(userId)
+ if(!user||user.isBlocked)
+    throw new ApiError('user not found or blocked',404)
+ const loan=await Loan.findById(loanId)
+ if(!loan)
+    throw new ApiError("loan not found",404)
+ if(loan.borrowerId.toString()!==userId.toString())
+    throw new ApiError("Only the borrower can perform this action",403)
+ if(loan.status!=="AwaitingPickup")
+    throw new ApiError("loan can not be canceled in its current status",400)
+  const book=await BookCopy.findById(loan.bookCopyId)
+  if (!book)
+    throw new ApiError("Book copy not found", 404)
+  loan.status="Canceled"
+  book.availabilityStatus="available"
+  //notify
+  await loan.save()
+  await book.save()
+ return loan
+}

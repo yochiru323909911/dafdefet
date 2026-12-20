@@ -113,7 +113,7 @@ export const cancelLoanRequest=async(userId,requestId)=>{
     if(request.borrowerId.toString()!=userId.toString())
         throw new ApiError("user not found or blocked",404);
     if(request.status==="Pending")
-            request.status="Cancelled"
+            request.status="Canceled"
     else{
         if(request.status==='Approved'){
           const loan=await Loan.findOne({requestId:requestId})
@@ -123,7 +123,7 @@ export const cancelLoanRequest=async(userId,requestId)=>{
             throw new ApiError("the loan is not wait for pick up",409);
             findBookCopy.availabilityStatus="available"
             await findBookCopy.save()
-            loan.status="Cancelled"
+            loan.status="Canceled"
             await loan.save()
         }
         else{
@@ -132,7 +132,7 @@ export const cancelLoanRequest=async(userId,requestId)=>{
         }
            
     }
-        request.status="Cancelled"
+        request.status="Canceled"
         request.respondedAt=new Date()
 
     await request.save()
