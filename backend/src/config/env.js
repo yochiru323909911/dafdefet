@@ -1,6 +1,11 @@
-const path = require('node:path');
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
 
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+dotenv.config({ path: resolve(__dirname, '../../.env') });
 
 const port = Number(process.env.PORT || 3001);
 
@@ -8,4 +13,4 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT must be an integer between 1 and 65535.');
 }
 
-module.exports = { port };
+export { port };

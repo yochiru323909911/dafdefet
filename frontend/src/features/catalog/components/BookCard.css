@@ -1,0 +1,17 @@
+.book-card {
+  width: 100%;
+  border: 1px solid #ccc;
+  padding: 16px;
+  margin: 8px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: #fff;
+  color: #172033;
+  text-align: right;
+  cursor: pointer;
+}
+
+.book-card:disabled {
+  cursor: default;
+  opacity: 1;
+}
