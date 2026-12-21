@@ -21,3 +21,11 @@ npm run dev
 
 אפשר ליצור `backend/.env` לפי `backend/.env.example` כדי לשנות את הגדרות
 השרת המקומיות. קובצי `.env` אינם נשמרים ב־Git.
+
+## עיצוב קוד
+
+להפעלת Prettier על קובצי המקור:
+
+```sh
+npm run format
+```

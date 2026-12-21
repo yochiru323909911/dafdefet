@@ -11,12 +11,14 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"npm run dev --workspace=@dafdafet/backend\" \"npm run dev --workspace=@dafdafet/frontend\"",
-    "build": "npm run build --workspace=@dafdafet/frontend",
+    "dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"npm run dev --workspace=@dafdafet/backend\" \"npm run dev --workspace=frontend\"",
+    "build": "npm run build --workspace=frontend",
+    "format": "prettier --write \"backend/src/**/*.js\" \"frontend/src/**/*.{js,jsx,css}\"",
     "start": "npm run start --workspace=@dafdafet/backend"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^9.2.1",
+    "prettier": "^3.6.2"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

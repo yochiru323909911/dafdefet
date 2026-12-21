@@ -27,12 +27,23 @@ const userSchema = new mongoose.Schema(
 
     phone: {
       type: String,
+      required: true,
       trim: true
     },
 
     city: {
       type: String,
+      required: true,
       trim: true
+    },
+
+    address: {
+      street: { type: String, required: true, trim: true },
+      houseNumber: { type: String,required: true, trim: true },
+      apartment: { type: String, trim: true },
+      floor: { type: String, trim: true },
+      entrance: { type: String, trim: true },
+      notes: { type: String, trim: true }
     },
 
     profileImage: {
@@ -42,8 +53,8 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["User", "Admin"],
-      default: "User"
+      enum: ["user", "admin"],
+      default: "user"
     },
 
     isEmailVerified: {
