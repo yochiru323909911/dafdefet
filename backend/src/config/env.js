@@ -13,4 +13,14 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT must be an integer between 1 and 65535.');
 }
 
+if (
+  !process.env.JWT_SECRET ||
+  process.env.JWT_SECRET.trim().length < 32 ||
+  process.env.JWT_SECRET === 'replace-with-a-long-random-secret'
+) {
+  throw new Error(
+    'JWT_SECRET must be set to a unique secret of at least 32 characters in backend/.env.'
+  );
+}
+
 export { port };
