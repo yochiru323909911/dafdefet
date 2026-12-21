@@ -1,6 +1,6 @@
 import { checkOverdueLoans } from "../modules/loans/loans.service.js";
 import cron from 'node-cron'
-cron.schedule('*/3 * * * *',async()=>{
+cron.schedule('0 0 * * * *',async()=>{
     try{
         await checkOverdueLoans()
         console.log("checked overdue loans succesfully");
