@@ -1,5 +1,8 @@
 import { Router } from 'express';
-import { createBookCopyHandler, getBookCopiesHandler } from './bookCopies.controller.js';
+import {
+  createBookCopyHandler,
+  getBookCopiesHandler,
+} from './bookCopies.controller.js';
 import validate from '../../middleware/validate.middleware.js';
 import { bookCopyParamsSchema, createBookCopySchema } from './bookCopies.validation.js';
 import authMiddleware from '../../middleware/auth.middleware.js';

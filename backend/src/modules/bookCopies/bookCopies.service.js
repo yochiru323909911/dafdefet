@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Book from '../../models/Book.js';
 import BookCopy from '../../models/BookCopy.js';
+import Loan from '../../models/Loan.js';
 
 async function createBookCopy(bookId, copyData = {}) {
   if (!mongoose.isValidObjectId(bookId)) {
@@ -31,7 +32,53 @@ async function getBookCopies(bookId) {
     throw new Error('Invalid book id.');
   }
 
-  return BookCopy.find({ bookId });
+  const copies = await BookCopy.find({ bookId })
+    .populate('OwnerId', 'fullName city address')
+    .lean();
+  const lendersById = new Map();
+  for (const copy of copies) {
+    const lenderId = copy.OwnerId?._id;
+    if (lenderId) {
+      lendersById.set(lenderId.toString(), lenderId);
+    }
+  }
+  const lenderIds = [...lendersById.values()];
+
+  const completedLoans = lenderIds.length
+    ? await Loan.aggregate([
+        {
+          $match: {
+            lenderId: { $in: lenderIds },
+            status: 'Returned',
+          },
+        },
+        {
+          $group: {
+            _id: '$lenderId',
+            completedLoansCount: { $sum: 1 },
+          },
+        },
+      ])
+    : [];
+  const completedLoansByLender = new Map(
+    completedLoans.map((item) => [item._id.toString(), item.completedLoansCount]),
+  );
+
+  return copies.map((copy) => {
+    if (!copy.OwnerId) {
+      return copy;
+    }
+
+    return {
+      ...copy,
+      OwnerId: {
+        ...copy.OwnerId,
+        rating: null,
+        completedLoansCount:
+          completedLoansByLender.get(copy.OwnerId._id.toString()) || 0,
+      },
+    };
+  });
 }
 
 export { createBookCopy, getBookCopies };
