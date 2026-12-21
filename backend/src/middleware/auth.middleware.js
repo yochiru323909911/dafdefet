@@ -1,16 +1,44 @@
-import jwt from 'jsonwebtoken'
-const authMiddleware=(req,res,next)=>{
-    const authHeader=req.headers.authorization
-    if(!authHeader)
-        return res.status(401).json({message:"token not provided"})
-    const token = authHeader.split(' ')[1];
-    try{
-        const decoded=jwt.verify(token,process.env.JWT_SECRET)
-        req.user=decoded
-        next()
+import jwt from "jsonwebtoken";
+import User from "../models/User.js"
+
+export const authMiddleware = async(req, res, next) => {
+    try {
+        const authHeader = req.headers.authorization;
+
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+            return res.status(401).json({
+                message: "Authentication required"
+            });
+        }
+
+        const token = authHeader.split(" ")[1];
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+         const user = await User.findOne({
+            _id: decoded.userId,
+            isDeleted: false
+        }).select("_id role isBlocked");
+
+           if (!user) {
+            return res.status(401).json({
+                message: "User not found or account is inactive"
+            });
+        }
+
+        req.user = {
+            userId: user._id,
+            role: user.role,
+            isBlocked: user.isBlocked
+        };
+
+        next();
+
+    } catch (error) {
+        console.error("Authentication error:", error);
+
+        return res.status(401).json({
+            message: "Invalid or expired token"
+        });
     }
-    catch(err){
-        return res.status(401).json({message:"invalid token"})
-    }
-}
-export default authMiddleware
+};

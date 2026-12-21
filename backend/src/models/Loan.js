@@ -1,11 +1,24 @@
 import mongoose from "mongoose";
 const LoanScema=new mongoose.Schema({
 
-  bookCopyId: ObjectId,
-  requestId: ObjectId,
+  bookCopyId: {
+      type:mongoose.Schema.Types.ObjectId,
+      ref:"BookCopy"
+  },
+  requestId: {
+    
+      type:mongoose.Schema.Types.ObjectId,
+      ref:"LoanRequest"
+  },
 
-  borrowerId: ObjectId,
-  lenderId: ObjectId,
+  borrowerId: {
+      type:mongoose.Schema.Types.ObjectId,
+      ref:"User"
+  },
+  lenderId: {
+     type:mongoose.Schema.Types.ObjectId,
+      ref:"User"
+  },
 
   status: {
     type: String,
@@ -13,7 +26,8 @@ const LoanScema=new mongoose.Schema({
       "AwaitingPickup",
       "Active",
       "Returned",
-      "Expired"
+      "Expired",
+      "Canceled"
     ]
   },
 
@@ -23,9 +37,7 @@ const LoanScema=new mongoose.Schema({
   pickedUpAt: Date,
   dueDate: Date,
 
-  returnedAt: Date,
-
-  createdAt: Date
+  returnedAt: Date
 
 })
 const Loan=mongoose.model("Loan",LoanScema)
