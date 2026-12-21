@@ -1,0 +1,24 @@
+import Joi from "joi";
+import { objectId } from "../../middleware/validate.middleware.js";
+
+// בדיקת הנתונים ליצירת ביקורת
+export const createReviewSchema = Joi.object({
+
+  type: Joi.string()
+    .valid("BOOK", "LENDER", "BORROWER")
+    .required(),
+
+  loanId: objectId.required(),
+
+  rating: Joi.number()
+    .integer()
+    .min(1)
+    .max(5)
+    .required(),
+
+  comment: Joi.string()
+    .trim()
+    .max(1000)
+    .optional()
+
+});
