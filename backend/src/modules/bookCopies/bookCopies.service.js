@@ -6,6 +6,9 @@ async function createBookCopy(bookId, copyData = {}) {
   if (!mongoose.isValidObjectId(bookId)) {
     throw new Error('Invalid book id.');
   }
+  if (!mongoose.isValidObjectId(copyData.ownerId)) {
+    throw new Error('Valid owner is required.');
+  }
 
   const book = await Book.findById(bookId).lean();
   if (!book) {
@@ -18,9 +21,7 @@ async function createBookCopy(bookId, copyData = {}) {
     availabilityStatus: 'available',
   };
 
-  if (copyData.ownerId && mongoose.isValidObjectId(copyData.ownerId)) {
-    copy.OwnerId = copyData.ownerId;
-  }
+  copy.OwnerId = copyData.ownerId;
 
   return BookCopy.create(copy);
 }

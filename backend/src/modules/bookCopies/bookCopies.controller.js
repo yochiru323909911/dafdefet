@@ -3,9 +3,10 @@ import { createBookCopy, getBookCopies } from './bookCopies.service.js';
 
 async function createBookCopyHandler(request, response) {
   try {
+    console.log('createBookCopyHandler request.params', request.params);
     const bookId = request.params.id || request.params.bookId;
     const condition = request.body?.condition;
-    const ownerId = request.user?.id || request.user?.userId;
+    const ownerId = request.user.userId;
     const bookCopy = await createBookCopy(bookId, {
       condition,
       ownerId,
