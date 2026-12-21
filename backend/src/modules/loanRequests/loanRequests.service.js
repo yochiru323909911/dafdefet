@@ -81,6 +81,21 @@ export const approveLoanRequest=async(userId,requestId)=>{
     findBookCopy.availabilityStatus="awaiting_pickup"
     await findBookCopy.save()
     await request.save()
+
+    //reject the other requests for this copy
+    await LoanRequest.updateMany(
+    {
+        bookCopyId: request.bookCopyId,
+        _id: { $ne: request._id },
+        status: "Pending"
+    },
+    {
+        $set: {
+            status: "Rejected",
+            respondedAt: new Date()
+        }
+    }
+)
     return request
 
         

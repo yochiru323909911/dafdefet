@@ -1,6 +1,7 @@
 import { port } from './config/env.js';
 import { connectDB } from './config/db.js';
 import './jobs/overdueLoans.job.js'
+import './jobs/expirePickup.job.js'
 import app from './app.js';
 
 async function startServer() {
