@@ -34,11 +34,14 @@ export const pickupBook=async(userId,loanId)=>{
  if (!book)
     throw new ApiError("Book copy not found", 404)
  if(loan.pickupDeadline<now){
+    const request=await LoanRequest.findById(loan.requestId)
+    request.status="Expired"
     loan.status="Expired"
     book.availabilityStatus="available"
-    //notify the waiy list   //request get expire?
+    //notify the wait list   //request get expire?
     await loan.save()
     await book.save()
+    await request.save()
     throw new ApiError("pick up deadline has passed",400)}
  
 
