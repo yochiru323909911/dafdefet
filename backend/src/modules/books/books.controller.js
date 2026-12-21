@@ -2,7 +2,6 @@ import { createBook, getBookById, getBooks } from './books.service.js';
 
 async function createBookHandler(request, response) {
   try {
-    console.log('createBookHandler request.body', request.body);
     const title = typeof request.body?.title === 'string'
       ? request.body.title.trim()
       : '';
