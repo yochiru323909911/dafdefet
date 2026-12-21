@@ -1,0 +1,19 @@
+import Joi from 'joi';
+import { objectId } from '../../middleware/validate.middleware.js';
+
+export const createBookSchema = Joi.object({
+  title: Joi.string().trim().min(1).max(200).required(),
+  author: Joi.string().trim().min(1).max(100).required(),
+  category: objectId.required(),
+  genre: objectId.required(),
+});
+
+export const getBooksQuerySchema = Joi.object({
+  search: Joi.string().trim().max(200).optional(),
+  title: Joi.string().trim().max(200).optional(),
+  author: Joi.string().trim().max(100).optional(),
+});
+
+export const bookIdParamsSchema = Joi.object({
+  id: objectId.required(),
+});
