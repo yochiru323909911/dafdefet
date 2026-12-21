@@ -1,4 +1,8 @@
 
+import Joi from 'joi';
+
+export const objectId = Joi.string().hex().length(24);
+
 export const validate = (schema, property = "body") => {
   return (req, res, next) => {
     const { error, value } = schema.validate(req[property], {
@@ -16,8 +20,14 @@ export const validate = (schema, property = "body") => {
       return next(validationError);
     }
 
-    req[property] = value;
+    if (property === 'body') {
+      req.body = value;
+    } else if (property === 'params') {
+      req.params = value;
+    }
 
     next();
   };
 };
+
+export default validate;
