@@ -14,9 +14,10 @@ status:{
        "Pending",
       "Approved",
       "Rejected",
-      "Cancelled",
+      "Canceled",
       "Expired" 
-    ]
+    ],
+    default: "Pending"
 },
  requestedAt: Date,
   respondedAt: Date

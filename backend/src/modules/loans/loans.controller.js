@@ -1,12 +1,58 @@
-export const getMyBorrowed=()=>{
+import * as loanServices from './loans.service.js'
+export const getMyBorrowings=async(req,res)=>{
+try{
+    const userId=req.user.id
+    const myBorrowings=await loanServices.getMyBorrowings(userId)
+    res.status(200).json(myBorrowings)
+}
+catch(err){
+    res.status(err.status||500).json({message:err.message})
+}
+}
+export const getMylents=async(req,res)=>{
+   
+try{ const userId=req.user.id
+    const myLents=await loanServices.getMylents(userId)
+    res.status(200).json(myLents)
 
 }
-export const getMylents=()=>{
+catch(err){
+     res.status(err.status||500).json({message:err.message})
+}
+}
+export const pickupBook=async(req,res)=>{
+    
+try{
+        const userId=req.user.id
+    const {id}=req.params
+    const book=await loanServices.pickupBook(userId,id)
+    res.status(200).json(book)
 
 }
-export const pickupBook=()=>{
+catch(err){
+     res.status(err.status||500).json({message:err.message})
+}
+}
+export const returnBook=async(req,res)=>{
+try{
+        const userId=req.user.id
+    const {id}=req.params
+    const book=await loanServices.returnBook(userId,id)
+        res.status(200).json(book)
 
 }
-export const returnBook=()=>{
-
+catch(err){
+     res.status(err.status||500).json({message:err.message})
+}
+}
+export const cancelLoan=async(req,res)=>{
+try{
+    const userId=req.user.id
+    const {id}=req.params
+    const book=await loanServices.cancelLoan(userId,id)
+        res.status(200).json(book)
+}
+catch(err){
+     res.status(err.status||500).json({message:err.message})
+}
 }
