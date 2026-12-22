@@ -10,15 +10,14 @@ export const validate = (schema, property = "body") => {
       convert: true
     });
 
-    if (error) {
-      const errors = error.details.map((detail) => detail.message);
+   if (error) {
+    const errors = error.details.map((detail) => detail.message);
 
-      const validationError = new Error("Validation failed");
-      validationError.statusCode = 400;
-      validationError.details = errors;
-
-      return next(validationError);
-    }
+    return res.status(400).json({
+        message: "Validation failed",
+        details: errors
+    });
+}
 
     if (property === 'body') {
       req.body = value;
