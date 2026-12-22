@@ -9,9 +9,7 @@ import PasswordResetToken from "../../models/PasswordResetToken.js"
 import { generateToken,hashToken } from "../../services/token.service.js";
 import { sendEmail } from "../../services/email.service.js";
 
-// ========================================
 // HELPER FUNCTIONS
-// ========================================
 
 // Create an error with an HTTP status code
 const createError = (message, statusCode) => {

@@ -70,10 +70,7 @@ export const resendVerificationSchema = Joi.object({
 });
 
 
-
 export const forgotPasswordSchema = resendVerificationSchema;
-
-
 
 
 export const resetPasswordSchema = Joi.object({
