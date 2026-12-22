@@ -13,6 +13,7 @@
   "scripts": {
     "dev": "concurrently --kill-others --names backend,frontend --prefix-colors blue,green \"npm run dev --workspace=@dafdafet/backend\" \"npm run dev --workspace=frontend\"",
     "build": "npm run build --workspace=frontend",
+    "test": "npm test --workspace=@dafdafet/backend",
     "format": "prettier --write \"backend/src/**/*.js\" \"frontend/src/**/*.{js,jsx,css}\"",
     "start": "npm run start --workspace=@dafdafet/backend"
   },

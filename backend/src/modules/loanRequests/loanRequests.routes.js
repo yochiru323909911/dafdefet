@@ -1,5 +1,5 @@
 import express from 'express'
-import authMiddleware from '../../middleware/auth.middleware.js'
+import { authMiddleware } from '../../middleware/auth.middleware.js'
 import {addLoanRequest,getMyLoanRequests,getReceivedRequests,approveLoanRequest,rejectLoanRequest,cancelLoanRequest} from './loanRequests.controller.js'
 import { addRequest,idRequest } from './loanRequests.validation.js'
 import { validate } from '../../middleware/validate.middleware.js'
