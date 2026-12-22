@@ -1,12 +1,22 @@
 import { Router } from 'express';
-import { createBookCopyHandler, getBookCopiesHandler } from './bookCopies.controller.js';
+import {
+  createBookCopyHandler,
+  getBookCopiesHandler,
+  getBooksByOwnerHandler,
+} from './bookCopies.controller.js';
 import validate from '../../middleware/validate.middleware.js';
-import { bookCopyParamsSchema, createBookCopySchema } from './bookCopies.validation.js';
+import {
+  bookCopyQuerySchema,
+  createBookCopySchema,
+} from './bookCopies.validation.js';
+import authMiddleware from '../../middleware/auth.middleware.js';
 
-const router = Router({ mergeParams: true });
+const router = Router();
 
-router.post('/', validate(bookCopyParamsSchema, 'params'), validate(createBookCopySchema), createBookCopyHandler);
+router.get('/mine', authMiddleware, getBooksByOwnerHandler);
 
-router.get('/', validate(bookCopyParamsSchema, 'params'), getBookCopiesHandler);
+router.post('/', authMiddleware, validate(createBookCopySchema), createBookCopyHandler);
+
+router.get('/', validate(bookCopyQuerySchema, 'query'), getBookCopiesHandler);
 
 export default router;
