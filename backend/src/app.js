@@ -13,8 +13,7 @@ app.use(json());
 app.use(cors());
 
 app.use('/api/books', booksRouter);
-
-app.use('/api/books/:id/copies', bookCopiesRouter);
+app.use('/api/copies', bookCopiesRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/genres', genresRouter);
 app.use('/api/loan-request',requestRouter)

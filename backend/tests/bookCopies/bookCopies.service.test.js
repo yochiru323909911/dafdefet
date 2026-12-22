@@ -33,7 +33,7 @@ vi.mock('../../src/models/Loan.js', () => ({
   },
 }));
 
-const { createBookCopy, getBookCopies } = await import(
+const { createBookCopy, getBookCopies, getBooksByOwner } = await import(
   '../../src/modules/bookCopies/bookCopies.service.js'
 );
 
@@ -119,5 +119,61 @@ describe('book copies service', () => {
       rating: null,
       completedLoansCount: 2,
     });
+  });
+
+  it('returns owned copies with their populated book details', async () => {
+    const copiesQuery = {
+      populate: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue([
+        {
+          _id: 'copy-id',
+          condition: 'good',
+          availabilityStatus: 'available',
+          bookId: {
+            _id: 'book-id',
+            title: 'Book title',
+            author: 'Book author',
+            category: { _id: 'category-id', name: 'Fiction' },
+            genre: { _id: 'genre-id', name: 'Fantasy' },
+          },
+        },
+      ]),
+    };
+    mocks.bookCopyFind.mockReturnValueOnce(copiesQuery);
+
+    const copies = await getBooksByOwner('user-id');
+
+    expect(mocks.bookCopyFind).toHaveBeenCalledWith({ OwnerId: 'user-id' });
+    expect(copiesQuery.populate).toHaveBeenCalledWith({
+      path: 'bookId',
+      select: 'title author category genre',
+      populate: [
+        { path: 'category', select: 'name' },
+        { path: 'genre', select: 'name' },
+      ],
+    });
+    expect(copies).toEqual([
+      {
+        _id: 'copy-id',
+        condition: 'good',
+        availabilityStatus: 'available',
+        book: {
+          _id: 'book-id',
+          title: 'Book title',
+          author: 'Book author',
+          category: { _id: 'category-id', name: 'Fiction' },
+          genre: { _id: 'genre-id', name: 'Fantasy' },
+        },
+      },
+    ]);
+  });
+
+  it('rejects an invalid owner id when fetching owned copies', async () => {
+    mocks.isValidObjectId.mockReturnValueOnce(false);
+
+    await expect(getBooksByOwner('invalid-id')).rejects.toThrow(
+      'Invalid owner id.',
+    );
+    expect(mocks.bookCopyFind).not.toHaveBeenCalled();
   });
 });

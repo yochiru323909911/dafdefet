@@ -32,7 +32,7 @@ const CopyList = ({ bookId }) => {
                     {copy.OwnerId && (
                         <>
                             <p>
-                                דירוג: {copy.OwnerId.rating == null ? 'אין דירוג עדיין' : `${copy.OwnerId.rating}/5`}
+                                דירוג המשאיל: {copy.OwnerId.rating == null ? 'אין דירוג עדיין' : `${copy.OwnerId.rating}/5`}
                             </p>
                             <p>השאלות שהושלמו: {copy.OwnerId.completedLoansCount ?? 0}</p>
                             {copy.OwnerId.address && (

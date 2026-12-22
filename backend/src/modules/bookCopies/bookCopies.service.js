@@ -81,4 +81,26 @@ async function getBookCopies(bookId) {
   });
 }
 
-export { createBookCopy, getBookCopies };
+async function getBooksByOwner(ownerId) {
+  if (!mongoose.isValidObjectId(ownerId)) {
+    throw new Error('Invalid owner id.');
+  }
+
+  const copies = await BookCopy.find({ OwnerId: ownerId })
+    .populate({
+      path: 'bookId',
+      select: 'title author category genre',
+      populate: [
+        { path: 'category', select: 'name' },
+        { path: 'genre', select: 'name' },
+      ],
+    })
+    .lean();
+
+  return copies.map(({ bookId, ...copy }) => ({
+    ...copy,
+    book: bookId,
+  }));
+}
+
+export { createBookCopy, getBookCopies, getBooksByOwner };

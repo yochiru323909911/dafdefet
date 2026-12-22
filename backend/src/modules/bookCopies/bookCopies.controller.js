@@ -1,10 +1,13 @@
 
-import { createBookCopy, getBookCopies } from './bookCopies.service.js';
+import {
+  createBookCopy,
+  getBookCopies,
+  getBooksByOwner,
+} from './bookCopies.service.js';
 
 async function createBookCopyHandler(request, response) {
   try {
-    console.log('createBookCopyHandler request.params', request.params);
-    const bookId = request.params.id || request.params.bookId;
+    const { bookId } = request.body;
     const condition = request.body?.condition;
     const ownerId = request.user.userId;
     const bookCopy = await createBookCopy(bookId, {
@@ -22,7 +25,7 @@ async function createBookCopyHandler(request, response) {
 
 async function getBookCopiesHandler(request, response) {
   try {
-    const bookId = request.params.id || request.params.bookId;
+    const { bookId } = request.query;
     const bookCopies = await getBookCopies(bookId);
     return response.status(200).json(bookCopies);
   } catch (error) {
@@ -33,4 +36,15 @@ async function getBookCopiesHandler(request, response) {
   }
 }
 
-export { createBookCopyHandler, getBookCopiesHandler };
+async function getBooksByOwnerHandler(request, response) {
+  try {
+    const userId = request.user.userId;
+    const userBooks = await getBooksByOwner(userId);
+    return response.status(200).json(userBooks);
+  } catch (error) {
+    console.error('Failed to fetch owned book copies:', error);
+    return response.status(500).json({ message: 'Failed to fetch owned book copies.' });
+  }
+}
+
+export { createBookCopyHandler, getBookCopiesHandler, getBooksByOwnerHandler };

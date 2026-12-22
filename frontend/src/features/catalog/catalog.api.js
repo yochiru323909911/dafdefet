@@ -89,7 +89,8 @@ export async function getGenres() {
 }
 
 export async function getBookCopies(bookId) {
-  const response = await fetch(`${API_BASE_URL}/api/books/${bookId}/copies`, {
+  const params = new URLSearchParams({ bookId });
+  const response = await fetch(`${API_BASE_URL}/api/copies?${params.toString()}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
