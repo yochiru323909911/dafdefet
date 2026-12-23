@@ -4,6 +4,33 @@ import BookCopy from "../../models/BookCopy.js";
 import Loan from "../../models/Loan.js";
 import ApiError from "../../utils/ApiError.js";
 import mongoose from "mongoose";
+import { dispatchNotification } from "../../services/notificationDispatcher.service.js";
+
+
+// Helper function for sending notifications
+const sendLoanNotification = async (userId, type, title, message, requestId) => {
+    if (!userId) return;
+
+    try {
+        await dispatchNotification(
+            {
+                userId,
+                type,
+                title,
+                message,
+                relatedId: requestId,
+                relatedModel: "LoanRequest"
+            },
+            {
+                subject: title,
+                text: message,
+                html: `<p>${message}</p>`
+            }
+        );
+    } catch (error) {
+        console.error("Failed to dispatch loan notification:", error);
+    }
+};
 
 export const createRequest = async (userId, request) => {
     const session = await mongoose.startSession();
@@ -49,31 +76,42 @@ export const createRequest = async (userId, request) => {
                 requestedAt: new Date()
             }], { session });
 
-            return createdRequest;
+            return {
+                request: createdRequest,
+                ownerId: findBookCopy.OwnerId
+            };
         });
 
-        return newRequest;
+        // Notify the owner about the new loan request
+        await sendLoanNotification(
+            newRequest.ownerId,
+            "LOAN_REQUEST",
+            "New loan request",
+            "Someone requested to borrow your book.",
+            newRequest.request._id
+        );
+        return newRequest.request;
 
     } finally {
         await session.endSession();
     }
 };
-export const getMyLoanRequests=async(userId)=>{
-     const findUser=await User.findById(userId)
-     if(!findUser||findUser.isBlocked)
-        throw new ApiError("user not found or is blocked",404);
-    const myRequests=await LoanRequest.find({borrowerId:userId})
-        return myRequests
+export const getMyLoanRequests = async (userId) => {
+    const findUser = await User.findById(userId)
+    if (!findUser || findUser.isBlocked)
+        throw new ApiError("user not found or is blocked", 404);
+    const myRequests = await LoanRequest.find({ borrowerId: userId })
+    return myRequests
 }
-export const getReceivedRequests=async(userId)=>{
-      const findUser=await User.findById(userId)
-     if(!findUser||findUser.isBlocked)
-        throw new ApiError("user not found or is blocked",404);
-    const ReceiverBooks=await BookCopy.find({OwnerId:userId},{_id:1})
-    const bookCopiesId=ReceiverBooks.map(book=>book._id)
-    const ReceiverRequests=await LoanRequest.find({bookCopyId:{$in:bookCopiesId}})
+export const getReceivedRequests = async (userId) => {
+    const findUser = await User.findById(userId)
+    if (!findUser || findUser.isBlocked)
+        throw new ApiError("user not found or is blocked", 404);
+    const ReceiverBooks = await BookCopy.find({ OwnerId: userId }, { _id: 1 })
+    const bookCopiesId = ReceiverBooks.map(book => book._id)
+    const ReceiverRequests = await LoanRequest.find({ bookCopyId: { $in: bookCopiesId } })
     return ReceiverRequests
- }
+}
 
 export const approveLoanRequest = async (userId, requestId) => {
     const session = await mongoose.startSession();
@@ -120,6 +158,12 @@ export const approveLoanRequest = async (userId, requestId) => {
             await bookCopy.save({ session });
             await request.save({ session });
 
+            const rejectedRequests = await LoanRequest.find({
+                bookCopyId: request.bookCopyId,
+                _id: { $ne: request._id },
+                status: "Pending"
+            }).session(session);
+
             await LoanRequest.updateMany(
                 {
                     bookCopyId: request.bookCopyId,
@@ -135,35 +179,65 @@ export const approveLoanRequest = async (userId, requestId) => {
                 { session }
             );
 
-            return request;
+            return {
+                request,
+                rejectedRequests
+            };
         });
 
-        // notify borrower that the request approved with result.borrowedid
+        // Notify the borrower whose request was approved
+        await sendLoanNotification(
+            result.request.borrowerId,
+            "LOAN_APPROVED",
+            "Loan request approved",
+            "Your request to borrow the book has been approved.",
+            result.request._id
+        );
 
-        return result;
+        // Notify borrowers whose requests were automatically rejected
+        for (const rejectedRequest of result.rejectedRequests) {
+            await sendLoanNotification(
+                rejectedRequest.borrowerId,
+                "LOAN_REJECTED",
+                "Loan request rejected",
+                "Another borrower was approved for this book.",
+                rejectedRequest._id
+            );
+        }
+
+        return result.request;
 
     } finally {
         await session.endSession();
     }
 };
-export const rejectLoanRequest=async(userId,requestId)=>{
-     const request=await LoanRequest.findById(requestId)
-    if(!request)
-        throw new ApiError("request not found",404);
-       const findBookCopy=await BookCopy.findById(request.bookCopyId)
-    if(!findBookCopy)
-        throw new ApiError("book copy not found",404);
-    if(request.status!=="Pending")
-        throw new ApiError("request is not pending",409);
-    const findUser=findBookCopy.OwnerId
-    if(findUser?.toString()!=userId.toString())
-        throw new ApiError("user not found",404);
-    request.status="Rejected"
-    request.respondedAt=new Date()
+export const rejectLoanRequest = async (userId, requestId) => {
+    const request = await LoanRequest.findById(requestId)
+    if (!request)
+        throw new ApiError("request not found", 404);
+    const findBookCopy = await BookCopy.findById(request.bookCopyId)
+    if (!findBookCopy)
+        throw new ApiError("book copy not found", 404);
+    if (request.status !== "Pending")
+        throw new ApiError("request is not pending", 409);
+    const findUser = findBookCopy.OwnerId
+    if (findUser?.toString() != userId.toString())
+        throw new ApiError("user not found", 404);
+    request.status = "Rejected"
+    request.respondedAt = new Date()
 
     await request.save()
+
+    await sendLoanNotification(
+        request.borrowerId,
+        "LOAN_REJECTED",
+        "Loan request rejected",
+        "Your request to borrow the book has been rejected.",
+        request._id
+    );
+
     return request
- }
+}
 
 export const cancelLoanRequest = async (userId, requestId) => {
     const session = await mongoose.startSession();
@@ -179,6 +253,11 @@ export const cancelLoanRequest = async (userId, requestId) => {
             if (request.borrowerId.toString() !== userId.toString())
                 throw new ApiError("only the borrower can cancel this request", 403);
 
+            const bookCopy = await BookCopy.findById(request.bookCopyId).session(session);
+
+            if (!bookCopy)
+                throw new ApiError("book copy not found", 404);
+
             if (request.status === "Approved") {
 
                 const loan = await Loan.findOne({ requestId }).session(session);
@@ -189,20 +268,16 @@ export const cancelLoanRequest = async (userId, requestId) => {
                 if (loan.status !== "AwaitingPickup")
                     throw new ApiError("the loan is not waiting for pickup", 409);
 
-                const bookCopy = await BookCopy.findById(request.bookCopyId).session(session);
 
-                if (!bookCopy)
-                    throw new ApiError("book copy not found", 404);
 
                 loan.status = "Canceled";
                 bookCopy.availabilityStatus = "available";
 
                 await loan.save({ session });
                 await bookCopy.save({ session });
-                bookBecameAvailable=true
+                bookBecameAvailable = true
             }
-            else  if (request.status !== "Pending")
-           {
+            else if (request.status !== "Pending") {
                 throw new ApiError("request cannot be canceled in its current status", 409);
             }
 
@@ -211,12 +286,25 @@ export const cancelLoanRequest = async (userId, requestId) => {
 
             await request.save({ session });
 
-            return {request,bookBecameAvailable};
+            return {
+                request,
+                bookBecameAvailable,
+                ownerId: bookCopy.OwnerId
+            };
         });
 
-        if(result.bookBecameAvailable){
+        await sendLoanNotification(
+            result.ownerId,
+            "LOAN_CANCELLED",
+            "Loan request cancelled",
+            "A borrower has cancelled the request for your book.",
+            result.request._id
+        );
+
+        if (result.bookBecameAvailable) {
             //notify wait list of result.request.bookCopy
         }
+
         return result.request;
 
     } finally {
