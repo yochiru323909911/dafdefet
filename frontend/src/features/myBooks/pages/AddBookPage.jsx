@@ -4,6 +4,7 @@ import AddBookForm from '../components/AddBookForm.jsx';
 import { createBook, createBookCopy } from '../myBooks.api.js';
 import { findExistingBook, getCategories, getGenres, searchBooks } from '../../catalog/catalog.api.js';
 import BookCard from '../../catalog/components/BookCard.jsx';
+import './AddBookPage.css';
 
 export default function AddBookPage() {
   const navigate = useNavigate();
