@@ -4,7 +4,8 @@ import { registerUser, verifyEmail, resendVerificationEmail, loginUser, forgotPa
 const errorHandler = (res, error, message) => {
     console.error(`${message}:`, error)
     return res.status(error.statusCode || 500).json({
-        message: error.statusCode ? error.message : "Internal server error"
+        message: error.statusCode ? error.message : "Internal server error",
+         ...(error.code && { code: error.code })
     })
 }
 //register

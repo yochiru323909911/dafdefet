@@ -20,6 +20,6 @@ app.use('/api/categories', categoriesRouter);
 app.use('/api/genres', genresRouter);
 app.use('/api/loan-request',requestRouter)
 app.use('/api/auth', authRouter)
-app.use('api/user',userRouter )
+app.use('/api/user',userRouter )
 
 export default app;
