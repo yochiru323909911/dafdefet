@@ -1,7 +1,13 @@
 import { API_BASE_URL } from '../../services/api';
 
-export async function getBooksHandler() {
-  const response = await fetch(`${API_BASE_URL}/api/books`, {
+export async function getBooksHandler({ includeCopies = false } = {}) {
+  const params = new URLSearchParams();
+  if (includeCopies) {
+    params.set('includeCopies', 'true');
+  }
+
+  const query = params.toString();
+  const response = await fetch(`${API_BASE_URL}/api/books${query ? `?${query}` : ''}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -89,7 +95,8 @@ export async function getGenres() {
 }
 
 export async function getBookCopies(bookId) {
-  const response = await fetch(`${API_BASE_URL}/api/books/${bookId}/copies`, {
+  const params = new URLSearchParams({ bookId });
+  const response = await fetch(`${API_BASE_URL}/api/copies?${params.toString()}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',

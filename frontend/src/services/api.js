@@ -26,4 +26,17 @@ api.interceptors.request.use(
     }
 );
 
+export function getAuthHeaders(headers = {}) {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    throw new Error('יש להתחבר כדי לבצע פעולה זו.');
+  }
+
+  return {
+    ...headers,
+    Authorization: `Bearer ${token}`,
+  };
+}
+
+
 export default api;

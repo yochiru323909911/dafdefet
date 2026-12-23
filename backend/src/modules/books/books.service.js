@@ -1,4 +1,5 @@
 import Book from '../../models/Book.js';
+import BookCopy from '../../models/BookCopy.js';
 import mongoose from 'mongoose';
 import Category from '../../models/Category.js';
 import Genre from '../../models/Genre.js';
@@ -45,7 +46,86 @@ async function getBooks(filters = {}) {
     query.author = new RegExp(`^${escapeRegex(filters.author.trim())}$`, 'i');
   }
 
-  return Book.find(query).populate('category genre');
+  const books = await Book.find(query).populate('category genre');
+  if (!filters.includeCopies || books.length === 0) {
+    return books;
+  }
+
+  const copies = await BookCopy.find({
+    bookId: { $in: books.map((book) => book._id) },
+  })
+    .select('bookId availabilityStatus OwnerId')
+    .populate('OwnerId', 'fullName city address.street address.houseNumber')
+    .lean();
+  const summariesByBookId = new Map();
+
+  for (const copy of copies) {
+    const bookId = copy.bookId.toString();
+    let summary = summariesByBookId.get(bookId);
+    if (!summary) {
+      summary = {
+        totalCopies: 0,
+        statusCounts: {},
+        locations: new Map(),
+      };
+      summariesByBookId.set(bookId, summary);
+    }
+
+    summary.totalCopies += 1;
+    const status = copy.availabilityStatus || 'unavailable';
+    summary.statusCounts[status] = (summary.statusCounts[status] || 0) + 1;
+
+    const owner = copy.OwnerId;
+    const city = owner?.city || '';
+    const street = owner?.address?.street || '';
+    const houseNumber = owner?.address?.houseNumber || '';
+    const locationKey = city || street || houseNumber
+      ? `${city}|${street}|${houseNumber}`.toLowerCase()
+      : `owner:${owner?._id?.toString() || 'unknown'}`;
+    let location = summary.locations.get(locationKey);
+    if (!location) {
+      location = {
+        city,
+        address: { street, houseNumber },
+        copyCount: 0,
+        statusCounts: {},
+        lenders: new Map(),
+      };
+      summary.locations.set(locationKey, location);
+    }
+    location.copyCount += 1;
+    location.statusCounts[status] = (location.statusCounts[status] || 0) + 1;
+
+    if (owner) {
+      const ownerId = owner._id.toString();
+      let lender = location.lenders.get(ownerId);
+      if (!lender) {
+        lender = {
+          fullName: owner.fullName || 'משאיל',
+          copyCount: 0,
+          statusCounts: {},
+        };
+        location.lenders.set(ownerId, lender);
+      }
+      lender.copyCount += 1;
+      lender.statusCounts[status] = (lender.statusCounts[status] || 0) + 1;
+    }
+  }
+
+  return books.map((book) => {
+    const summary = summariesByBookId.get(book._id.toString());
+    return {
+      ...(typeof book.toObject === 'function' ? book.toObject() : book),
+      copySummary: {
+        totalCopies: summary?.totalCopies || 0,
+        statusCounts: summary?.statusCounts || {},
+        locations: [...(summary?.locations.values() || [])].map((location) => ({
+          ...location,
+          lenders: [...location.lenders.values()],
+        })),
+      },
+    };
+  });
 }
 
 async function getBookById(bookId) {

@@ -1,24 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { getBooksHandler, getCategories, getGenres } from '../catalog.api.js'
 import BookFilters from '../components/BookFilters.jsx'
 import BookCard from '../components/BookCard.jsx'
+import './CatalogPage.css'
 
 const CatalogPage = () => {
   const [books, setBooks] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
-  const [filteredBooks, setFilteredBooks] = useState([])
-  const [author, setAuthor] = useState('')
-  const [category, setCategory] = useState('')
-  const [genre, setGenre] = useState('')
+  const [selectedCategories, setSelectedCategories] = useState([])
+  const [selectedGenres, setSelectedGenres] = useState([])
   const [categories, setCategories] = useState([])
   const [genres, setGenres] = useState([])
+  const [sortBy, setSortBy] = useState('title')
+  const [onlyAvailable, setOnlyAvailable] = useState(false)
 
   useEffect(() => {
     const fetchBooks = async () => {
       setLoading(true)
       try {
-        const data = await getBooksHandler()
+        const data = await getBooksHandler({ includeCopies: true })
         setBooks(data)
       } catch (error) {
         console.error('Error fetching books:', error)
@@ -40,51 +41,84 @@ const CatalogPage = () => {
       })
   }, [])
 
-  useEffect(() => {
+  const filteredBooks = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase()
-    const normalizedAuthor = author.trim().toLowerCase()
     const filtered = books.filter((book) => {
       const matchesSearch = !normalizedSearch
         || book.title?.toLowerCase().includes(normalizedSearch)
-      const matchesAuthor = !normalizedAuthor
-        || book.author?.toLowerCase().includes(normalizedAuthor)
-      const bookCategoryId = book.category?._id || book.category
-      const bookGenreId = book.genre?._id || book.genre
-      const matchesCategory = !category || bookCategoryId === category
-      const matchesGenre = !genre || bookGenreId === genre
-      return matchesSearch && matchesAuthor && matchesCategory && matchesGenre
+        || book.author?.toLowerCase().includes(normalizedSearch)
+      const bookCategoryId = String(book.category?._id || book.category || '')
+      const bookGenreId = String(book.genre?._id || book.genre || '')
+      const matchesCategory = selectedCategories.length === 0
+        || selectedCategories.includes(bookCategoryId)
+      const matchesGenre = selectedGenres.length === 0
+        || selectedGenres.includes(bookGenreId)
+      return matchesSearch && matchesCategory && matchesGenre
     })
-    setFilteredBooks(filtered)
-  }, [books, searchTerm, author, category, genre])
+    const sorted = [...filtered].sort((a, b) => {
+      if (sortBy === 'author') {
+        return (a.author || '').localeCompare(b.author || '', 'he')
+      }
+      if (sortBy === 'latest') {
+        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+      }
+      return (a.title || '').localeCompare(b.title || '', 'he')
+    })
+
+    const availabilityFiltered = onlyAvailable
+      ? sorted.filter((book) => book.copySummary
+          ? book.copySummary.statusCounts.available > 0
+          : book.availabilityStatus
+            ? book.availabilityStatus === 'available'
+            : book.status !== 'borrowed')
+      : sorted
+    return availabilityFiltered
+  }, [books, searchTerm, selectedCategories, selectedGenres, sortBy, onlyAvailable])
 
   return (
-    <>
-      <h1>קטלוג הספרים</h1>
-      <BookFilters
-        searchTerm={searchTerm}
-        onSearchTermChange={setSearchTerm}
-        author={author}
-        onAuthorChange={setAuthor}
-        category={category}
-        onCategoryChange={setCategory}
-        genre={genre}
-        onGenreChange={setGenre}
-        categories={categories}
-        genres={genres}
-      />
+    <main className="catalog-page" dir="rtl">
+      <div className="catalog-page__container">
+        <header className="catalog-header">
+          <div>
+            <h1>קטלוג ספרים</h1>
+            <p>צפייה בכל הספרים בקהילה, סינון לפי ז&apos;אנר ומיון לפי שם הספר או המחבר</p>
+          </div>
+          {!loading && (
+            <span className="catalog-count">מציג {filteredBooks.length} ספרים</span>
+          )}
+        </header>
 
-      {loading ? (
-        <p>טוען...</p>
-      ) : filteredBooks?.length > 0 ? (
-        <ul>
-          {filteredBooks.map((book) => (
-            <BookCard key={book._id} book={book}/>
-          ))}
-        </ul>
-      ) : (
-        <p>אין ספרים זמינים.</p>
-      )}
-    </>
+        <BookFilters
+          searchTerm={searchTerm}
+          onSearchTermChange={setSearchTerm}
+          selectedCategories={selectedCategories}
+          onCategoriesChange={setSelectedCategories}
+          selectedGenres={selectedGenres}
+          onGenresChange={setSelectedGenres}
+          sortBy={sortBy}
+          onSortByChange={setSortBy}
+          onlyAvailable={onlyAvailable}
+          onOnlyAvailableChange={setOnlyAvailable}
+          categories={categories}
+          genres={genres}
+        />
+
+        {loading ? (
+          <div className="catalog-state" aria-live="polite">טוען ספרים...</div>
+        ) : filteredBooks?.length > 0 ? (
+          <section className="catalog-grid" aria-label="רשימת ספרים">
+            {filteredBooks.map((book) => (
+              <BookCard key={book._id} book={book} />
+            ))}
+          </section>
+        ) : (
+          <div className="catalog-state">
+            <strong>לא נמצאו ספרים התואמים לחיפוש</strong>
+            <span>נסו לבחור ז&apos;אנר אחר או לנקות את שדה החיפוש.</span>
+          </div>
+        )}
+      </div>
+    </main>
   )
 }
 
