@@ -1,0 +1,83 @@
+body{direction: rtl;
+background-color: #fcf9f4;}
+.loans-container{
+/* border:1px solid red; */
+width:75% ;
+margin: auto;
+max-width: 1400px
+}
+.loan-ul{
+    padding: 0;
+    margin: 0;
+}
+.loan-card{
+    list-style-type: none;
+    display: flex;
+    border:1px solid #c0c9be;
+    background-color: #fff;
+    border-radius: 10px;
+    justify-content: space-between;
+    align-items: center;
+    height: 135px;
+    width: 100%; 
+    box-sizing: border-box;
+    /* max-width: 1200px; */
+    margin: auto;
+    margin-bottom: 10px;
+    padding: 10px;
+}
+.loan-book-details{
+        font-size: 10pt;
+
+}
+.loan-book-details .title{
+        font-weight: bold;
+
+}
+.loan-img-book{
+    border:1px solid #c0c9be;
+    border-radius: 10px;
+    height: 110px;
+    /* width: auto; */
+    object-fit: contain
+}
+.loading-loans{
+    text-align: center;
+}
+.loan-borrower-header{display: flex;
+justify-content: space-between;
+align-items: center;
+width: 100%;
+height: 80px;}
+.loan-lent-header{
+display: flex;
+justify-content: start;}
+.loan-borrower-header span{
+    font-size: 15px;
+}
+.loans-not-found{
+    text-align: center;
+}
+.loan-card-right{
+    display: flex;
+    gap: 25px;
+}
+.loan-status{
+    border-radius: 20px;
+    padding: 5px;
+    background-color: #ebe8e3;
+    color: #646564;
+    font-weight: 500;
+}
+.loan-status.AwaitingPickup{
+    background-color: #fef3c7;
+    color:#796929
+}
+.loan-status.Active{
+    background-color: #dce5da;
+    color:#6aa75e
+}
+.loan-status.Canceled{
+    background-color: #ffdad6;
+    color:#9a655d
+}
