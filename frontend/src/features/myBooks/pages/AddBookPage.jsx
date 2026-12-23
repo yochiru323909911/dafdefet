@@ -75,7 +75,7 @@ export default function AddBookPage() {
     setShowForm(true);
   };
 
-  const addBook = async ({ title, author, category, genre, condition }) => {
+  const addBook = async ({ title, author, imageFile, category, genre, condition }) => {
     setLoading(true);
     setMessage('');
     setError('');
@@ -93,7 +93,7 @@ export default function AddBookPage() {
           author: normalizedAuthor,
           category,
           genre,
-        });
+        }, imageFile);
       } else {
         setMessage('הספר כבר קיים — יוצר עותק נוסף...');
       }

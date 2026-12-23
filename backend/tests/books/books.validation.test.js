@@ -10,6 +10,7 @@ describe('books validation', () => {
     const payload = {
       title: '  Clean Code  ',
       author: '  Robert C. Martin ',
+      imageUrl: 'https://example.com/clean-code.jpg',
       category: '507f1f77bcf86cd799439011',
       genre: '507f191e810c19729de860ea',
     };
@@ -19,6 +20,30 @@ describe('books validation', () => {
     expect(error).toBeUndefined();
     expect(value.title).toBe('Clean Code');
     expect(value.author).toBe('Robert C. Martin');
+    expect(value.imageUrl).toBe('https://example.com/clean-code.jpg');
+  });
+
+  it('accepts a create-book payload without an image URL', () => {
+    const { error } = createBookSchema.validate({
+      title: 'Clean Code',
+      author: 'Robert C. Martin',
+      category: '507f1f77bcf86cd799439011',
+      genre: '507f191e810c19729de860ea',
+    });
+
+    expect(error).toBeUndefined();
+  });
+
+  it('rejects invalid image URLs', () => {
+    const { error } = createBookSchema.validate({
+      title: 'Clean Code',
+      author: 'Robert C. Martin',
+      imageUrl: 'not-a-url',
+      category: '507f1f77bcf86cd799439011',
+      genre: '507f191e810c19729de860ea',
+    });
+
+    expect(error).toBeDefined();
   });
 
   it('rejects a create-book payload with missing required fields', () => {
