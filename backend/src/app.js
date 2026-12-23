@@ -1,5 +1,7 @@
 import express, { json } from 'express';
 import cors from 'cors';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import booksRouter from './modules/books/books.routes.js';
 import bookCopiesRouter from './modules/bookCopies/bookCopies.routes.js';
 import categoriesRouter from './modules/categories/categories.routes.js';
@@ -11,9 +13,11 @@ import userRouter from './modules/users/users.routes.js'
 import waitListRouter from './modules/waitlists/waitlists.routes.js'
 
 const app = express();
+const uploadsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../uploads');
 
 app.use(json());
 app.use(cors());
+app.use('/uploads', express.static(uploadsDirectory));
 
 app.use('/api/books', booksRouter);
 app.use('/api/copies', bookCopiesRouter);

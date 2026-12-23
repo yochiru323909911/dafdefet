@@ -3,12 +3,13 @@ import BookCopy from '../../models/BookCopy.js';
 import mongoose from 'mongoose';
 import Category from '../../models/Category.js';
 import Genre from '../../models/Genre.js';
+import { deleteBookCover, saveBookCover } from '../../services/imageStorage.service.js';
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-async function createBook(bookData) {
+async function createBook(bookData, coverFile) {
   if (!mongoose.isValidObjectId(bookData.category)) {
     throw new Error('Valid category is required.');
   }
@@ -27,7 +28,23 @@ async function createBook(bookData) {
     throw new Error('Genre not found.');
   }
 
-  const book = await Book.create(bookData);
+  const imageUrl = coverFile
+    ? await saveBookCover(coverFile)
+    : bookData.imageUrl;
+
+  let book;
+  try {
+    book = await Book.create({ ...bookData, imageUrl });
+  } catch (error) {
+    if (coverFile && imageUrl) {
+      try {
+        await deleteBookCover(imageUrl);
+      } catch (cleanupError) {
+        console.error('Failed to remove an unused book cover:', cleanupError);
+      }
+    }
+    throw error;
+  }
   return Book.findById(book._id).populate('category genre');
 }
 
