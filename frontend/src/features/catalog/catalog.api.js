@@ -1,7 +1,13 @@
 import { API_BASE_URL } from '../../services/api';
 
-export async function getBooksHandler() {
-  const response = await fetch(`${API_BASE_URL}/api/books`, {
+export async function getBooksHandler({ includeCopies = false } = {}) {
+  const params = new URLSearchParams();
+  if (includeCopies) {
+    params.set('includeCopies', 'true');
+  }
+
+  const query = params.toString();
+  const response = await fetch(`${API_BASE_URL}/api/books${query ? `?${query}` : ''}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',

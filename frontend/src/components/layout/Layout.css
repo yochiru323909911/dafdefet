@@ -1,0 +1,147 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  direction: rtl;
+  border-bottom: 1px solid #c0c9be;
+  background: rgba(252, 249, 244, 0.96);
+  backdrop-filter: blur(8px);
+  font-family: "Assistant", "Segoe UI", sans-serif;
+}
+
+.app-header__nav {
+  width: min(1120px, calc(100% - 48px));
+  height: 64px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1c1c19;
+  font-family: "Alef", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.app-header__brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #003e1c;
+  color: #fff;
+  font-size: 17px;
+}
+
+.app-header__links,
+.app-header__auth {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.app-header__links {
+  flex: 1;
+}
+
+.app-header__nav a {
+  color: #717970;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-header__links a {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+
+.app-header__links a.active {
+  border-bottom-color: #003e1c;
+  color: #003e1c;
+}
+
+.app-header__auth {
+  gap: 8px;
+}
+
+.app-header__auth a {
+  border-radius: 6px;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+.app-header__login {
+  border: 1px solid #c0c9be;
+  background: #fff;
+  color: #1c1c19 !important;
+}
+
+.app-header__register {
+  background: #003e1c;
+  color: #fff !important;
+}
+
+.app-footer {
+  direction: rtl;
+  border-top: 1px solid #c0c9be;
+  background: #fcf9f4;
+  font-family: "Assistant", "Segoe UI", sans-serif;
+}
+
+.app-footer__inner {
+  width: min(1120px, calc(100% - 48px));
+  min-height: 72px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: #717970;
+  font-size: 13px;
+}
+
+.app-footer nav {
+  display: flex;
+  gap: 20px;
+}
+
+.app-footer a {
+  color: #717970;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.app-footer a:hover {
+  color: #1c1c19;
+}
+
+@media (max-width: 620px) {
+  .app-header__nav,
+  .app-footer__inner {
+    width: calc(100% - 32px);
+  }
+
+  .app-header__links {
+    display: none;
+  }
+
+  .app-header__auth {
+    margin-right: auto;
+  }
+
+  .app-footer__inner {
+    flex-direction: column;
+    justify-content: center;
+    padding: 16px 0;
+  }
+}

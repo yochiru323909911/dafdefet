@@ -12,6 +12,7 @@ export const getBooksQuerySchema = Joi.object({
   search: Joi.string().trim().max(200).optional(),
   title: Joi.string().trim().max(200).optional(),
   author: Joi.string().trim().max(100).optional(),
+  includeCopies: Joi.boolean().optional(),
 });
 
 export const bookIdParamsSchema = Joi.object({

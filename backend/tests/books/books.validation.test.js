@@ -43,10 +43,12 @@ describe('books validation', () => {
       search: ' clean ',
       title: 'Clean Code',
       author: 'Robert C. Martin',
+      includeCopies: 'true',
     });
 
     expect(error).toBeUndefined();
     expect(value.search).toBe('clean');
+    expect(value.includeCopies).toBe(true);
   });
 
   it('rejects an invalid book ID parameter', () => {
