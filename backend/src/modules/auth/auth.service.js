@@ -6,7 +6,7 @@ import User from "../../models/User.js"
 import EmailVerificationToken from "../../models/EmailVerificationToken.js";
 import PasswordResetToken from "../../models/PasswordResetToken.js"
 
-import { generateToken,hashToken } from "../../services/token.service.js";
+import { generateToken, hashToken } from "../../services/token.service.js";
 import { sendEmail } from "../../services/email.service.js";
 
 // HELPER FUNCTIONS
@@ -40,7 +40,7 @@ const getSafeUser = (user) => ({
 // 1. REGISTER
 
 export const registerUser = async (userData) => {
-  const {fullName, email, password, phone, city, address} = userData;
+  const { fullName, email, password, phone, city, address } = userData;
 
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -323,10 +323,14 @@ export const loginUser = async ({ email, password }) => {
 
   // Check email verification
   if (!user.isEmailVerified) {
-    throw createError(
+    const error = createError(
       "Please verify your email before logging in",
       403
     );
+
+    error.code = "EMAIL_NOT_VERIFIED";
+
+    throw error;
   }
 
   // Blocked users CAN log in.
