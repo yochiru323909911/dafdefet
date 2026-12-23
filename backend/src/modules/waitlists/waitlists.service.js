@@ -3,6 +3,7 @@ import BookCopy from "../../models/BookCopy.js"
 import User from "../../models/User.js"
 import ApiError from "../../utils/ApiError.js"
 import Loan from "../../models/Loan.js"
+import LoanRequest from '../../models/LoanRequest.js'
 export const getMyWaitList=async(userId)=>{
 const user=await User.findById(userId)
  if(!user)
@@ -21,6 +22,10 @@ if(book.availabilityStatus==='available')
     throw new ApiError("book copy is available",400)
 if(book.OwnerId.toString()===userId.toString())
     throw new ApiError("owner cannot join waitlist for his own book",403)
+   const request=await LoanRequest.findOne({bookCopyId:bookId,borrowerId:userId,status:{$in:["Pending","Approved"]}})
+ if(request)
+    throw new ApiError("this user has a active request for this bookcopy",409)
+
 const list=await WaitList.findOne({bookCopyId:bookId,userId:userId,status:"waiting"})
 if(list)
     throw new ApiError("this user still awaiting for this book copy",409)
