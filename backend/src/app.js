@@ -8,6 +8,7 @@ import requestRouter from './modules/loanRequests/loanRequests.routes.js';
 import loanRouter from './modules/loans/loans.routes.js'
 import authRouter from './modules/auth/auth.routes.js'
 import userRouter from './modules/users/users.routes.js'
+import waitListRouter from './modules/waitlists/waitlists.routes.js'
 
 const app = express();
 
@@ -22,5 +23,6 @@ app.use('/api/loan-request',requestRouter)
 app.use('/api/loan',loanRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/user',userRouter )
+app.use('/api/waitList',waitListRouter )
 
 export default app;
