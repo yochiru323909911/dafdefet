@@ -1,3 +1,12 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
+import useAuth from '../../../hooks/useAuth.js'
+import {
+  addToWaitList,
+  createLoanRequest,
+  getMyLoanRequests,
+  getMyWaitList,
+} from '../catalog.api.js'
 import { BOOK_COPY_CONDITIONS, BOOK_COPY_STATUSES } from '../../../utils/constants.js'
 
 const formatAddress = (owner) => {
@@ -18,7 +27,100 @@ const getCopyStatusText = (copy) => {
   return status
 }
 
-const CopyList = ({ copies }) => (
+const CopyList = ({ copies }) => {
+  const { isAuthenticated, user } = useAuth()
+  const navigate = useNavigate()
+  const [busyCopyId, setBusyCopyId] = useState(null)
+  const [feedback, setFeedback] = useState({})
+  const [requestStatusByCopy, setRequestStatusByCopy] = useState({})
+  const [waitListByCopy, setWaitListByCopy] = useState({})
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setRequestStatusByCopy({})
+      setWaitListByCopy({})
+      return
+    }
+
+    const loadCopyStates = async () => {
+      try {
+        const [requests, waitList] = await Promise.all([
+          getMyLoanRequests(),
+          getMyWaitList(),
+        ])
+
+        const nextRequestStates = {}
+        requests.forEach((request) => {
+          const copyId = typeof request.bookCopyId === 'object'
+            ? request.bookCopyId?._id
+            : request.bookCopyId
+          if (copyId && ['Pending', 'Approved'].includes(request.status)) {
+            nextRequestStates[String(copyId)] = request.status
+          }
+        })
+
+        const nextWaitListStates = {}
+        waitList.forEach((entry) => {
+          const copyId = typeof entry.bookCopyId === 'object'
+            ? entry.bookCopyId?._id
+            : entry.bookCopyId
+          if (copyId && entry.status === 'waiting') {
+            nextWaitListStates[String(copyId)] = entry.status
+          }
+        })
+
+        setRequestStatusByCopy(nextRequestStates)
+        setWaitListByCopy(nextWaitListStates)
+      } catch (error) {
+        console.error('Error loading copy states:', error)
+      }
+    }
+
+    loadCopyStates()
+  }, [isAuthenticated])
+
+  const handleAction = async (copy, action) => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+
+    setBusyCopyId(copy._id)
+    setFeedback((current) => ({ ...current, [copy._id]: '' }))
+
+    try {
+      if (action === 'request') {
+        await createLoanRequest(copy._id)
+        setRequestStatusByCopy((current) => ({
+          ...current,
+          [String(copy._id)]: 'Pending',
+        }))
+        setFeedback((current) => ({
+          ...current,
+          [copy._id]: 'בקשת ההשאלה נשלחה למשאיל.',
+        }))
+      } else {
+        await addToWaitList(copy._id)
+        setWaitListByCopy((current) => ({
+          ...current,
+          [String(copy._id)]: 'waiting',
+        }))
+        setFeedback((current) => ({
+          ...current,
+          [copy._id]: 'נרשמת להתראה כשהספר יתפנה.',
+        }))
+      }
+    } catch (error) {
+      setFeedback((current) => ({
+        ...current,
+        [copy._id]: error.message || 'הפעולה נכשלה. נסו שוב.',
+      }))
+    } finally {
+      setBusyCopyId(null)
+    }
+  }
+
+  return (
   <section className="book-details-copies" aria-labelledby="copies-title">
     <div className="book-details-copies__heading">
       <h2 id="copies-title">עותקים בקהילה ({copies.length})</h2>
@@ -36,6 +138,18 @@ const CopyList = ({ copies }) => (
       </article>
     ) : copies.map((copy) => {
       const isAvailable = copy.availabilityStatus === 'available'
+      const ownerId = typeof copy.OwnerId === 'object' ? copy.OwnerId?._id : copy.OwnerId
+      const isOwner = Boolean(user?._id && ownerId && String(user._id) === String(ownerId))
+      const isBusy = busyCopyId === copy._id
+      const copyId = String(copy._id)
+      const requestStatus = requestStatusByCopy[copyId]
+      const isWaiting = Boolean(waitListByCopy[copyId])
+      const isRequestActive = requestStatus === 'Pending' || requestStatus === 'Approved'
+      const requestButtonText = requestStatus === 'Pending'
+        ? 'ממתין לאישור'
+        : requestStatus === 'Approved'
+          ? 'בקשה אושרה'
+          : 'בקשת השאלה'
       return (
         <article
           className={`copy-card ${isAvailable ? 'copy-card--available' : 'copy-card--borrowed'}`}
@@ -59,15 +173,30 @@ const CopyList = ({ copies }) => (
               {' • '}
               {getCopyStatusText(copy)}
             </p>
+            {feedback[copy._id] && (
+              <p className="copy-card__feedback" role="status">{feedback[copy._id]}</p>
+            )}
           </div>
           {isAvailable ? (
-            <button type="button" className="copy-card__action">בקשת השאלה</button>
+            <button
+              type="button"
+              className="copy-card__action"
+              disabled={isBusy || isOwner || isRequestActive}
+              onClick={() => handleAction(copy, 'request')}
+            >
+              {isBusy ? 'שולח...' : isOwner ? 'העותק שלך' : requestButtonText}
+            </button>
           ) : (
-            <button type="button" className="copy-card__notify">
+            <button
+              type="button"
+              className="copy-card__notify"
+              disabled={isBusy || isOwner || isWaiting}
+              onClick={() => handleAction(copy, 'notify')}
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zm-8 11h4" />
               </svg>
-              עדכנו אותי כשהספר מתפנה
+              {isBusy ? 'נרשם...' : isOwner ? 'העותק שלך' : isWaiting ? 'ממתין להתפנות הספר' : 'עדכנו אותי כשהספר מתפנה'}
             </button>
           )}
         </article>
@@ -88,6 +217,7 @@ const CopyList = ({ copies }) => (
       </aside>
     )}
   </section>
-)
+  )
+}
 
 export default CopyList

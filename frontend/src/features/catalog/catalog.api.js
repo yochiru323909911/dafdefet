@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '../../services/api';
+import { API_BASE_URL, getAuthHeaders } from '../../services/api';
 
 export async function getBooksHandler({ includeCopies = false } = {}) {
   const params = new URLSearchParams();
@@ -106,5 +106,67 @@ export async function getBookCopies(bookId) {
   if (!response.ok) {
     throw new Error(data?.message || 'Failed to fetch book copies.');
   }
+  return data;
+}
+
+export async function createLoanRequest(bookCopyId) {
+  const response = await fetch(`${API_BASE_URL}/api/loan-request`, {
+    method: 'POST',
+    headers: getAuthHeaders({
+      'Content-Type': 'application/json',
+    }),
+    body: JSON.stringify({ bookCopyId }),
+  });
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || 'יצירת בקשת ההשאלה נכשלה.');
+  }
+
+  return data;
+}
+
+export async function addToWaitList(bookCopyId) {
+  const response = await fetch(`${API_BASE_URL}/api/waitList`, {
+    method: 'POST',
+    headers: getAuthHeaders({
+      'Content-Type': 'application/json',
+    }),
+    body: JSON.stringify({ bookCopyId }),
+  });
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || 'ההרשמה להתראה נכשלה.');
+  }
+
+  return data;
+}
+
+export async function getMyLoanRequests() {
+  const response = await fetch(`${API_BASE_URL}/api/loan-request/my`, {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || 'טעינת בקשות ההשאלה נכשלה.');
+  }
+
+  return data;
+}
+
+export async function getMyWaitList() {
+  const response = await fetch(`${API_BASE_URL}/api/waitList/my`, {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || 'טעינת רשימת ההמתנה נכשלה.');
+  }
+
   return data;
 }
