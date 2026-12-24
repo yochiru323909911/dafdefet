@@ -11,7 +11,12 @@ async function createBookCopy(bookId, copyData = {}) {
     throw new Error('Valid owner is required.');
   }
 
-  const book = await Book.findById(bookId).lean();
+  // Prevent adding copies to books removed by Admin
+  const book = await Book.findOne({
+    _id: bookId,
+    isDeleted: false
+  }).lean();
+
   if (!book) {
     throw new Error('Book not found.');
   }
@@ -32,6 +37,16 @@ async function getBookCopies(bookId) {
     throw new Error('Invalid book id.');
   }
 
+  // Hide copies of books removed by Admin
+  const book = await Book.findOne({
+    _id: bookId,
+    isDeleted: false
+  }).select('_id').lean();
+
+  if (!book) {
+    return [];
+  }
+
   const copies = await BookCopy.find({ bookId })
     .populate('OwnerId', 'fullName city address')
     .lean();
@@ -46,19 +61,19 @@ async function getBookCopies(bookId) {
 
   const completedLoans = lenderIds.length
     ? await Loan.aggregate([
-        {
-          $match: {
-            lenderId: { $in: lenderIds },
-            status: 'Returned',
-          },
+      {
+        $match: {
+          lenderId: { $in: lenderIds },
+          status: 'Returned',
         },
-        {
-          $group: {
-            _id: '$lenderId',
-            completedLoansCount: { $sum: 1 },
-          },
+      },
+      {
+        $group: {
+          _id: '$lenderId',
+          completedLoansCount: { $sum: 1 },
         },
-      ])
+      },
+    ])
     : [];
   const completedLoansByLender = new Map(
     completedLoans.map((item) => [item._id.toString(), item.completedLoansCount]),
@@ -89,6 +104,7 @@ async function getBooksByOwner(ownerId) {
   const copies = await BookCopy.find({ OwnerId: ownerId })
     .populate({
       path: 'bookId',
+      match: { isDeleted: false },
       select: 'title author category genre',
       populate: [
         { path: 'category', select: 'name' },
@@ -97,7 +113,10 @@ async function getBooksByOwner(ownerId) {
     })
     .lean();
 
-  return copies.map(({ bookId, ...copy }) => ({
+  // Exclude copies belonging to books removed by Admin
+  const activeCopies = copies.filter((copy) => copy.bookId);
+
+  return activeCopies.map(({ bookId, ...copy }) => ({
     ...copy,
     book: bookId,
   }));
