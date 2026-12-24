@@ -1,12 +1,18 @@
 import { API_BASE_URL, getAuthHeaders } from '../../services/api';
 
-export async function createBook(book) {
+export async function createBook(book, coverFile) {
+  const body = coverFile ? new FormData() : JSON.stringify(book);
+  if (coverFile) {
+    Object.entries(book).forEach(([key, value]) => body.append(key, value));
+    body.append('cover', coverFile);
+  }
+
   const response = await fetch(`${API_BASE_URL}/api/books`, {
     method: 'POST',
-    headers: getAuthHeaders({
+    headers: getAuthHeaders(coverFile ? {} : {
       'Content-Type': 'application/json',
     }),
-    body: JSON.stringify(book),
+    body,
   });
 
   const data = await response.json().catch(() => null);

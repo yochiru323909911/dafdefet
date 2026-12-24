@@ -22,6 +22,7 @@ import ManageBooksPage from '../features/admin/pages/ManageBooksPage'
 import ManageLoansPage from '../features/admin/pages/ManageLoansPage'
 import ManageReviewsPage from '../features/admin/pages/ManageReviewsPage'
 import ManageUsersPage from '../features/admin/pages/ManageUsersPage'
+import ResendVerificationPage from '../features/auth/pages/ResendVerificationPage'
 
 
 const router=createBrowserRouter([
@@ -34,6 +35,7 @@ const router=createBrowserRouter([
           {path:"register", element:<RegisterPage/>},
           {path:"reset-password", element:<ResetPasswordPage/>},
           {path:"verify-email", element:<VerifyEmailPage/>},
+          {path:"resend-verification", element:<ResendVerificationPage/>},
           {path:"my-requests", element:<MyRequestsPage/>},
           {path:"recieved-requests", element:<ReceivedRequestsPage/>},
           {path:"loans/id", element:<LoanDetailsPage/>},

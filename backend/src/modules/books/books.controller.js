@@ -24,10 +24,13 @@ async function createBookHandler(request, response) {
       });
     }
 
-    const book = await createBook({
+    const bookData = {
       ...request.body,
       title,
-    });
+    };
+    const book = request.file
+      ? await createBook(bookData, request.file)
+      : await createBook(bookData);
 
     return response.status(201).json(book);
   } catch (error) {
@@ -35,6 +38,9 @@ async function createBookHandler(request, response) {
       return response.status(400).json({
         message: error.message,
       });
+    }
+    if (error.status === 400) {
+      return response.status(400).json({ message: error.message });
     }
     if (
       error.message === 'Valid category is required.' ||

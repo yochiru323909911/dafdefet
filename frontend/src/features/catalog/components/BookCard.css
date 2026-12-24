@@ -1,17 +1,345 @@
 .book-card {
-  width: 100%;
-  border: 1px solid #ccc;
-  padding: 16px;
-  margin: 8px;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: start;
+  column-gap: 10px;
+  row-gap: 4px;
+  overflow: hidden;
+  padding: 12px;
+  border: 1px solid #c0c9be;
+  border-radius: 8px;
   background: #fff;
-  color: #172033;
+  box-shadow: 0 1px 2px rgba(28, 28, 25, 0.04);
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out, transform 120ms ease-out;
+}
+
+.book-card:hover {
+  border-color: #717970;
+  box-shadow: 0 8px 24px rgba(28, 28, 25, 0.08);
+  transform: translateY(-2px);
+}
+
+.book-card__button {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #1c1c19;
+  padding: 0;
   text-align: right;
+  font: inherit;
   cursor: pointer;
 }
 
-.book-card:disabled {
+.book-card__button:disabled {
   cursor: default;
-  opacity: 1;
+}
+
+.book-card__button:focus-visible {
+  outline: 3px solid rgba(0, 62, 28, 0.28);
+  outline-offset: -3px;
+}
+
+.book-card__cover {
+  width: 80px;
+  min-width: 80px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #c0c9be;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #dce5da, #f0ede9);
+  color: #003e1c;
+  font-family: "Alef", sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.book-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.book-card__content {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.book-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.book-card__genre {
+  min-width: 0;
+  overflow: hidden;
+  color: #717970;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-status {
+  flex: none;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.book-status--available {
+  background: #dce5da;
+  color: #003e1c;
+}
+
+.book-status--waiting {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.book-status--borrowed {
+  background: #ffdad6;
+  color: #93000a;
+}
+
+.book-status--unavailable {
+  background: #ebe8e3;
+  color: #414941;
+}
+
+.book-card h2 {
+  margin: 0 0 4px;
+  color: #1c1c19;
+  font-family: "Assistant", sans-serif;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.book-card__author,
+.book-card__category {
+  overflow: hidden;
+  margin: 0;
+  color: #717970;
+  font-size: 14px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-card__locations {
+  grid-column: 2;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.book-card__location-chip,
+.book-card__locations-trigger {
+  min-width: 0;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e5e2dd;
+  border-radius: 999px;
+  background: #f6f3ee;
+  color: #414941;
+  padding: 3px 8px;
+  font: 600 10px/14px "Assistant", sans-serif;
+  white-space: nowrap;
+}
+
+.book-card__location-chip {
+  flex: 0 1 auto;
+}
+
+.book-card__location-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #717970;
+}
+
+.book-card__location-dot--available {
+  background: #1e5631;
+}
+
+.book-card__location-dot--waiting {
+  background: #c17b1a;
+}
+
+.book-card__location-dot--borrowed,
+.book-card__location-dot--unavailable {
+  background: #c33f45;
+}
+
+.book-card__location-address {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: #1c1c19;
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-card__location-status {
+  max-width: 52%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.book-card__locations-trigger {
+  flex: none;
+  border-color: #c0c9be;
+  background: #fff;
+  color: #003e1c;
+  cursor: pointer;
+}
+
+.book-card__locations-trigger:hover {
+  border-color: #003e1c;
+  background: #dce5da;
+}
+
+.book-card__locations-trigger:focus-visible,
+.book-locations-dialog__close:focus-visible {
+  outline: 2px solid #003e1c;
+  outline-offset: 2px;
+}
+
+.book-locations-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  border: 1px solid #c0c9be;
+  border-radius: 12px;
+  background: #fcf9f4;
+  color: #1c1c19;
+  padding: 20px;
+  box-shadow: 0 18px 48px rgba(28, 28, 25, 0.24);
+  font-family: "Assistant", sans-serif;
+}
+
+.book-locations-dialog::backdrop {
+  background: rgba(19, 20, 17, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+.book-locations-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.book-locations-dialog__header h2 {
+  margin: 0;
+  color: #1c1c19;
+  font-family: "Alef", "Assistant", sans-serif;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.book-locations-dialog__close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #c0c9be;
+  border-radius: 50%;
+  background: #fff;
+  color: #414941;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.book-locations-dialog__list {
+  display: grid;
+  gap: 12px;
+}
+
+.book-locations-dialog__location {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5e2dd;
+}
+
+.book-locations-dialog__location-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.book-locations-dialog__location-heading strong {
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.book-locations-dialog .book-card__location-status {
+  font-size: 11px;
+  max-width: 55%;
+}
+
+.book-locations-dialog__lenders {
+  margin: 8px 22px 0 0;
+  padding: 0;
+  color: #717970;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.book-card__category {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.book-card--compact .book-card__button {
+  min-height: 104px;
+  padding: 10px;
+}
+
+.book-card--compact {
+  display: block;
+  padding: 0;
+}
+
+.book-card--compact .book-card__cover {
+  width: 56px;
+  min-width: 56px;
+  height: 84px;
+  font-size: 28px;
 }

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { BOOK_COPY_CONDITIONS } from '../../../utils/constants.js';
+import BookImageUpload from './BookImageUpload.jsx';
 
 const initialValues = {
   title: '',
   author: '',
+  imageFile: null,
   category: '',
   genre: '',
   condition: 'good',
@@ -35,6 +37,10 @@ export default function AddBookForm({
   const update = (event) => {
     const { name, value } = event.target;
     setValues((current) => ({ ...current, [name]: value }));
+  };
+
+  const updateImageFile = (imageFile) => {
+    setValues((current) => ({ ...current, imageFile }));
   };
 
   const submit = (event) => {
@@ -69,6 +75,8 @@ export default function AddBookForm({
         מחבר
         <input name="author" value={values.author} onChange={update} />
       </label>
+
+      <BookImageUpload file={values.imageFile} onFileChange={updateImageFile} />
 
       <div className="add-book-form__row">
         <label>
