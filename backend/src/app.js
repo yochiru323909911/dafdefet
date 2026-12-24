@@ -9,9 +9,6 @@ import genresRouter from './modules/genres/genres.routes.js';
 import requestRouter from './modules/loanRequests/loanRequests.routes.js';
 import reviewsRouter from './modules/reviews/reviews.routes.js';
 import loanRouter from './modules/loans/loans.routes.js'
-import authRouter from './modules/auth/auth.routes.js'
-import userRouter from './modules/users/users.routes.js'
-import loanRouter from './modules/loans/loans.routes.js';
 import authRouter from './modules/auth/auth.routes.js';
 import userRouter from './modules/users/users.routes.js';
 import notificationsRouter from './modules/notifications/notifications.routes.js';
