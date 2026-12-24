@@ -9,3 +9,7 @@ export const createBookCopySchema = Joi.object({
 export const bookCopyQuerySchema = Joi.object({
   bookId: objectId.required(),
 });
+
+export const bookCopyIdParamsSchema = Joi.object({
+  id: objectId.required(),
+});

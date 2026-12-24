@@ -55,3 +55,15 @@ export async function getMyBooks() {
 
   return data;
 }
+
+export async function deleteBookCopy(copyId) {
+  const response = await fetch(`${API_BASE_URL}/api/copies/${copyId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'מחיקת העותק נכשלה.');
+  }
+}

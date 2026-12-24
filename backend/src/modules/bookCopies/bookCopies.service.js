@@ -1,7 +1,11 @@
 import mongoose from 'mongoose';
 import Book from '../../models/Book.js';
 import BookCopy from '../../models/BookCopy.js';
+import Category from '../../models/Category.js';
+import Genre from '../../models/Genre.js';
 import Loan from '../../models/Loan.js';
+import LoanRequest from '../../models/LoanRequest.js';
+import ApiError from '../../utils/ApiError.js';
 
 async function createBookCopy(bookId, copyData = {}) {
   if (!mongoose.isValidObjectId(bookId)) {
@@ -82,6 +86,7 @@ async function getBookCopies(bookId) {
 }
 
 async function getBooksByOwner(ownerId) {
+  console.log("getBooksByOwner")
   if (!mongoose.isValidObjectId(ownerId)) {
     throw new Error('Invalid owner id.');
   }
@@ -89,18 +94,91 @@ async function getBooksByOwner(ownerId) {
   const copies = await BookCopy.find({ OwnerId: ownerId })
     .populate({
       path: 'bookId',
-      select: 'title author category genre',
-      populate: [
-        { path: 'category', select: 'name' },
-        { path: 'genre', select: 'name' },
-      ],
+      select: 'title author imageUrl coverUrl cover category genre',
     })
     .lean();
 
+  console.log("copies", copies);
+
+  const categoryIds = new Set();
+  const genreIds = new Set();
+  for (const { bookId } of copies) {
+    if (mongoose.isObjectIdOrHexString(bookId?.category)) {
+      categoryIds.add(bookId.category.toString());
+    }
+    if (mongoose.isObjectIdOrHexString(bookId?.genre)) {
+      genreIds.add(bookId.genre.toString());
+    }
+  }
+  console.log("categoryIds, genreIds", categoryIds, genreIds);
+
+  const [categories, genres] = await Promise.all([
+    categoryIds.size
+      ? Category.find({ _id: { $in: [...categoryIds] } }).select('name').lean()
+      : [],
+    genreIds.size
+      ? Genre.find({ _id: { $in: [...genreIds] } }).select('name').lean()
+      : [],
+  ]);
+  const categoriesById = new Map(
+    categories.map((category) => [category._id.toString(), category]),
+  );
+  const genresById = new Map(
+    genres.map((genre) => [genre._id.toString(), genre]),
+  );
+
+  const resolveReference = (reference, documentsById) => {
+    if (mongoose.isObjectIdOrHexString(reference)) {
+      return documentsById.get(reference.toString()) || reference;
+    }
+    if (typeof reference === 'string' && reference.trim()) {
+      return { name: reference };
+    }
+    return reference;
+  };
+
   return copies.map(({ bookId, ...copy }) => ({
     ...copy,
-    book: bookId,
+    book: bookId && {
+      ...bookId,
+      category: resolveReference(bookId.category, categoriesById),
+      genre: resolveReference(bookId.genre, genresById),
+    },
   }));
 }
 
-export { createBookCopy, getBookCopies, getBooksByOwner };
+async function deleteBookCopy(ownerId, copyId) {
+  if (!mongoose.isValidObjectId(copyId)) {
+    throw new ApiError('Invalid book copy id.', 400);
+  }
+
+  const copy = await BookCopy.findOne({ _id: copyId, OwnerId: ownerId }).lean();
+  if (!copy) {
+    throw new ApiError('Book copy not found.', 404);
+  }
+
+  const [activeLoan, activeRequest] = await Promise.all([
+    Loan.findOne({
+      bookCopyId: copyId,
+      status: { $in: ['AwaitingPickup', 'Active'] },
+    }).lean(),
+    LoanRequest.findOne({
+      bookCopyId: copyId,
+      status: { $in: ['Pending', 'Approved'] },
+    }).lean(),
+  ]);
+
+  if (activeLoan || activeRequest) {
+    throw new ApiError('לא ניתן למחוק עותק שיש עבורו בקשת השאלה או השאלה פעילה.', 409);
+  }
+
+  const deletedCopy = await BookCopy.findOneAndDelete({
+    _id: copyId,
+    OwnerId: ownerId,
+  });
+  if (!deletedCopy) {
+    throw new ApiError('Book copy not found.', 404);
+  }
+}
+
+export { createBookCopy, getBookCopies, getBooksByOwner, deleteBookCopy };

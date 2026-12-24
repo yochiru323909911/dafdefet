@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getBookById, getBookCopies } from '../catalog.api.js'
+import { getAssetUrl } from '../../../services/api'
 import CopyList from '../components/CopyList.jsx'
 import './BookDetailsPage.css'
 
@@ -30,7 +31,7 @@ const BookDetailsPage = () => {
     fetchBookDetails()
   }, [id])
 
-  const cover = book?.coverUrl || book?.imageUrl || book?.cover
+  const cover = getAssetUrl(book?.coverUrl || book?.imageUrl || book?.cover)
   const genre = book?.genre?.name || book?.genreName || 'ז׳אנר לא ידוע'
   const category = book?.category?.name || book?.categoryName
   const availableCopies = copies.filter((copy) => copy.availabilityStatus === 'available')
