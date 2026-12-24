@@ -17,6 +17,26 @@ export const getlentLoans=async()=>{
         })
     const data= await request.json().catch(() => ({}))
     if(!request.ok)
-      throw new Error(data.message||"failed to fetch borrowed loan")
+      throw new Error(data.message||"failed to fetch lent loan")
+    return data
+}
+export const pickupLoan=async(loanId)=>{
+    const request=await fetch(`${API_BASE_URL}/api/loan/${loanId}/pickup`,
+        {method:'PATCH',
+        headers:getAuthHeaders({'Content-Type': 'application/json'})
+        })
+    const data= await request.json().catch(() => ({}))
+    if(!request.ok)
+      throw new Error(data.message||"failed to pickup loan")
+    return data
+}
+export const returnLoan=async(loanId)=>{
+    const request=await fetch(`${API_BASE_URL}/api/loan/${loanId}/return`,
+        {method:'PATCH',
+        headers:getAuthHeaders({'Content-Type': 'application/json'})
+        })
+    const data= await request.json().catch(() => ({}))
+    if(!request.ok)
+      throw new Error(data.message||"failed to return loan")
     return data
 }
