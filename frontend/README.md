@@ -14,3 +14,9 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Catalog map
+
+The reusable `BookMap` component uses React-Leaflet with OpenStreetMap tiles and
+is centered on Israel. The catalog currently displays the base map without
+markers or API data; marker and view-toggle integration are later steps. in your project.

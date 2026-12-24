@@ -52,6 +52,35 @@
   margin-top: 24px;
 }
 
+.catalog-map-preview {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.catalog-map-preview h2 {
+  margin: 0;
+  color: #1c1c19;
+  font-family: "Alef", "Assistant", sans-serif;
+  font-size: 20px;
+}
+
+.catalog-map-preview p {
+  margin: 0 0 4px;
+  color: #717970;
+  font-size: 14px;
+}
+
+.catalog-map-loading {
+  display: grid;
+  min-height: 420px;
+  place-items: center;
+  border: 1px solid #c0c9be;
+  border-radius: 8px;
+  background: #e7e9e5;
+  color: #717970;
+}
+
 .catalog-state {
   min-height: 220px;
   margin-top: 24px;

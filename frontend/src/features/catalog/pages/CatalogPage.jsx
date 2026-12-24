@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { getBooksHandler, getCategories, getGenres } from '../catalog.api.js'
 import BookFilters from '../components/BookFilters.jsx'
 import BookCard from '../components/BookCard.jsx'
 import './CatalogPage.css'
+
+const BookMap = lazy(() => import('../components/BookMap.jsx'))
 
 const CatalogPage = () => {
   const [books, setBooks] = useState([])
@@ -102,6 +104,14 @@ const CatalogPage = () => {
           categories={categories}
           genres={genres}
         />
+
+        <section className="catalog-map-preview" aria-labelledby="catalog-map-heading">
+          <h2 id="catalog-map-heading">מפת הספרים</h2>
+          <p>בשלב זה מוצגת מפת ישראל ללא סמנים.</p>
+          <Suspense fallback={<div className="catalog-map-loading" role="status">טוען מפה...</div>}>
+            <BookMap />
+          </Suspense>
+        </section>
 
         {loading ? (
           <div className="catalog-state" aria-live="polite">טוען ספרים...</div>
