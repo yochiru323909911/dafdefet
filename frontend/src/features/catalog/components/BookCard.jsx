@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { getAssetUrl } from '../../../services/api'
 import { BOOK_COPY_STATUSES } from '../../../utils/constants.js'
 import './BookCard.css'
 
@@ -56,12 +57,13 @@ const getCopySummaryLabel = (copySummary) => {
         .join(' · ')
 }
 
-const BookCard = ({ book, onSelect, compact = false, readOnly = false }) => {
+const BookCard = ({ book, onSelect, compact = false, readOnly = false, copyCondition = '' }) => {
     const navigate = useNavigate()
     const locationsDialog = useRef(null)
+    const [failedCoverUrl, setFailedCoverUrl] = useState('')
     const genre = book.genre?.name || book.genreName || 'ז׳אנר לא ידוע'
     const category = book.category?.name
-    const cover = book.coverUrl || book.imageUrl || book.cover
+    const cover = getAssetUrl(book.coverUrl || book.imageUrl || book.cover)
     const copySummary = book.copySummary
     const statusCounts = copySummary?.statusCounts || {}
     const availableCopies = statusCounts.available || 0
@@ -69,9 +71,12 @@ const BookCard = ({ book, onSelect, compact = false, readOnly = false }) => {
         ? availableCopies > 0
         : (book.availabilityStatus || book.status || 'available') === 'available'
     const fallbackStatus = book.availabilityStatus || book.status || 'available'
-    const statusLabel = copySummary
+    const baseStatusLabel = copySummary
         ? getCopySummaryLabel(copySummary)
         : BOOK_COPY_STATUSES[fallbackStatus] || BOOK_COPY_STATUSES.unavailable
+    const statusLabel = copyCondition
+        ? `${baseStatusLabel} · ${copyCondition}`
+        : baseStatusLabel
     const statusVariant = isAvailable
         ? 'available'
         : copySummary
@@ -140,8 +145,12 @@ const BookCard = ({ book, onSelect, compact = false, readOnly = false }) => {
                 aria-label={`לפרטי הספר ${book.title}`}
             >
                 <div className="book-card__cover" aria-hidden="true">
-                    {cover ? (
-                        <img src={cover} alt="" />
+                    {cover && failedCoverUrl !== cover ? (
+                        <img
+                            src={cover}
+                            alt=""
+                            onError={() => setFailedCoverUrl(cover)}
+                        />
                     ) : (
                         <span>{book.title?.slice(0, 1) || 'ס׳'}</span>
                     )}
@@ -150,13 +159,20 @@ const BookCard = ({ book, onSelect, compact = false, readOnly = false }) => {
                 <div className="book-card__content">
                     <div className="book-card__top">
                         <span className="book-card__genre">{genre}</span>
-                        <span className={`book-status book-status--${statusVariant}`}>
-                            {statusLabel}
-                        </span>
+                        {!copyCondition && (
+                            <span className={`book-status book-status--${statusVariant}`}>
+                                {statusLabel}
+                            </span>
+                        )}
                     </div>
                     <h2>{book.title}</h2>
                     {book.author && <p className="book-card__author">{book.author}</p>}
                     {category && <p className="book-card__category">{category}</p>}
+                    {copyCondition && (
+                        <span className={`book-status book-status--${statusVariant} book-card__copy-status`}>
+                            {statusLabel}
+                        </span>
+                    )}
                 </div>
             </button>
             {visibleLocations.length > 0 && (
