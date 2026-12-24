@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { registerRequest } from '../auth.api.js';
+
+import React, { useState } from "react";
+import { Link } from "react-router";
+import { registerRequest } from "../auth.api.js";
 
 const RegisterForm = () => {
     const [formData, setFormData] = useState({
@@ -36,7 +38,6 @@ const RegisterForm = () => {
         setError("");
         setSuccess("");
 
-        // Check password match
         if (formData.password !== formData.verifyPassword) {
             setError("הסיסמאות אינן תואמות");
             return;
@@ -89,139 +90,222 @@ const RegisterForm = () => {
     };
 
     return (
-        <div>
-            <h2>יצירת חשבון</h2>
+        <section className="register-content">
 
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <input
-                        id="fullName"
-                        type="text"
-                        name="fullName"
-                        value={formData.fullName}
-                        onChange={handleChange}
-                        placeholder="שם מלא"
-                        required
-                    />
+            <div className="register-section-header">
+                <h2>יצירת חשבון חדש</h2>
+                <p>מלאו את הפרטים כדי להצטרף אלינו</p>
+            </div>
 
-                    <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="אימייל"
-                        required
-                    />
+            <form className="register-form" onSubmit={handleSubmit}>
 
-                    <input
-                        id="phone"
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        placeholder="טלפון"
-                        required
-                    />
+                {/* Personal details */}
+                <div className="register-form-section">
+                    <h3>פרטים אישיים</h3>
 
-                    <input
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        placeholder="הסיסמה שלך"
-                        required
-                    />
+                    <div className="register-fields">
 
-                    <input
-                        id="verifyPassword"
-                        type="password"
-                        name="verifyPassword"
-                        value={formData.verifyPassword}
-                        onChange={handleChange}
-                        placeholder="אימות סיסמה"
-                        required
-                    />
+                        <div className="register-field">
+                            <label htmlFor="fullName">שם מלא</label>
+                            <input
+                                id="fullName"
+                                type="text"
+                                name="fullName"
+                                value={formData.fullName}
+                                onChange={handleChange}
+                                placeholder="הזינו שם מלא"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="email">כתובת אימייל</label>
+                            <input
+                                id="email"
+                                type="email"
+                                name="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                placeholder="הזינו כתובת אימייל"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="phone">טלפון</label>
+                            <input
+                                id="phone"
+                                type="tel"
+                                name="phone"
+                                value={formData.phone}
+                                onChange={handleChange}
+                                placeholder="הזינו מספר טלפון"
+                                required
+                            />
+                        </div>
+
+                    </div>
                 </div>
 
-                <div>
-                    <input
-                        id="city"
-                        type="text"
-                        name="city"
-                        value={formData.city}
-                        onChange={handleChange}
-                        placeholder="עיר מגורים"
-                        required
-                    />
+                {/* Password details */}
+                <div className="register-form-section">
+                    <h3>פרטי התחברות</h3>
 
-                    <input
-                        id="street"
-                        type="text"
-                        name="street"
-                        value={formData.street}
-                        onChange={handleChange}
-                        placeholder="רחוב"
-                        required
-                    />
+                    <div className="register-fields">
 
-                    <input
-                        id="houseNumber"
-                        type="text"
-                        name="houseNumber"
-                        value={formData.houseNumber}
-                        onChange={handleChange}
-                        placeholder="מספר בית"
-                        required
-                    />
+                        <div className="register-field">
+                            <label htmlFor="password">סיסמה</label>
+                            <input
+                                id="password"
+                                type="password"
+                                name="password"
+                                value={formData.password}
+                                onChange={handleChange}
+                                placeholder="לפחות 8 תווים"
+                                required
+                            />
+                        </div>
 
-                    <input
-                        id="floor"
-                        type="text"
-                        name="floor"
-                        value={formData.floor}
-                        onChange={handleChange}
-                        placeholder="קומה"
-                    />
+                        <div className="register-field">
+                            <label htmlFor="verifyPassword">אימות סיסמה</label>
+                            <input
+                                id="verifyPassword"
+                                type="password"
+                                name="verifyPassword"
+                                value={formData.verifyPassword}
+                                onChange={handleChange}
+                                placeholder="הקלידו את הסיסמה שוב"
+                                required
+                            />
+                        </div>
 
-                    <input
-                        id="apartment"
-                        type="text"
-                        name="apartment"
-                        value={formData.apartment}
-                        onChange={handleChange}
-                        placeholder="דירה"
-                    />
-
-                    <input
-                        id="entrance"
-                        type="text"
-                        name="entrance"
-                        value={formData.entrance}
-                        onChange={handleChange}
-                        placeholder="כניסה"
-                    />
-
-                    <input
-                        id="notes"
-                        type="text"
-                        name="notes"
-                        value={formData.notes}
-                        onChange={handleChange}
-                        placeholder="הערות"
-                    />
+                    </div>
                 </div>
 
-                {error && <p className="error-message">{error}</p>}
+                {/* Address details */}
+                <div className="register-form-section">
+                    <h3>כתובת</h3>
 
-                {success && <p className="success-message">{success}</p>}
+                    <div className="register-fields">
 
-                <button type="submit" disabled={isLoading}>
-                    {isLoading ? "טוען הרשמה..." : "הרשמה"}
-                </button>
+                        <div className="register-field">
+                            <label htmlFor="city">עיר</label>
+                            <input
+                                id="city"
+                                type="text"
+                                name="city"
+                                value={formData.city}
+                                onChange={handleChange}
+                                placeholder="עיר מגורים"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="street">רחוב</label>
+                            <input
+                                id="street"
+                                type="text"
+                                name="street"
+                                value={formData.street}
+                                onChange={handleChange}
+                                placeholder="שם הרחוב"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="houseNumber">מספר בית</label>
+                            <input
+                                id="houseNumber"
+                                type="text"
+                                name="houseNumber"
+                                value={formData.houseNumber}
+                                onChange={handleChange}
+                                placeholder="מספר בית"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="apartment">דירה</label>
+                            <input
+                                id="apartment"
+                                type="text"
+                                name="apartment"
+                                value={formData.apartment}
+                                onChange={handleChange}
+                                placeholder="מספר דירה"
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="floor">קומה</label>
+                            <input
+                                id="floor"
+                                type="text"
+                                name="floor"
+                                value={formData.floor}
+                                onChange={handleChange}
+                                placeholder="קומה"
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="entrance">כניסה</label>
+                            <input
+                                id="entrance"
+                                type="text"
+                                name="entrance"
+                                value={formData.entrance}
+                                onChange={handleChange}
+                                placeholder="מספר כניסה"
+                            />
+                        </div>
+
+                        <div className="register-field register-field-full">
+                            <label htmlFor="notes">הערות</label>
+                            <input
+                                id="notes"
+                                type="text"
+                                name="notes"
+                                value={formData.notes}
+                                onChange={handleChange}
+                                placeholder="הערות נוספות (לא חובה)"
+                            />
+                        </div>
+
+                    </div>
+                </div>
+
+                {/* Feedback */}
+                {error && (
+                    <p className="error-message" role="alert">
+                        {error}
+                    </p>
+                )}
+
+                {success && (
+                    <p className="success-message" role="status">
+                        {success}
+                    </p>
+                )}
+
+                {/* Submit */}
+                <div className="register-form-actions">
+                    <button type="submit" disabled={isLoading}>
+                        {isLoading ? "יוצר חשבון..." : "יצירת חשבון"}
+                    </button>
+                </div>
+
             </form>
-        </div>
+
+            <div className="register-login-link">
+                כבר יש לכם חשבון?{" "}
+                <Link to="/login">התחברות</Link>
+            </div>
+
+        </section>
     );
 };
 
