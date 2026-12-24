@@ -2,6 +2,7 @@ import User from '../../models/User.js'
 import EmailVerificationToken from "../../models/EmailVerificationToken.js";
 import PasswordResetToken from "../../models/PasswordResetToken.js";
 import bcrypt from "bcryptjs";
+import { geocodePickupLocationForStorage } from "../../services/geocoding.service.js";
 
 // error helper
 const createError = (message, statusCode) => {
@@ -29,6 +30,7 @@ export const getUserProfile = async (userId) => {
         phone: user.phone,
         city: user.city,
         address: user.address,
+        pickupLocation: user.pickupLocation,
         profileImage: user.profileImage,
         role: user.role,
         isEmailVerified: user.isEmailVerified,
@@ -63,6 +65,12 @@ export const updateUserProfile = async (userId, updateData) => {
         });
     }
 
+    if (updateData.pickupLocation !== undefined) {
+        updateFields.pickupLocation = await geocodePickupLocationForStorage(
+            updateData.pickupLocation
+        );
+    }
+
     const updatedUser = await User.findOneAndUpdate(
         {
             _id: userId,
@@ -88,6 +96,7 @@ export const updateUserProfile = async (userId, updateData) => {
         phone: updatedUser.phone,
         city: updatedUser.city,
         address: updatedUser.address,
+        pickupLocation: updatedUser.pickupLocation,
         profileImage: updatedUser.profileImage,
         role: updatedUser.role,
         isEmailVerified: updatedUser.isEmailVerified,

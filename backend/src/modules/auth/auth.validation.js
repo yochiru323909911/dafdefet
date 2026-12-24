@@ -1,5 +1,6 @@
 
 import Joi from "joi";
+import { pickupLocationSchema } from "../../utils/pickupLocation.validation.js";
 
 
 export const registerSchema = Joi.object({
@@ -37,7 +38,9 @@ export const registerSchema = Joi.object({
     floor: Joi.string().trim().max(20),
     entrance: Joi.string().trim().max(20),
     notes: Joi.string().trim().max(300)
-  }).required()
+  }).required(),
+
+  pickupLocation: pickupLocationSchema
 });
 
 

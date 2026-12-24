@@ -1,5 +1,6 @@
 
 import Joi from "joi";
+import { pickupLocationSchema } from "../../utils/pickupLocation.validation.js";
 
 // UPDATE PROFILE
 
@@ -24,7 +25,9 @@ export const updateProfileSchema = Joi.object({
     floor: Joi.string().trim().max(20),
     entrance: Joi.string().trim().max(20),
     notes: Joi.string().trim().max(300)
-  }).min(1)
+  }).min(1),
+
+  pickupLocation: pickupLocationSchema
 }).min(1).unknown(false);
 
 

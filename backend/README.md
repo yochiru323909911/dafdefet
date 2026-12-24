@@ -7,6 +7,13 @@ unique `JWT_SECRET` of at least 32 characters in `backend/.env` before starting
 it. The server connects to MongoDB before it starts listening and logs a
 confirmation when the connection succeeds.
 
+The backend's pickup-address geocoder uses Google Maps Geocoding API v4. For
+development, you can get a no-cost Maps Demo Key at
+https://developers.google.com/maps/billing-and-pricing/demo-key-setup and set
+it as `GOOGLE_MAPS_API_KEY` in `backend/.env`. The demo key is for prototyping
+only and has a limit of 100 requests per day. The key is only read by backend
+code; use a production-appropriate key before deployment.
+
 To run it by itself:
 
 ```sh

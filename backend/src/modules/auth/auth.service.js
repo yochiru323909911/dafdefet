@@ -8,6 +8,7 @@ import PasswordResetToken from "../../models/PasswordResetToken.js"
 
 import { generateToken, hashToken } from "../../services/token.service.js";
 import { sendEmail } from "../../services/email.service.js";
+import { geocodePickupLocationForStorage } from "../../services/geocoding.service.js";
 
 // HELPER FUNCTIONS
 
@@ -30,6 +31,7 @@ const getSafeUser = (user) => ({
   phone: user.phone,
   city: user.city,
   address: user.address,
+  pickupLocation: user.pickupLocation,
   profileImage: user.profileImage,
   role: user.role,
   isEmailVerified: user.isEmailVerified,
@@ -40,7 +42,15 @@ const getSafeUser = (user) => ({
 // 1. REGISTER
 
 export const registerUser = async (userData) => {
-  const { fullName, email, password, phone, city, address } = userData;
+  const {
+    fullName,
+    email,
+    password,
+    phone,
+    city,
+    address,
+    pickupLocation
+  } = userData;
 
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -52,6 +62,10 @@ export const registerUser = async (userData) => {
   if (existingUser) {
     throw createError("Email already registered", 409);
   }
+
+  const geocodedPickupLocation = pickupLocation
+    ? await geocodePickupLocationForStorage(pickupLocation)
+    : undefined;
 
   // Hash password
   const passwordHash = await bcrypt.hash(password, 12);
@@ -73,7 +87,10 @@ export const registerUser = async (userData) => {
           passwordHash,
           phone,
           city,
-          address
+          address,
+          ...(geocodedPickupLocation && {
+            pickupLocation: geocodedPickupLocation
+          })
         }],
         { session }
       );
