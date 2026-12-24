@@ -10,6 +10,11 @@ const user=await User.findById(userId)
 if(!user)
     throw new ApiError('user not found',404)
 const myBorrowed=await Loan.find({borrowerId:userId})
+.populate("lenderId","fullName profileImage")
+.populate({ path: "bookCopyId",
+    populate:{
+      path: "bookId",
+      select: "title author imageUrl"}})
 return myBorrowed
 }
 export const getMylents=async(userId)=>{
@@ -17,6 +22,11 @@ const user=await User.findById(userId)
 if(!user)
     throw new ApiError('user not found',404)
 const myLents=await Loan.find({lenderId:userId})
+.populate("borrowerId","fullName profileImage phone")
+.populate({ path: "bookCopyId",
+    populate:{
+      path: "bookId",
+      select: "title author imageUrl"}})
 return myLents
 }
 
