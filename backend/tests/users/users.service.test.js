@@ -72,7 +72,12 @@ describe("user profile pickup location", () => {
     );
     expect(mocks.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: "user-id", isDeleted: false },
-      { $set: { pickupLocation } },
+      {
+        $set: {
+          pickupLocation,
+          pickupLocationGeocodedAt: expect.any(Date)
+        }
+      },
       { new: true, runValidators: true }
     );
     expect(result.pickupLocation).toEqual(pickupLocation);

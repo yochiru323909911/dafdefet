@@ -104,7 +104,8 @@ describe("registration pickup location persistence", () => {
       [
         expect.objectContaining({
           email: "test@example.com",
-          pickupLocation: geocodedPickupLocation
+          pickupLocation: geocodedPickupLocation,
+          pickupLocationGeocodedAt: expect.any(Date)
         })
       ],
       { session: expect.any(Object) }

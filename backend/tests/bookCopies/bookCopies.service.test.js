@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   isValidObjectId: vi.fn(),
   bookFindById: vi.fn(),
+  userFindById: vi.fn(),
   bookCopyCreate: vi.fn(),
   bookCopyFind: vi.fn(),
   loanAggregate: vi.fn(),
@@ -27,6 +28,12 @@ vi.mock('../../src/models/BookCopy.js', () => ({
   },
 }));
 
+vi.mock('../../src/models/User.js', () => ({
+  default: {
+    findById: mocks.userFindById,
+  },
+}));
+
 vi.mock('../../src/models/Loan.js', () => ({
   default: {
     aggregate: mocks.loanAggregate,
@@ -44,6 +51,22 @@ describe('book copies service', () => {
     mocks.bookFindById.mockReturnValue({
       lean: vi.fn().mockResolvedValue({ _id: 'book-id' }),
     });
+    const ownerQuery = {
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue({
+        pickupLocationGeocodedAt: new Date(),
+        pickupLocation: {
+          city: 'Haifa',
+          street: 'Herzl',
+          houseNumber: '10',
+          coordinates: {
+            type: 'Point',
+            coordinates: [34.998, 32.819],
+          },
+        },
+      }),
+    };
+    mocks.userFindById.mockReturnValue(ownerQuery);
     mocks.bookCopyCreate.mockResolvedValue({ _id: 'copy-id' });
     const copiesQuery = {
       populate: vi.fn().mockReturnThis(),
@@ -77,6 +100,85 @@ describe('book copies service', () => {
       availabilityStatus: 'available',
       OwnerId: 'user-id',
     });
+    expect(mocks.userFindById).toHaveBeenCalledWith('user-id');
+    expect(mocks.userFindById.mock.results[0].value.select).toHaveBeenCalledWith(
+      'pickupLocation +pickupLocationGeocodedAt',
+    );
+  });
+
+  it.each([
+    ['missing pickup location', undefined],
+    [
+      'missing coordinates',
+      {
+        city: 'Haifa',
+        street: 'Herzl',
+        houseNumber: '10',
+      },
+    ],
+    [
+      'invalid GeoJSON point',
+      {
+        city: 'Haifa',
+        street: 'Herzl',
+        houseNumber: '10',
+        coordinates: { type: 'LineString', coordinates: [34.998, 32.819] },
+      },
+    ],
+    [
+      'out-of-range coordinates',
+      {
+        city: 'Haifa',
+        street: 'Herzl',
+        houseNumber: '10',
+        coordinates: { type: 'Point', coordinates: [34.998, 95] },
+      },
+    ],
+  ])('does not create a copy with %s', async (_caseName, pickupLocation) => {
+    mocks.userFindById.mockReturnValue({
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue(
+        pickupLocation
+          ? {
+              pickupLocation,
+              pickupLocationGeocodedAt: new Date(),
+            }
+          : {},
+      ),
+    });
+
+    await expect(createBookCopy('book-id', {
+      condition: 'good',
+      ownerId: 'user-id',
+    })).rejects.toThrow(
+      'A verified pickup location is required before offering a book.',
+    );
+    expect(mocks.bookCopyCreate).not.toHaveBeenCalled();
+  });
+
+  it('rejects coordinates without a server-side geocoding timestamp', async () => {
+    mocks.userFindById.mockReturnValue({
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue({
+        pickupLocation: {
+          city: 'Haifa',
+          street: 'Herzl',
+          houseNumber: '10',
+          coordinates: {
+            type: 'Point',
+            coordinates: [34.998, 32.819],
+          },
+        },
+      }),
+    });
+
+    await expect(createBookCopy('book-id', {
+      condition: 'good',
+      ownerId: 'user-id',
+    })).rejects.toThrow(
+      'A verified pickup location is required before offering a book.',
+    );
+    expect(mocks.bookCopyCreate).not.toHaveBeenCalled();
   });
 
   it('rejects a copy without a valid owner', async () => {

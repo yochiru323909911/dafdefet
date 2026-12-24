@@ -89,7 +89,8 @@ export const registerUser = async (userData) => {
           city,
           address,
           ...(geocodedPickupLocation && {
-            pickupLocation: geocodedPickupLocation
+            pickupLocation: geocodedPickupLocation,
+            pickupLocationGeocodedAt: new Date()
           })
         }],
         { session }

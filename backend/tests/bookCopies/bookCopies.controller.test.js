@@ -51,6 +51,24 @@ describe('book copies controller', () => {
     expect(response.json).toHaveBeenCalledWith(copy);
   });
 
+  it('does not create a copy when the owner has no verified pickup location', async () => {
+    const request = {
+      body: { bookId: 'book-id', condition: 'good' },
+      user: { userId: 'authenticated-user-id' },
+    };
+    const response = createResponse();
+    serviceMocks.createBookCopy.mockRejectedValue(
+      new Error('A verified pickup location is required before offering a book.'),
+    );
+
+    await createBookCopyHandler(request, response);
+
+    expect(response.status).toHaveBeenCalledWith(400);
+    expect(response.json).toHaveBeenCalledWith({
+      message: 'A verified pickup location is required before offering a book.',
+    });
+  });
+
   it('fetches copies for the book id in the query string', async () => {
     const request = { query: { bookId: 'book-id' } };
     const response = createResponse();

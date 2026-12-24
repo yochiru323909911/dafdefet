@@ -69,6 +69,7 @@ export const updateUserProfile = async (userId, updateData) => {
         updateFields.pickupLocation = await geocodePickupLocationForStorage(
             updateData.pickupLocation
         );
+        updateFields.pickupLocationGeocodedAt = new Date();
     }
 
     const updatedUser = await User.findOneAndUpdate(

@@ -87,6 +87,12 @@ const userSchema = new mongoose.Schema(
       default: undefined
     },
 
+    pickupLocationGeocodedAt: {
+      type: Date,
+      default: undefined,
+      select: false
+    },
+
     profileImage: {
       type: String,
       default: null
