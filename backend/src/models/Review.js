@@ -61,6 +61,12 @@ const reviewSchema = new mongoose.Schema(
             type: String,
             trim: true,
             maxlength: 1000
+        },
+
+        //עבור המנהל: מחיקה רכה לביקורת
+        isDeleted: {
+            type: Boolean,
+            default: false
         }
     },
     {

@@ -5,19 +5,19 @@ import ApiError from "../../utils/ApiError.js"
 import BookCopy from "../../models/BookCopy.js"
 import { getBooksHandler } from "../books/books.controller.js"
 import LoanRequest from "../../models/LoanRequest.js"
-export const getMyBorrowings=async(userId)=>{
-const user=await User.findById(userId)
-if(!user)
-    throw new ApiError('user not found',404)
-const myBorrowed=await Loan.find({borrowerId:userId})
-return myBorrowed
+export const getMyBorrowings = async (userId) => {
+    const user = await User.findById(userId)
+    if (!user)
+        throw new ApiError('user not found', 404)
+    const myBorrowed = await Loan.find({ borrowerId: userId })
+    return myBorrowed
 }
-export const getMylents=async(userId)=>{
-const user=await User.findById(userId)
-if(!user)
-    throw new ApiError('user not found',404)
-const myLents=await Loan.find({lenderId:userId})
-return myLents
+export const getMylents = async (userId) => {
+    const user = await User.findById(userId)
+    if (!user)
+        throw new ApiError('user not found', 404)
+    const myLents = await Loan.find({ lenderId: userId })
+    return myLents
 }
 
 export const pickupBook = async (userId, loanId) => {
@@ -146,15 +146,15 @@ export const returnBook = async (userId, loanId) => {
             await loan.save({ session });
             await book.save({ session });
 
-            return {loan,book};
-            
+            return { loan, book };
+
         });
 
         //notify wait list on result.book
         return result.loan;
 
     }
-    
+
     finally {
         await session.endSession();
     }
@@ -220,9 +220,17 @@ export const checkOverdueLoans = async () => {
                 if (!user || user.isBlocked)
                     return null;
 
+                // Skip overdue loans that were dismissed by an admin.
+                const wasUnblockedByAdmin = user.adminUnblockedLoanIds?.some(
+                    id => id.toString() === loan._id.toString()
+                );
+
+                if (wasUnblockedByAdmin)
+                    return null;
+
                 user.isBlocked = true;
                 await user.save({ session });
-
+                
                 return user;
             });
 
