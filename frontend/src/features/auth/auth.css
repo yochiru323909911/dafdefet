@@ -1,0 +1,533 @@
+/* ==============================
+   AUTH - DESIGN SYSTEM
+============================== */
+
+:root {
+  --auth-primary: #003E1C;
+  --auth-primary-hover: #1E5631;
+  --auth-secondary: #97472E;
+  --auth-accent: #C86D51;
+
+  --auth-background: #FCF9F4;
+  --auth-surface: #FFFFFF;
+  --auth-surface-soft: #F6F3EE;
+
+  --auth-text: #1C1C19;
+  --auth-muted: #687168;
+  --auth-border: #E7E5DF;
+
+  --auth-danger: #A63830;
+  --auth-danger-soft: #FFF5F2;
+
+  --auth-success: #1E5631;
+  --auth-success-soft: #EDF4EC;
+
+  --auth-radius: 14px;
+  --auth-radius-small: 8px;
+
+  --auth-shadow: 0 8px 28px rgba(28, 28, 25, 0.045);
+}
+
+
+/* ==============================
+   GENERAL AUTH STYLES
+============================== */
+
+.login-page,
+.register-page,
+.auth-page {
+  direction: rtl;
+  font-family: "Assistant", "Alef", sans-serif;
+  color: var(--auth-text);
+}
+
+.login-page,
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: var(--auth-background);
+}
+
+.auth-page {
+  box-sizing: border-box;
+}
+
+.login-page *,
+.register-page *,
+.auth-page * {
+  box-sizing: border-box;
+}
+
+.login-page h1,
+.register-page h1,
+.auth-page h1,
+.login-page h2,
+.register-page h2,
+.auth-page h2 {
+  color: var(--auth-primary);
+  margin-top: 0;
+}
+
+.login-page h1,
+.auth-page h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.login-page p,
+.register-page p,
+.auth-page p {
+  line-height: 1.6;
+}
+
+
+/* ==============================
+   SHARED INPUTS
+============================== */
+
+.login-page input,
+.register-page input,
+.auth-page input {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px;
+
+  border: 1px solid var(--auth-border);
+  border-radius: var(--auth-radius-small);
+
+  background: var(--auth-surface);
+  color: var(--auth-text);
+
+  font-family: inherit;
+  font-size: 1rem;
+
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-page input::placeholder,
+.register-page input::placeholder,
+.auth-page input::placeholder {
+  color: #9A9A92;
+}
+
+.login-page input:focus,
+.register-page input:focus,
+.auth-page input:focus {
+  outline: none;
+  border-color: var(--auth-primary);
+  box-shadow: 0 0 0 3px rgba(0, 62, 28, 0.08);
+}
+
+
+/* ==============================
+   SHARED BUTTONS
+============================== */
+
+.login-page button,
+.register-page button,
+.auth-page button {
+  min-height: 48px;
+  padding: 12px 20px;
+
+  border: none;
+  border-radius: var(--auth-radius-small);
+
+  background: var(--auth-primary);
+  color: white;
+
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.login-page button:hover:not(:disabled),
+.register-page button:hover:not(:disabled),
+.auth-page button:hover:not(:disabled) {
+  background: var(--auth-primary-hover);
+}
+
+.login-page button:disabled,
+.register-page button:disabled,
+.auth-page button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+
+/* ==============================
+   SHARED LINKS
+============================== */
+
+.login-page a,
+.register-page a,
+.auth-page a {
+  color: var(--auth-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.login-page a:hover,
+.register-page a:hover,
+.auth-page a:hover {
+  color: var(--auth-secondary);
+  text-decoration: underline;
+}
+
+
+/* ==============================
+   ERROR AND SUCCESS MESSAGES
+============================== */
+
+.error-message,
+.success-message {
+  padding: 12px 15px;
+  border-radius: var(--auth-radius-small);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 15px 0;
+}
+
+.error-message {
+  color: var(--auth-danger);
+  background: var(--auth-danger-soft);
+  border: 1px solid rgba(166, 56, 48, 0.15);
+}
+
+.success-message {
+  color: var(--auth-success);
+  background: var(--auth-success-soft);
+  border: 1px solid rgba(30, 86, 49, 0.15);
+}
+
+
+/* ==============================
+   LOGIN PAGE
+============================== */
+
+.login-page {
+  flex-direction: column;
+  text-align: center;
+}
+
+.login-page > p {
+  color: var(--auth-muted);
+  margin-top: 0;
+  margin-bottom: 28px;
+}
+
+.login-page form {
+  width: 100%;
+  max-width: 520px;
+  padding: 32px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  background: var(--auth-surface);
+  border: 1px solid var(--auth-border);
+  border-radius: var(--auth-radius);
+
+  box-shadow: var(--auth-shadow);
+  text-align: right;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-field label {
+  font-weight: 600;
+  color: var(--auth-text);
+}
+
+.login-page form button {
+  width: 100%;
+}
+
+.login-error-container {
+  width: 100%;
+}
+
+.forgot-password {
+  margin-top: 18px;
+  margin-bottom: 14px;
+}
+
+
+/* ==============================
+   REGISTER PAGE
+============================== */
+
+.register-page {
+  min-height: 100vh;
+  padding: 45px 20px;
+  background: var(--auth-background);
+}
+
+.register-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.register-header h1 {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.register-header p {
+  color: var(--auth-muted);
+  margin: 0;
+}
+
+.register-content {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 35px;
+
+  background: var(--auth-surface);
+  border: 1px solid var(--auth-border);
+  border-radius: var(--auth-radius);
+
+  box-shadow: var(--auth-shadow);
+}
+
+.register-section-header {
+  margin-bottom: 30px;
+}
+
+.register-section-header h2 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.register-section-header p {
+  color: var(--auth-muted);
+  margin: 0;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.register-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.register-form-section h3 {
+  color: var(--auth-primary);
+  font-size: 1.2rem;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--auth-border);
+}
+
+.register-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.register-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.register-field label {
+  font-weight: 600;
+  color: var(--auth-text);
+}
+
+.register-field-full {
+  grid-column: 1 / -1;
+}
+
+.register-form-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.register-form-actions button {
+  min-width: 200px;
+}
+
+.register-login-link {
+  text-align: center;
+  margin-top: 25px;
+  color: var(--auth-muted);
+}
+
+
+/* ==============================
+   GENERAL AUTH PAGES
+   Forgot Password
+   Verify Email
+   Reset Password
+   Resend Verification
+============================== */
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 38px;
+
+  background: var(--auth-surface);
+  border: 1px solid var(--auth-border);
+  border-radius: var(--auth-radius);
+
+  box-shadow: var(--auth-shadow);
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-header h1 {
+  font-size: 1.9rem;
+  margin-bottom: 12px;
+}
+
+.auth-header p {
+  color: var(--auth-muted);
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.auth-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-field label {
+  font-weight: 600;
+  color: var(--auth-text);
+}
+
+.auth-form button {
+  width: 100%;
+  margin-top: 5px;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.auth-result {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 15px;
+}
+
+.auth-result p {
+  margin: 0;
+}
+
+.auth-primary-link {
+  display: block;
+  width: 100%;
+  padding: 13px 18px;
+
+  text-align: center;
+
+  color: white !important;
+  background: var(--auth-primary);
+  border-radius: var(--auth-radius-small);
+
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.auth-primary-link:hover {
+  color: white !important;
+  background: var(--auth-primary-hover);
+  text-decoration: none !important;
+}
+
+.auth-status-message {
+  text-align: center;
+  color: var(--auth-muted);
+  margin: 0;
+}
+
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 640px) {
+  .login-page,
+  .auth-page {
+    padding: 25px 15px;
+  }
+
+  .login-page h1,
+  .auth-page h1 {
+    font-size: 1.65rem;
+  }
+
+  .login-page form,
+  .auth-card {
+    padding: 25px 20px;
+  }
+
+  .register-page {
+    padding: 30px 15px;
+  }
+
+  .register-header h1 {
+    font-size: 1.65rem;
+  }
+
+  .register-content {
+    padding: 25px 20px;
+  }
+
+  .register-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .register-field-full {
+    grid-column: auto;
+  }
+
+  .register-form-actions {
+    justify-content: stretch;
+  }
+
+  .register-form-actions button {
+    width: 100%;
+  }
+}
