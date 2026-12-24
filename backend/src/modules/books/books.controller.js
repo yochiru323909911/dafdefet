@@ -1,4 +1,9 @@
-import { createBook, getBookById, getBooks } from './books.service.js';
+import {
+  createBook,
+  getBookById,
+  getBookMapLocations,
+  getBooks,
+} from './books.service.js';
 
 async function createBookHandler(request, response) {
   try {
@@ -70,6 +75,18 @@ async function getBooksHandler(request, response) {
   }
 }
 
+async function getBookMapHandler(request, response) {
+  try {
+    const locations = await getBookMapLocations(request.query);
+    return response.status(200).json({ locations });
+  } catch (error) {
+    console.error('Failed to fetch book map locations:', error);
+    return response.status(500).json({
+      message: 'Failed to fetch book map locations.',
+    });
+  }
+}
+
 async function getBookByIdHandler(request, response) {
   try {
     const book = await getBookById(request.params.id);
@@ -83,4 +100,9 @@ async function getBookByIdHandler(request, response) {
   }
 }
 
-export { createBookHandler, getBooksHandler, getBookByIdHandler };
+export {
+  createBookHandler,
+  getBooksHandler,
+  getBookMapHandler,
+  getBookByIdHandler,
+};

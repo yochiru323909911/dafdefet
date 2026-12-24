@@ -3,27 +3,7 @@ import Book from '../../models/Book.js';
 import BookCopy from '../../models/BookCopy.js';
 import Loan from '../../models/Loan.js';
 import User from '../../models/User.js';
-
-function hasValidPickupLocation(pickupLocation) {
-  const coordinates = pickupLocation?.coordinates?.coordinates;
-  return (
-    typeof pickupLocation?.city === 'string' &&
-    pickupLocation.city.trim().length > 0 &&
-    typeof pickupLocation?.street === 'string' &&
-    pickupLocation.street.trim().length > 0 &&
-    typeof pickupLocation?.houseNumber === 'string' &&
-    pickupLocation.houseNumber.trim().length > 0 &&
-    pickupLocation.coordinates?.type === 'Point' &&
-    Array.isArray(coordinates) &&
-    coordinates.length === 2 &&
-    Number.isFinite(coordinates[0]) &&
-    Number.isFinite(coordinates[1]) &&
-    coordinates[0] >= -180 &&
-    coordinates[0] <= 180 &&
-    coordinates[1] >= -90 &&
-    coordinates[1] <= 90
-  );
-}
+import { isValidPickupLocation } from '../../utils/pickupLocation.js';
 
 async function createBookCopy(bookId, copyData = {}) {
   if (!mongoose.isValidObjectId(bookId)) {
@@ -45,7 +25,7 @@ async function createBookCopy(bookId, copyData = {}) {
     !owner ||
     !(owner.pickupLocationGeocodedAt instanceof Date) ||
     !Number.isFinite(owner.pickupLocationGeocodedAt.getTime()) ||
-    !hasValidPickupLocation(owner.pickupLocation)
+    !isValidPickupLocation(owner.pickupLocation)
   ) {
     throw new Error(
       'A verified pickup location is required before offering a book.',

@@ -24,3 +24,11 @@ The basic health endpoint is available at `http://127.0.0.1:3001/api/`.
 MongoDB connects when the server starts; no extra health-check query is run.
 Copy `.env.example` to `.env` and set the required values. The `JWT_SECRET`
 must not be left empty; it is used to sign login tokens.
+
+The public `GET /api/books/map` endpoint returns one location per eligible
+lender with available books. It accepts `search`, `title`, `author`, repeated
+`categories` and `genres` query parameters, and `sortBy`. `onlyAvailable` is
+accepted for catalog filter compatibility; map results always contain only
+available copies. The response includes lender IDs, coordinates, book IDs,
+titles, and available-copy counts, but no textual pickup address or full user
+record.
