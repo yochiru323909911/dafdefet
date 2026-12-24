@@ -55,7 +55,7 @@ export const createRequest = async (userId, request) => {
             const existRequest = await LoanRequest.findOne({
                 borrowerId: userId,
                 bookCopyId: request.bookCopyId,
-                status: { $in: ["Pending", "Approved"] }
+                status: "Pending"
             }).session(session);
 
             if (existRequest)

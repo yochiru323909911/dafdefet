@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   bookCreate: vi.fn(),
   bookFindById: vi.fn(),
   bookFind: vi.fn(),
+  bookCopyFind: vi.fn(),
 }));
 
 vi.mock('mongoose', () => ({
@@ -20,6 +21,12 @@ vi.mock('../../src/models/Book.js', () => ({
     create: mocks.bookCreate,
     findById: mocks.bookFindById,
     find: mocks.bookFind,
+  },
+}));
+
+vi.mock('../../src/models/BookCopy.js', () => ({
+  default: {
+    find: mocks.bookCopyFind,
   },
 }));
 
@@ -110,6 +117,75 @@ describe('books service', () => {
     expect(query.title.source).toBe('^Clean Code$');
     expect(query.author.source).toBe('^Robert C\\. Martin$');
     expect(populate).toHaveBeenCalledWith('category genre');
+  });
+
+  it('includes grouped copy statuses and pickup locations without lender names', async () => {
+    const book = {
+      _id: 'book-id',
+      title: 'Clean Code',
+      toObject: () => ({ _id: 'book-id', title: 'Clean Code' }),
+    };
+    const populateBooks = vi.fn().mockResolvedValue([book]);
+    mocks.bookFind.mockReturnValue({ populate: populateBooks });
+    const copyQuery = {
+      select: vi.fn().mockReturnThis(),
+      populate: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue([
+        {
+          bookId: { toString: () => 'book-id' },
+          availabilityStatus: 'available',
+          OwnerId: {
+            _id: { toString: () => 'lender-id' },
+            fullName: 'Lender',
+            city: 'Haifa',
+            address: { street: 'Main St', houseNumber: '10' },
+          },
+        },
+        {
+          bookId: { toString: () => 'book-id' },
+          availabilityStatus: 'borrowed',
+          OwnerId: {
+            _id: { toString: () => 'lender-id' },
+            fullName: 'Lender',
+            city: 'Haifa',
+            address: { street: 'Main St', houseNumber: '10' },
+          },
+        },
+      ]),
+    };
+    mocks.bookCopyFind.mockReturnValue(copyQuery);
+
+    const result = await getBooks({ includeCopies: true });
+
+    expect(mocks.bookCopyFind).toHaveBeenCalledWith({
+      bookId: { $in: ['book-id'] },
+    });
+    expect(copyQuery.select).toHaveBeenCalledWith(
+      'bookId availabilityStatus OwnerId',
+    );
+    expect(copyQuery.populate).toHaveBeenCalledWith(
+      'OwnerId',
+      'fullName city address.street address.houseNumber',
+    );
+    expect(result[0].copySummary).toEqual({
+      totalCopies: 2,
+      statusCounts: { available: 1, borrowed: 1 },
+      locations: [
+        {
+          city: 'Haifa',
+          address: { street: 'Main St', houseNumber: '10' },
+          copyCount: 2,
+          statusCounts: { available: 1, borrowed: 1 },
+          lenders: [
+            {
+              fullName: 'Lender',
+              copyCount: 2,
+              statusCounts: { available: 1, borrowed: 1 },
+            },
+          ],
+        },
+      ],
+    });
   });
 
   it('returns null for an invalid book ID', async () => {
