@@ -359,6 +359,49 @@
   grid-column: 1 / -1;
 }
 
+.address-autocomplete-anchor {
+  position: relative;
+}
+
+.address-suggestions-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--auth-border);
+  border-radius: var(--auth-radius-small);
+  background: var(--auth-surface);
+  box-shadow: var(--auth-shadow);
+}
+
+.register-page .address-suggestions-list button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--auth-border);
+  border-radius: 0;
+  background: var(--auth-surface);
+  color: var(--auth-text);
+  text-align: right;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.register-page .address-suggestions-list button:last-child {
+  border-bottom: 0;
+}
+
+.register-page .address-suggestions-list button:hover {
+  background: var(--auth-surface-soft);
+  color: var(--auth-primary);
+  transform: none;
+}
+
 .register-form-actions {
   display: flex;
   justify-content: flex-start;

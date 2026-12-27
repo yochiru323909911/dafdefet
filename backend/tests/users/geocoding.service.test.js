@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   geocodePickupLocation,
-  geocodePickupLocationForStorage
+  geocodePickupLocationForStorage,
+  searchPickupAddressSuggestions
 } from "../../src/services/geocoding.service.js";
 
 const address = {
@@ -301,5 +302,59 @@ describe("pickup address geocoding", () => {
     await expect(geocodePickupLocation(address)).rejects.toMatchObject({
       statusCode: 503
     });
+  });
+
+  it("returns city suggestions without combining address fields", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          results: [{
+            country_code: "il",
+            city: "קריית אונו",
+            formatted: "קריית אונו, ישראל"
+          }]
+        })
+      })
+    );
+
+    await expect(
+      searchPickupAddressSuggestions("קרית", { field: "city" })
+    ).resolves.toEqual([{
+      label: "קריית אונו",
+      city: "קריית אונו",
+      street: "",
+      houseNumber: ""
+    }]);
+  });
+
+  it("returns street suggestions for the selected city and preserves separate house numbers", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          results: [{
+            country_code: "il",
+            city: "קריית אונו",
+            street: "הגדוד העברי",
+            formatted: "הגדוד העברי, קריית אונו, ישראל"
+          }]
+        })
+      })
+    );
+
+    await expect(
+      searchPickupAddressSuggestions("הגדוד העברי", {
+        city: "קריית אונו",
+        field: "street"
+      })
+    ).resolves.toEqual([{
+      label: "הגדוד העברי, קריית אונו, ישראל",
+      city: "קריית אונו",
+      street: "הגדוד העברי",
+      houseNumber: ""
+    }]);
   });
 });
