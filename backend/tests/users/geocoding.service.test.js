@@ -107,10 +107,8 @@ describe("pickup address geocoding", () => {
       street: ` ${address.street} `,
       houseNumber: ` ${address.houseNumber} `
     })).resolves.toEqual({
-      coordinates: {
-        type: "Point",
-        coordinates: [34.780991, 32.081811]
-      }
+      type: "Point",
+      coordinates: [34.780991, 32.081811]
     });
   });
 

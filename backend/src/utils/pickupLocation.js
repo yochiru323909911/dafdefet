@@ -1,7 +1,7 @@
 export function isValidPickupLocation(pickupLocation) {
-  const coordinates = pickupLocation?.coordinates?.coordinates;
+  const coordinates = pickupLocation?.coordinates;
   return (
-    pickupLocation?.coordinates?.type === 'Point' &&
+    pickupLocation?.type === 'Point' &&
     Array.isArray(coordinates) &&
     coordinates.length === 2 &&
     Number.isFinite(coordinates[0]) &&

@@ -12,12 +12,38 @@ Geoapify project, then set its API key as `GEOAPIFY_API_KEY` in
 `backend/.env`. The key is only read by backend code. The free plan advertises
 up to 3,000 requests per day and requires Geoapify and OpenStreetMap attribution.
 The server sends the user's city, street, and house number to Geoapify when an
-address is registered or changed; only verified coordinates are stored.
+address is registered or changed; only verified GeoJSON Point coordinates are
+stored.
 
 The registration and profile address fields (`city`, `address.street`, and
 `address.houseNumber`) are the single source of the pickup address. The server
-geocodes them on registration or address changes and stores only the GeoJSON
-point under `pickupLocation`; clients must not submit coordinates.
+geocodes them on registration or address changes and stores the GeoJSON Point
+directly under `pickupLocation` as `{ type: "Point", coordinates: [longitude,
+latitude] }`; clients must not submit coordinates.
+
+Before deploying this schema change to a database with existing users, convert
+their stored pickup points once in `mongosh`:
+
+```js
+db.users.updateMany(
+  { "pickupLocation.coordinates.type": "Point" },
+  [{ $set: { pickupLocation: "$pickupLocation.coordinates" } }]
+);
+```
+
+For existing users who have no pickup point saved, run the backfill from the
+backend directory. It first reports how many users need geocoding without
+changing data; add `--apply` to geocode their saved city, street, and house
+number through Geoapify and save both the point and geocoding timestamp:
+
+```sh
+npm run backfill:pickup-locations
+npm run backfill:pickup-locations -- --apply --limit=500
+```
+
+The batch limit helps keep requests within Geoapify's daily quota. Users whose
+addresses cannot be verified are reported and left unchanged; correct their
+address and rerun the backfill.
 
 To run it by itself:
 

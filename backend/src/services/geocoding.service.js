@@ -206,9 +206,7 @@ export const geocodePickupLocationForStorage = async (pickupAddress) => {
   const { longitude, latitude } = await geocodePickupLocation(address);
 
   return {
-    coordinates: {
-      type: "Point",
-      coordinates: [longitude, latitude]
-    }
+    type: "Point",
+    coordinates: [longitude, latitude]
   };
 };
