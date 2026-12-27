@@ -1,24 +1,51 @@
-import mongoose from "mongoose"
-import Loan from "../../models/Loan.js"
-import User from "../../models/User.js"
-import ApiError from "../../utils/ApiError.js"
-import BookCopy from "../../models/BookCopy.js"
-import { getBooksHandler } from "../books/books.controller.js"
-import LoanRequest from "../../models/LoanRequest.js"
+
+import mongoose from "mongoose";
+import Loan from "../../models/Loan.js";
+import User from "../../models/User.js";
+import ApiError from "../../utils/ApiError.js";
+import BookCopy from "../../models/BookCopy.js";
+import { getBooksHandler } from "../books/books.controller.js";
+import LoanRequest from "../../models/LoanRequest.js";
+
 export const getMyBorrowings = async (userId) => {
-    const user = await User.findById(userId)
-    if (!user)
-        throw new ApiError('user not found', 404)
+    const user = await User.findById(userId);
+
+    if (!user) {
+        throw new ApiError('user not found', 404);
+    }
+
     const myBorrowed = await Loan.find({ borrowerId: userId })
-    return myBorrowed
-}
+        .populate("lenderId", "fullName profileImage")
+        .populate({
+            path: "bookCopyId",
+            populate: {
+                path: "bookId",
+                select: "title author imageUrl"
+            }
+        });
+
+    return myBorrowed;
+};
+
 export const getMylents = async (userId) => {
-    const user = await User.findById(userId)
-    if (!user)
-        throw new ApiError('user not found', 404)
+    const user = await User.findById(userId);
+
+    if (!user) {
+        throw new ApiError('user not found', 404);
+    }
+
     const myLents = await Loan.find({ lenderId: userId })
-    return myLents
-}
+        .populate("borrowerId", "fullName profileImage phone")
+        .populate({
+            path: "bookCopyId",
+            populate: {
+                path: "bookId",
+                select: "title author imageUrl"
+            }
+        });
+
+    return myLents;
+};
 
 export const pickupBook = async (userId, loanId) => {
     const session = await mongoose.startSession();
@@ -159,6 +186,7 @@ export const returnBook = async (userId, loanId) => {
         await session.endSession();
     }
 };
+
 export const cancelLoan = async (userId, loanId) => {
     const session = await mongoose.startSession();
 
@@ -230,7 +258,7 @@ export const checkOverdueLoans = async () => {
 
                 user.isBlocked = true;
                 await user.save({ session });
-                
+
                 return user;
             });
 

@@ -283,6 +283,11 @@
   line-height: 18px;
 }
 
+.copy-card__feedback {
+  color: #003e1c !important;
+  font-weight: 700;
+}
+
 .copy-card__action,
 .copy-card__notify {
   min-width: 116px;
@@ -306,6 +311,12 @@
 
 .copy-card__action:hover {
   background: #1e5631;
+}
+
+.copy-card__action:disabled,
+.copy-card__notify:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .copy-card__notify {

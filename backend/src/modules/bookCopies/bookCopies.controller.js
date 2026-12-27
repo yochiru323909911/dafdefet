@@ -1,6 +1,7 @@
 
 import {
   createBookCopy,
+  deleteBookCopy,
   getBookCopies,
   getBooksByOwner,
 } from './bookCopies.service.js';
@@ -38,13 +39,36 @@ async function getBookCopiesHandler(request, response) {
 
 async function getBooksByOwnerHandler(request, response) {
   try {
+    console.log("getBooksByOwnerHandler")
     const userId = request.user.userId;
+    console.log("userId", userId);
     const userBooks = await getBooksByOwner(userId);
     return response.status(200).json(userBooks);
   } catch (error) {
     console.error('Failed to fetch owned book copies:', error);
-    return response.status(500).json({ message: 'Failed to fetch owned book copies.' });
+    const body = { message: 'Failed to fetch owned book copies.' };
+    if (process.env.DEBUG_API_ERRORS === 'true') {
+      body.details = error instanceof Error ? error.message : String(error);
+    }
+    return response.status(500).json(body);
   }
 }
 
-export { createBookCopyHandler, getBookCopiesHandler, getBooksByOwnerHandler };
+async function deleteBookCopyHandler(request, response) {
+  try {
+    await deleteBookCopy(request.user.userId, request.params.id);
+    return response.status(204).end();
+  } catch (error) {
+    console.error('Failed to delete owned book copy:', error);
+    return response.status(error.status || 500).json({
+      message: error.message || 'Failed to delete book copy.',
+    });
+  }
+}
+
+export {
+  createBookCopyHandler,
+  deleteBookCopyHandler,
+  getBookCopiesHandler,
+  getBooksByOwnerHandler,
+};
