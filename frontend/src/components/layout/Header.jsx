@@ -1,7 +1,11 @@
 import { NavLink } from 'react-router'
+import useAuth from '../../hooks/useAuth.js'
+import UserMenu from './UserMenu'
 import './Layout.css'
 
 const Header = () => {
+    const { isAuthenticated } = useAuth();
+
     return (
         <header className="app-header">
             <nav className="app-header__nav">
@@ -15,8 +19,14 @@ const Header = () => {
                     <NavLink to="/AddBook">הוסף ספר</NavLink>
                 </div>
                 <div className="app-header__auth">
-                    <NavLink className="app-header__login" to="/login">התחברות</NavLink>
-                    <NavLink className="app-header__register" to="/register">הרשמה</NavLink>
+                    {isAuthenticated ? (
+                        <UserMenu />
+                    ) : (
+                        <>
+                            <NavLink className="app-header__login" to="/login">התחברות</NavLink>
+                            <NavLink className="app-header__register" to="/register">הרשמה</NavLink>
+                        </>
+                    )}
                 </div>
             </nav>
         </header>

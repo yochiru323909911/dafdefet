@@ -72,7 +72,7 @@ const userSchema = new mongoose.Schema(
 
     address: {
       street: { type: String, required: true, trim: true },
-      houseNumber: { type: String,required: true, trim: true },
+      houseNumber: { type: String, required: true, trim: true },
       apartment: { type: String, trim: true },
       floor: { type: String, trim: true },
       entrance: { type: String, trim: true },
@@ -111,6 +111,12 @@ const userSchema = new mongoose.Schema(
       default: false
     },
 
+    // Added for Admin: stores overdue loans dismissed by an admin unblock
+    adminUnblockedLoanIds: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Loan"
+    }],
+    
     isDeleted: {
       type: Boolean,
       default: false

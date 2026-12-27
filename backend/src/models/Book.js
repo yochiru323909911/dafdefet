@@ -25,6 +25,11 @@ const bookSchema = new mongoose.Schema(
       ref: 'Genre',
       required: true,
     },
+    // Added for Admin: allows soft deletion of books without deleting their history
+    isDeleted: {
+      type: Boolean,
+      default: false
+    },
   },
   {
     collection: 'books',

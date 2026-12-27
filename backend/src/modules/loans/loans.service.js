@@ -1,24 +1,51 @@
-import mongoose from "mongoose"
-import Loan from "../../models/Loan.js"
-import User from "../../models/User.js"
-import ApiError from "../../utils/ApiError.js"
-import BookCopy from "../../models/BookCopy.js"
-import { getBooksHandler } from "../books/books.controller.js"
-import LoanRequest from "../../models/LoanRequest.js"
-export const getMyBorrowings=async(userId)=>{
-const user=await User.findById(userId)
-if(!user)
-    throw new ApiError('user not found',404)
-const myBorrowed=await Loan.find({borrowerId:userId})
-return myBorrowed
-}
-export const getMylents=async(userId)=>{
-const user=await User.findById(userId)
-if(!user)
-    throw new ApiError('user not found',404)
-const myLents=await Loan.find({lenderId:userId})
-return myLents
-}
+
+import mongoose from "mongoose";
+import Loan from "../../models/Loan.js";
+import User from "../../models/User.js";
+import ApiError from "../../utils/ApiError.js";
+import BookCopy from "../../models/BookCopy.js";
+import { getBooksHandler } from "../books/books.controller.js";
+import LoanRequest from "../../models/LoanRequest.js";
+
+export const getMyBorrowings = async (userId) => {
+    const user = await User.findById(userId);
+
+    if (!user) {
+        throw new ApiError('user not found', 404);
+    }
+
+    const myBorrowed = await Loan.find({ borrowerId: userId })
+        .populate("lenderId", "fullName profileImage")
+        .populate({
+            path: "bookCopyId",
+            populate: {
+                path: "bookId",
+                select: "title author imageUrl"
+            }
+        });
+
+    return myBorrowed;
+};
+
+export const getMylents = async (userId) => {
+    const user = await User.findById(userId);
+
+    if (!user) {
+        throw new ApiError('user not found', 404);
+    }
+
+    const myLents = await Loan.find({ lenderId: userId })
+        .populate("borrowerId", "fullName profileImage phone")
+        .populate({
+            path: "bookCopyId",
+            populate: {
+                path: "bookId",
+                select: "title author imageUrl"
+            }
+        });
+
+    return myLents;
+};
 
 export const pickupBook = async (userId, loanId) => {
     const session = await mongoose.startSession();
@@ -146,19 +173,20 @@ export const returnBook = async (userId, loanId) => {
             await loan.save({ session });
             await book.save({ session });
 
-            return {loan,book};
-            
+            return { loan, book };
+
         });
 
         //notify wait list on result.book
         return result.loan;
 
     }
-    
+
     finally {
         await session.endSession();
     }
 };
+
 export const cancelLoan = async (userId, loanId) => {
     const session = await mongoose.startSession();
 
@@ -218,6 +246,14 @@ export const checkOverdueLoans = async () => {
                 const user = await User.findById(loan.borrowerId).session(session);
 
                 if (!user || user.isBlocked)
+                    return null;
+
+                // Skip overdue loans that were dismissed by an admin.
+                const wasUnblockedByAdmin = user.adminUnblockedLoanIds?.some(
+                    id => id.toString() === loan._id.toString()
+                );
+
+                if (wasUnblockedByAdmin)
                     return null;
 
                 user.isBlocked = true;
