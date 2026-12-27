@@ -1,9 +1,11 @@
+
 import Book from "../../models/Book.js";
 import AuditLog from "../../models/AuditLog.js";
 import User from "../../models/User.js";
 import Loan from "../../models/Loan.js";
 import LoanRequest from "../../models/LoanRequest.js";
 import Review from "../../models/Review.js";
+import { updateRatingForReview } from "../reviews/reviews.service.js";
 
 import {
     validateBookId,
@@ -195,8 +197,12 @@ async function removeReview(reviewId, adminId) {
         throw new Error("Review not found.");
     }
 
+    // Soft-delete the review
     review.isDeleted = true;
     await review.save();
+
+    // Recalculate the average rating without the deleted review
+    await updateRatingForReview(review);
 
     await AuditLog.create({
         adminId,

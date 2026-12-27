@@ -3,17 +3,65 @@ import Review from "../../models/Review.js";
 import Loan from "../../models/Loan.js";
 import mongoose from "mongoose";
 import BookCopy from "../../models/BookCopy.js";
+import Book from "../../models/Book.js";
+import User from "../../models/User.js";
+
+// Recalculate the average rating after a review is created or deleted
+export async function updateRatingForReview(review) {
+    const filter = {
+        type: review.type,
+        isDeleted: false
+    };
+
+    let updateField;
+    let Model;
+
+    if (review.type === "BOOK") {
+        filter.bookId = review.bookId;
+        updateField = "rating";
+        Model = Book;
+    } else {
+        filter.targetUserId = review.targetUserId;
+        updateField = review.type === "LENDER"
+            ? "lenderRating"
+            : "borrowerRating";
+        Model = User;
+    }
+
+    const result = await Review.aggregate([
+        { $match: filter },
+        {
+            $group: {
+                _id: null,
+                averageRating: { $avg: "$rating" }
+            }
+        }
+    ]);
+
+    const averageRating = result.length > 0
+        ? Number(result[0].averageRating.toFixed(2))
+        : 0;
+
+    const targetId = review.type === "BOOK"
+        ? review.bookId
+        : review.targetUserId;
+
+    await Model.updateOne(
+        { _id: targetId },
+        { $set: { [updateField]: averageRating } }
+    );
+}
 
 async function createReview(reviewData, userId) {
 
-    // בדיקה שסוג הביקורת תקין
+    // Validate review type
     if (!["BOOK", "LENDER", "BORROWER"].includes(reviewData.type)) {
         const error = new Error("Invalid review type");
         error.statusCode = 400;
         throw error;
     }
 
-    // בדיקה שהדירוג תקין
+    // Validate rating
     if (
         !Number.isInteger(reviewData.rating) ||
         reviewData.rating < 1 ||
@@ -24,7 +72,7 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // בדיקה שתוכן הביקורת הוא מחרוזת, אם נשלח
+    // Validate comment type
     if (
         reviewData.comment !== undefined &&
         typeof reviewData.comment !== "string"
@@ -34,45 +82,44 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // בדיקה שאורך התגובה אינו עולה על 1000 תווים
+    // Validate comment length
     if (reviewData.comment && reviewData.comment.length > 1000) {
         const error = new Error("Comment cannot exceed 1000 characters");
         error.statusCode = 400;
         throw error;
     }
 
-    // בדיקה שמזהה ההשאלה תקין
+    // Validate loan ID
     if (!mongoose.isValidObjectId(reviewData.loanId)) {
         const error = new Error("Invalid loan ID");
         error.statusCode = 400;
         throw error;
     }
 
-    // חיפוש ההשאלה במסד הנתונים
+    // Find the loan
     const loan = await Loan.findById(reviewData.loanId);
 
-    // בדיקה שההשאלה קיימת
     if (!loan) {
         const error = new Error("Loan not found");
         error.statusCode = 404;
         throw error;
     }
 
-    // בדיקה שמזהי השואל והמשאיל קיימים
+    // Check that borrower and lender exist
     if (!loan.borrowerId || !loan.lenderId) {
         const error = new Error("Loan is missing borrower or lender information");
         error.statusCode = 500;
         throw error;
     }
 
-    // בדיקה שההשאלה הוחזרה
+    // Reviews can only be created after the loan is returned
     if (loan.status !== "Returned") {
         const error = new Error("Review can only be created for returned loans");
         error.statusCode = 400;
         throw error;
     }
 
-    // בדיקה שרק השואל רשאי לכתוב ביקורת על הספר או על המשאיל
+    // Only the borrower can review the book or lender
     if (
         (reviewData.type === "BOOK" || reviewData.type === "LENDER") &&
         loan.borrowerId.toString() !== userId.toString()
@@ -82,7 +129,7 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // בדיקה שרק המשאיל רשאי לכתוב ביקורת על השואל
+    // Only the lender can review the borrower
     if (
         reviewData.type === "BORROWER" &&
         loan.lenderId.toString() !== userId.toString()
@@ -92,7 +139,7 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // בדיקה שלא קיימת כבר ביקורת מאותו סוג עבור ההשאלה
+    // Check whether a review of this type already exists
     const existingReview = await Review.findOne({
         loanId: reviewData.loanId,
         type: reviewData.type
@@ -104,7 +151,7 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // קביעת המשתמש שעליו נכתבה הביקורת
+    // Determine the user being reviewed
     let targetUserId = null;
 
     if (reviewData.type === "LENDER") {
@@ -115,7 +162,7 @@ async function createReview(reviewData, userId) {
         targetUserId = loan.borrowerId;
     }
 
-    // יצירת אובייקט הביקורת
+    // Prepare the review data
     const reviewDataToSave = {
         type: reviewData.type,
         authorId: userId,
@@ -124,17 +171,15 @@ async function createReview(reviewData, userId) {
         comment: reviewData.comment
     };
 
-    // הוספת מזהה הספר עבור ביקורת מסוג BOOK
+    // Add the book ID for BOOK reviews
     if (reviewData.type === "BOOK") {
 
-        // בדיקה שמזהה העותק תקין
         if (!mongoose.isValidObjectId(loan.bookCopyId)) {
             const error = new Error("Invalid book copy ID");
             error.statusCode = 500;
             throw error;
         }
 
-        // חיפוש העותק וקבלת מזהה הספר המקורי
         const bookCopy = await BookCopy.findById(loan.bookCopyId);
 
         if (!bookCopy) {
@@ -146,14 +191,16 @@ async function createReview(reviewData, userId) {
         reviewDataToSave.bookId = bookCopy.bookId;
 
     } else {
-        // הוספת מזהה המשתמש עבור ביקורת מסוג LENDER או BORROWER
+        // Add the user ID for LENDER or BORROWER reviews
         reviewDataToSave.targetUserId = targetUserId;
     }
 
-    // שמירת הביקורת במסד הנתונים
+    // Save the review
     const review = await Review.create(reviewDataToSave);
 
-    // החזרת הביקורת שנוצרה
+    // Update the relevant average rating
+    await updateRatingForReview(review);
+
     return review;
 }
 
