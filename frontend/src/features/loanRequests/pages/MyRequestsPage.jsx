@@ -12,23 +12,23 @@ const MyRequestsPage = () => {
   .then(data=>setRequests(data)).catch(err=>console.error(err))
   .finally(()=>setLoading(false))
   },[])
-  return (
+  return (<>
+                 {loanding&&<p className='requests-loading'>טוען...</p>}
     <div className='requests-table-wrapper'>
-      {loanding&&<h2>טוען...</h2>}
       <table className='requests-table'>
         <thead>
                 <tr class="request-row">
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant font-semibold">ספר ומחבר</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant font-semibold">משאיל ומיקום</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant font-semibold">תאריך בקשה</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant font-semibold">סטטוס</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant font-semibold">פעולה</th>
+                  <th >ספר ומחבר</th>
+                  <th >משאיל ומיקום</th>
+                  <th >תאריך בקשה</th>
+                  <th >סטטוס</th>
+                  <th >פעולה</th>
                 </tr>
               </thead>
-              <tbody className='divide-y divide-light-outline-variant'>
-        {
+              {requests.length===0&&!loanding?<p className='requests-not-found'>לא נמצאו בקשות</p>:<tbody>{
       requests.map(request=><RequestCard key={request._id} request={request}/>)
-      }</tbody></table></div>
+      }</tbody>}
+        </table></div></>
   )
 }
 

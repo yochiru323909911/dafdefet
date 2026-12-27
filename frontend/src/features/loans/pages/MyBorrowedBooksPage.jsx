@@ -18,7 +18,7 @@ const MyBorrowedBooksPage = () => {
   <div className='loan-borrower-header'>
     <h2>ספרים שאני שואלת מאחרים</h2>
     <span>מכסה פעילה:{activeLoans.length} מתוך 2 ספרים במקביל</span></div>
-    {loanding&&<h3 className='loading-loans'>טוען...</h3>}
+    {loanding&&<p className='loading-loans'>טוען...</p>}
     {activeLoans.length===0&&!loanding?
     <p className='loans-not-found'>אין השאלות פעילות</p>:<ul className='loan-ul'>{
     activeLoans.map(loan=><LoanCard key={loan._id} loan={loan} type="borrowed"/>)}</ul>}

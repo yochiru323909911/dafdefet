@@ -108,4 +108,14 @@
   text-decoration: underline;
   color: #97472E;
 }
-
+.requests-loading {
+  text-align: center;
+  padding: 30px;
+  color: #717970;
+}
+.requests-not-found{
+    justify-content: center;
+    height: 200px;
+    display: flex;
+    align-items: center; 
+}
