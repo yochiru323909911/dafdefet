@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bookIdParamsSchema,
+  bookMapQuerySchema,
   createBookSchema,
   getBooksQuerySchema,
 } from '../../src/modules/books/books.validation.js';
@@ -74,6 +75,33 @@ describe('books validation', () => {
     expect(error).toBeUndefined();
     expect(value.search).toBe('clean');
     expect(value.includeCopies).toBe(true);
+  });
+
+  it('accepts catalog filters for book map queries', () => {
+    const categoryId = '507f1f77bcf86cd799439011';
+    const genreId = '507f191e810c19729de860ea';
+    const { error, value } = bookMapQuerySchema.validate({
+      search: 'clean',
+      categories: [categoryId, genreId],
+      genres: genreId,
+      onlyAvailable: 'true',
+      sortBy: 'latest',
+    });
+
+    expect(error).toBeUndefined();
+    expect(value.categories).toEqual([categoryId, genreId]);
+    expect(value.genres).toEqual([genreId]);
+    expect(value.onlyAvailable).toBe(true);
+    expect(value.sortBy).toBe('latest');
+  });
+
+  it('rejects invalid IDs and unsupported map query parameters', () => {
+    expect(bookMapQuerySchema.validate({
+      categories: ['not-an-object-id'],
+    }).error).toBeDefined();
+    expect(bookMapQuerySchema.validate({
+      unexpected: 'value',
+    }).error).toBeDefined();
   });
 
   it('rejects an invalid book ID parameter', () => {

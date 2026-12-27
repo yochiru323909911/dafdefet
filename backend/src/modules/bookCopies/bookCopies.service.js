@@ -5,6 +5,11 @@ import BookCopy from '../../models/BookCopy.js';
 import Category from '../../models/Category.js';
 import Genre from '../../models/Genre.js';
 import Loan from '../../models/Loan.js';
+import User from '../../models/User.js';
+import {
+  isValidPickupAddress,
+  isValidPickupLocation,
+} from '../../utils/pickupLocation.js';
 import LoanRequest from '../../models/LoanRequest.js';
 import ApiError from '../../utils/ApiError.js';
 
@@ -24,6 +29,21 @@ async function createBookCopy(bookId, copyData = {}) {
 
   if (!book) {
     throw new Error('Book not found.');
+  }
+
+  const owner = await User.findById(copyData.ownerId)
+    .select('city address pickupLocation +pickupLocationGeocodedAt')
+    .lean();
+  if (
+    !owner ||
+    !(owner.pickupLocationGeocodedAt instanceof Date) ||
+    !Number.isFinite(owner.pickupLocationGeocodedAt.getTime()) ||
+    !isValidPickupAddress(owner) ||
+    !isValidPickupLocation(owner.pickupLocation)
+  ) {
+    throw new Error(
+      'A verified pickup location is required before offering a book.',
+    );
   }
 
   const copy = {
