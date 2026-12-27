@@ -1,6 +1,7 @@
 import { divIcon } from 'leaflet'
-import { MapContainer, Marker, TileLayer } from 'react-leaflet'
+import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
 import MarkerClusterGroup from 'react-leaflet-cluster'
+import { Link } from 'react-router'
 import 'leaflet/dist/leaflet.css'
 import 'react-leaflet-cluster/dist/assets/MarkerCluster.css'
 import 'react-leaflet-cluster/dist/assets/MarkerCluster.Default.css'
@@ -39,7 +40,34 @@ function BookMap({ locations = [], loading = false, error = '' }) {
               ]}
               icon={ownerMarkerIcon}
               title="מיקום משאיל"
-            />
+            >
+              <Popup>
+                <div className="book-map-popup" dir="rtl">
+                  {location.ownerName && (
+                    <h3 className="book-map-popup__owner">
+                      {location.ownerName}
+                    </h3>
+                  )}
+                  <ul className="book-map-popup__books">
+                    {location.books.map((book) => (
+                      <li className="book-map-popup__book" key={book.bookId}>
+                        <Link
+                          className="book-map-popup__book-link"
+                          to={`/books-catalog/${encodeURIComponent(book.bookId)}`}
+                        >
+                          {book.title}
+                        </Link>
+                        <span className="book-map-popup__copy-count">
+                          {book.availableCopies === 1
+                            ? 'עותק זמין'
+                            : `${book.availableCopies} עותקים זמינים`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Popup>
+            </Marker>
           ))}
         </MarkerClusterGroup>
       </MapContainer>

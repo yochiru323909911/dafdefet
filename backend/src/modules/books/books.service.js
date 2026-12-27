@@ -227,7 +227,7 @@ async function getBookMapLocations(filters = {}) {
     pickupLocationGeocodedAt: { $type: 'date' },
     'pickupLocation.coordinates.type': 'Point',
   })
-    .select('city address pickupLocation +pickupLocationGeocodedAt')
+    .select('fullName city address pickupLocation +pickupLocationGeocodedAt')
     .lean();
   const validOwnersById = new Map(
     owners
@@ -256,6 +256,7 @@ async function getBookMapLocations(filters = {}) {
         owner.pickupLocation.coordinates.coordinates;
       location = {
         ownerId,
+        ownerName: owner.fullName,
         coordinates: { longitude, latitude },
         booksById: new Map(),
       };
@@ -279,6 +280,7 @@ async function getBookMapLocations(filters = {}) {
   );
   return [...locationsByOwnerId.values()].map((location) => ({
     ownerId: location.ownerId,
+    ownerName: location.ownerName,
     coordinates: location.coordinates,
     books: [...location.booksById.values()].sort(
       (left, right) =>

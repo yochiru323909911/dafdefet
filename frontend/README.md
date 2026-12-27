@@ -21,4 +21,5 @@ The reusable `BookMap` component uses React-Leaflet with OpenStreetMap tiles and
 is centered on Israel. The map shows one marker per eligible lender and requests
 filtered results from the server. Switching between cards and map preserves the
 catalog filters. Nearby markers cluster and can be separated by zooming; marker
-popups are not implemented yet.
+popups show the lender's public name and matching available books, with links to
+the existing book detail pages. Pickup addresses are not shown in the popups.

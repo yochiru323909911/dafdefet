@@ -21,6 +21,48 @@
   box-shadow: 0 1px 5px rgb(0 0 0 / 45%);
 }
 
+.book-map-popup {
+  min-width: 180px;
+  max-width: 280px;
+  color: #1c1c19;
+  font-family: "Assistant", sans-serif;
+}
+
+.book-map-popup__owner {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.book-map-popup__books {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-map-popup__book {
+  display: grid;
+  gap: 2px;
+}
+
+.book-map-popup__book-link {
+  color: #003e1c;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.book-map-popup__book-link:focus-visible {
+  outline: 2px solid #003e1c;
+  outline-offset: 2px;
+}
+
+.book-map-popup__copy-count {
+  color: #414941;
+  font-size: 13px;
+}
+
 .book-map__canvas {
   width: 100%;
   height: min(65vh, 640px);

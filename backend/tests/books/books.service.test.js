@@ -231,6 +231,7 @@ describe('books service', () => {
 
     const ownerWithPickup = (id, longitude, latitude) => ({
       _id: id,
+      fullName: `Public ${id}`,
       city: 'Haifa',
       address: { street: 'Herzl', houseNumber: '10' },
       pickupLocationGeocodedAt: new Date(),
@@ -292,11 +293,12 @@ describe('books service', () => {
       'pickupLocation.coordinates.type': 'Point',
     });
     expect(ownersQuery.select).toHaveBeenCalledWith(
-      'city address pickupLocation +pickupLocationGeocodedAt',
+      'fullName city address pickupLocation +pickupLocationGeocodedAt',
     );
     expect(result).toEqual([
       {
         ownerId: 'owner-a',
+        ownerName: 'Public owner-a',
         coordinates: { longitude: 34.998, latitude: 32.819 },
         books: [
           { bookId: 'book-alpha', title: 'Alpha', availableCopies: 2 },
@@ -305,12 +307,15 @@ describe('books service', () => {
       },
       {
         ownerId: 'owner-b',
+        ownerName: 'Public owner-b',
         coordinates: { longitude: 34.998, latitude: 32.819 },
         books: [
           { bookId: 'book-alpha', title: 'Alpha', availableCopies: 1 },
         ],
       },
     ]);
+    expect(result[0]).not.toHaveProperty('email');
+    expect(result[0]).not.toHaveProperty('address');
   });
 
   it('returns no map locations when no books match the filters', async () => {
