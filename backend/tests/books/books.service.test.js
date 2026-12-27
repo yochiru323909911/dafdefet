@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   genreFindById: vi.fn(),
   bookCreate: vi.fn(),
   bookFindById: vi.fn(),
+  bookFindOne: vi.fn(),
   bookFind: vi.fn(),
   bookCopyFind: vi.fn(),
 }));
@@ -20,6 +21,7 @@ vi.mock('../../src/models/Book.js', () => ({
   default: {
     create: mocks.bookCreate,
     findById: mocks.bookFindById,
+    findOne: mocks.bookFindOne,
     find: mocks.bookFind,
   },
 }));
@@ -110,9 +112,11 @@ describe('books service', () => {
     });
 
     expect(mocks.bookFind).toHaveBeenCalledWith({
+      isDeleted: false,
       title: expect.any(RegExp),
       author: expect.any(RegExp),
     });
+
     const query = mocks.bookFind.mock.calls[0][0];
     expect(query.title.source).toBe('^Clean Code$');
     expect(query.author.source).toBe('^Robert C\\. Martin$');
@@ -198,13 +202,14 @@ describe('books service', () => {
   it('finds a valid book ID and populates category and genre', async () => {
     mocks.isValidObjectId.mockReturnValue(true);
     const populate = vi.fn().mockResolvedValue({ _id: 'book-id' });
-    mocks.bookFindById.mockReturnValue({ populate });
+    mocks.bookFindOne.mockReturnValue({ populate });
 
     await getBookById('507f1f77bcf86cd799439011');
 
-    expect(mocks.bookFindById).toHaveBeenCalledWith(
-      '507f1f77bcf86cd799439011',
-    );
+    expect(mocks.bookFindOne).toHaveBeenCalledWith({
+      _id: '507f1f77bcf86cd799439011',
+      isDeleted: false,
+    });
     expect(populate).toHaveBeenCalledWith('category genre');
   });
 });

@@ -1,8 +1,10 @@
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   isValidObjectId: vi.fn(),
   isObjectIdOrHexString: vi.fn(),
+  bookFindOne: vi.fn(),
   bookFindById: vi.fn(),
   bookCopyCreate: vi.fn(),
   bookCopyFind: vi.fn(),
@@ -24,6 +26,7 @@ vi.mock('mongoose', () => ({
 
 vi.mock('../../src/models/Book.js', () => ({
   default: {
+    findOne: mocks.bookFindOne,
     findById: mocks.bookFindById,
   },
 }));
@@ -72,26 +75,48 @@ const {
 describe('book copies service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+
     mocks.isValidObjectId.mockReturnValue(true);
+
     mocks.isObjectIdOrHexString.mockImplementation(
-      (value) => typeof value === 'string' && /^[a-f\d]{24}$/i.test(value),
+      (value) => typeof value === 'string' && /^[a-f\d]{24}$/i.test(value)
     );
+
     mocks.bookFindById.mockReturnValue({
       lean: vi.fn().mockResolvedValue({ _id: 'book-id' }),
     });
+
+    const bookQuery = {
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue({ _id: 'book-id' }),
+    };
+
+    mocks.bookFindOne.mockReturnValue(bookQuery);
+
     mocks.bookCopyCreate.mockResolvedValue({ _id: 'copy-id' });
+
     mocks.bookCopyFindOne.mockReturnValue({
       lean: vi.fn().mockResolvedValue({ _id: 'copy-id' }),
     });
+
     mocks.bookCopyFindOneAndDelete.mockResolvedValue({ _id: 'copy-id' });
-    mocks.loanFindOne.mockReturnValue({ lean: vi.fn().mockResolvedValue(null) });
-    mocks.loanRequestFindOne.mockReturnValue({ lean: vi.fn().mockResolvedValue(null) });
+
+    mocks.loanFindOne.mockReturnValue({
+      lean: vi.fn().mockResolvedValue(null),
+    });
+
+    mocks.loanRequestFindOne.mockReturnValue({
+      lean: vi.fn().mockResolvedValue(null),
+    });
+
     const emptyReferenceQuery = {
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue([]),
     };
+
     mocks.categoryFind.mockReturnValue(emptyReferenceQuery);
     mocks.genreFind.mockReturnValue(emptyReferenceQuery);
+
     const copiesQuery = {
       populate: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue([
@@ -106,7 +131,9 @@ describe('book copies service', () => {
         },
       ]),
     };
+
     mocks.bookCopyFind.mockReturnValue(copiesQuery);
+
     mocks.loanAggregate.mockResolvedValue([
       { _id: 'lender-id', completedLoansCount: 2 },
     ]);
@@ -116,6 +143,11 @@ describe('book copies service', () => {
     await createBookCopy('book-id', {
       condition: 'good',
       ownerId: 'user-id',
+    });
+
+    expect(mocks.bookFindOne).toHaveBeenCalledWith({
+      _id: 'book-id',
+      isDeleted: false,
     });
 
     expect(mocks.bookCopyCreate).toHaveBeenCalledWith({
@@ -132,18 +164,31 @@ describe('book copies service', () => {
     await expect(createBookCopy('book-id')).rejects.toThrow(
       'Valid owner is required.',
     );
-    expect(mocks.bookFindById).not.toHaveBeenCalled();
+
+    expect(mocks.bookFindOne).not.toHaveBeenCalled();
     expect(mocks.bookCopyCreate).not.toHaveBeenCalled();
   });
 
   it('returns public lender details and completed loan counts', async () => {
     const copies = await getBookCopies('book-id');
 
-    expect(mocks.bookCopyFind).toHaveBeenCalledWith({ bookId: 'book-id' });
+    expect(mocks.bookFindOne).toHaveBeenCalledWith({
+      _id: 'book-id',
+      isDeleted: false,
+    });
+
+    expect(mocks.bookFindOne.mock.results[0].value.select)
+      .toHaveBeenCalledWith('_id');
+
+    expect(mocks.bookCopyFind).toHaveBeenCalledWith({
+      bookId: 'book-id',
+    });
+
     expect(mocks.bookCopyFind.mock.results[0].value.populate).toHaveBeenCalledWith(
       'OwnerId',
       'fullName city address',
     );
+
     expect(mocks.loanAggregate).toHaveBeenCalledWith([
       {
         $match: {
@@ -158,6 +203,7 @@ describe('book copies service', () => {
         },
       },
     ]);
+
     expect(copies[0].OwnerId).toEqual({
       _id: 'lender-id',
       fullName: 'Lender',
@@ -171,6 +217,7 @@ describe('book copies service', () => {
   it('returns owned copies with their populated book details', async () => {
     const categoryId = '507f1f77bcf86cd799439011';
     const genreId = '507f191e810c19729de860ea';
+
     const copiesQuery = {
       populate: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue([
@@ -190,35 +237,46 @@ describe('book copies service', () => {
         },
       ]),
     };
+
     mocks.bookCopyFind.mockReturnValueOnce(copiesQuery);
+
     const categoryQuery = {
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue([
         { _id: categoryId, name: 'Fiction' },
       ]),
     };
+
     const genreQuery = {
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue([
         { _id: genreId, name: 'Fantasy' },
       ]),
     };
+
     mocks.categoryFind.mockReturnValueOnce(categoryQuery);
     mocks.genreFind.mockReturnValueOnce(genreQuery);
 
     const copies = await getBooksByOwner('user-id');
 
-    expect(mocks.bookCopyFind).toHaveBeenCalledWith({ OwnerId: 'user-id' });
+    expect(mocks.bookCopyFind).toHaveBeenCalledWith({
+      OwnerId: 'user-id',
+    });
+
     expect(copiesQuery.populate).toHaveBeenCalledWith({
       path: 'bookId',
+      match: { isDeleted: false },
       select: 'title author imageUrl coverUrl cover category genre',
     });
+
     expect(mocks.categoryFind).toHaveBeenCalledWith({
       _id: { $in: [categoryId] },
     });
+
     expect(mocks.genreFind).toHaveBeenCalledWith({
       _id: { $in: [genreId] },
     });
+
     expect(copies).toEqual([
       {
         _id: 'copy-id',
@@ -252,12 +310,14 @@ describe('book copies service', () => {
         },
       ]),
     };
+
     mocks.bookCopyFind.mockReturnValueOnce(copiesQuery);
 
     const copies = await getBooksByOwner('user-id');
 
     expect(mocks.categoryFind).not.toHaveBeenCalled();
     expect(mocks.genreFind).not.toHaveBeenCalled();
+
     expect(copies).toEqual([
       {
         _id: 'copy-id',
@@ -277,6 +337,7 @@ describe('book copies service', () => {
     await expect(getBooksByOwner('invalid-id')).rejects.toThrow(
       'Invalid owner id.',
     );
+
     expect(mocks.bookCopyFind).not.toHaveBeenCalled();
   });
 
@@ -287,10 +348,12 @@ describe('book copies service', () => {
       _id: 'copy-id',
       OwnerId: 'owner-id',
     });
+
     expect(mocks.bookCopyFindOneAndDelete).toHaveBeenCalledWith({
       _id: 'copy-id',
       OwnerId: 'owner-id',
     });
+
     expect(mocks.bookFindById).not.toHaveBeenCalled();
   });
 
@@ -302,6 +365,7 @@ describe('book copies service', () => {
     await expect(deleteBookCopy('owner-id', 'copy-id')).rejects.toMatchObject({
       status: 409,
     });
+
     expect(mocks.bookCopyFindOneAndDelete).not.toHaveBeenCalled();
   });
 
@@ -313,6 +377,7 @@ describe('book copies service', () => {
     await expect(deleteBookCopy('owner-id', 'copy-id')).rejects.toMatchObject({
       status: 409,
     });
+
     expect(mocks.bookCopyFindOneAndDelete).not.toHaveBeenCalled();
   });
 });

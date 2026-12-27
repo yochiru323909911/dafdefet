@@ -49,7 +49,8 @@ async function createBook(bookData, coverFile) {
 }
 
 async function getBooks(filters = {}) {
-  const query = {};
+  // Exclude books removed by Admin from the catalog
+  const query = { isDeleted: false };
 
   if (typeof filters.search === 'string' && filters.search.trim()) {
     query.title = new RegExp(escapeRegex(filters.search.trim()), 'i');
@@ -149,7 +150,11 @@ async function getBookById(bookId) {
   if (!mongoose.isValidObjectId(bookId)) {
     return null;
   }
-  return Book.findById(bookId).populate('category genre');
+  // Prevent access to books removed by Admin
+  return Book.findOne({
+    _id: bookId,
+    isDeleted: false
+}).populate('category genre');
 }
 
 export { createBook, getBooks, getBookById };
