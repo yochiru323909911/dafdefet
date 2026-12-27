@@ -1,16 +1,18 @@
 
 import { Link } from "react-router";
 import LoginForm from "../components/LoginForm.jsx";
+import "../auth.css";
 
 const LoginPage = () => {
     return (
         <div className="login-page">
-            <h1>כיך לראות אתכם שוב</h1>
+
+            <h1>כיף לראות אתכם שוב 👋</h1>
             <p>התחברות לחשבון</p>
 
             <LoginForm />
 
-            <div>
+            <div className="forgot-password">
                 <Link to="/forgot-password">
                     שכחתי סיסמה
                 </Link>
@@ -22,6 +24,7 @@ const LoginPage = () => {
                     הרשמה
                 </Link>
             </div>
+
         </div>
     );
 };

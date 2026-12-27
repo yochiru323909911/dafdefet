@@ -327,6 +327,11 @@
   font-size: 12px;
 }
 
+.book-card__copy-status {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
 .book-card--compact .book-card__button {
   min-height: 104px;
   padding: 10px;
