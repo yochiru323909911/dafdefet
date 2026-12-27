@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 const bookSchema = new mongoose.Schema(
@@ -25,6 +26,15 @@ const bookSchema = new mongoose.Schema(
       ref: 'Genre',
       required: true,
     },
+
+    // Average rating of the book
+    rating: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5
+    },
+
     // Added for Admin: allows soft deletion of books without deleting their history
     isDeleted: {
       type: Boolean,

@@ -16,7 +16,8 @@ const mocks = vi.hoisted(() => ({
     reviewFindOne: vi.fn(),
     reviewFind: vi.fn(),
 
-    auditLogCreate: vi.fn()
+    auditLogCreate: vi.fn(),
+    updateRatingForReview: vi.fn()
 }));
 
 vi.mock("mongoose", () => ({
@@ -64,6 +65,10 @@ vi.mock("../../src/models/AuditLog.js", () => ({
     }
 }));
 
+vi.mock("../../src/modules/reviews/reviews.service.js", () => ({
+    updateRatingForReview: mocks.updateRatingForReview
+}));
+
 const {
     getAllUsers,
     getAllBooks,
@@ -96,6 +101,7 @@ describe("admin service", () => {
 
         mocks.isValidObjectId.mockReturnValue(true);
         mocks.auditLogCreate.mockResolvedValue({});
+        mocks.updateRatingForReview.mockResolvedValue(undefined);
     });
 
     // Get all users tests
@@ -376,7 +382,7 @@ describe("admin service", () => {
 
     // Remove review tests
 
-    it("removes a review successfully", async () => {
+    it("removes a review successfully and updates its rating", async () => {
         const review = {
             _id: "review-id",
             isDeleted: false,
@@ -389,6 +395,8 @@ describe("admin service", () => {
 
         expect(review.isDeleted).toBe(true);
         expect(review.save).toHaveBeenCalled();
+
+        expect(mocks.updateRatingForReview).toHaveBeenCalledWith(review);
 
         expect(mocks.auditLogCreate).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -408,6 +416,8 @@ describe("admin service", () => {
         await expect(
             removeReview("review-id", "admin-id")
         ).rejects.toThrow("Review not found.");
+
+        expect(mocks.updateRatingForReview).not.toHaveBeenCalled();
     });
 
     it("does not remove a review with an invalid ID", async () => {
@@ -418,5 +428,6 @@ describe("admin service", () => {
         ).rejects.toThrow("Invalid review id.");
 
         expect(mocks.reviewFindOne).not.toHaveBeenCalled();
+        expect(mocks.updateRatingForReview).not.toHaveBeenCalled();
     });
 });

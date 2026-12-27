@@ -67,12 +67,28 @@ const userSchema = new mongoose.Schema(
       default: false
     },
 
+    // Average rating received as a lender
+    lenderRating: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5
+    },
+
+    // Average rating received as a borrower
+    borrowerRating: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5
+    },
+
     // Added for Admin: stores overdue loans dismissed by an admin unblock
     adminUnblockedLoanIds: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: "Loan"
     }],
-    
+
     isDeleted: {
       type: Boolean,
       default: false

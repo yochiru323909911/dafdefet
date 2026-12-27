@@ -16,7 +16,8 @@ const mocks = vi.hoisted(() => ({
     reviewFindOne: vi.fn(),
     reviewFind: vi.fn(),
 
-    auditLogCreate: vi.fn()
+    auditLogCreate: vi.fn(),
+    updateRatingForReview: vi.fn()
 }));
 
 vi.mock("mongoose", () => ({
@@ -64,6 +65,10 @@ vi.mock("../../src/models/AuditLog.js", () => ({
     }
 }));
 
+vi.mock("../../src/modules/reviews/reviews.service.js", () => ({
+    updateRatingForReview: mocks.updateRatingForReview
+}));
+
 const {
     getAllUsers,
     getAllBooks,
@@ -82,6 +87,7 @@ describe("admin service edge cases", () => {
 
         mocks.isValidObjectId.mockReturnValue(true);
         mocks.auditLogCreate.mockResolvedValue({});
+        mocks.updateRatingForReview.mockResolvedValue(undefined);
     });
 
     // Database errors during data retrieval
@@ -202,6 +208,31 @@ describe("admin service edge cases", () => {
         expect(mocks.auditLogCreate).not.toHaveBeenCalled();
     });
 
+    // Rating update errors
+
+    it("propagates a rating update error after removing a review", async () => {
+        const review = {
+            _id: "review-id",
+            isDeleted: false,
+            save: vi.fn().mockResolvedValue(true)
+        };
+
+        mocks.reviewFindOne.mockResolvedValue(review);
+
+        mocks.updateRatingForReview.mockRejectedValue(
+            new Error("Rating update failed")
+        );
+
+        await expect(
+            removeReview("review-id", "admin-id")
+        ).rejects.toThrow("Rating update failed");
+
+        expect(review.isDeleted).toBe(true);
+        expect(review.save).toHaveBeenCalledOnce();
+        expect(mocks.updateRatingForReview).toHaveBeenCalledWith(review);
+        expect(mocks.auditLogCreate).not.toHaveBeenCalled();
+    });
+
     // Audit log errors
 
     it("propagates an audit log error after removing a review", async () => {
@@ -223,6 +254,7 @@ describe("admin service edge cases", () => {
 
         expect(review.isDeleted).toBe(true);
         expect(review.save).toHaveBeenCalledOnce();
+        expect(mocks.updateRatingForReview).toHaveBeenCalledWith(review);
     });
 
     // Duplicate overdue loan IDs
