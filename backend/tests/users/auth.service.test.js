@@ -61,14 +61,7 @@ const registration = {
   address: { street: "Old Street", houseNumber: "1" }
 };
 
-const pickupAddress = {
-  city: "Haifa",
-  street: "Herzl",
-  houseNumber: "10"
-};
-
 const geocodedPickupLocation = {
-  ...pickupAddress,
   coordinates: {
     type: "Point",
     coordinates: [34.998, 32.819]
@@ -94,11 +87,15 @@ describe("registration pickup location persistence", () => {
     });
   });
 
-  it("geocodes and passes the pickup address to User.create", async () => {
-    await registerUser({ ...registration, pickupLocation: pickupAddress });
+  it("geocodes the registration address and saves only its coordinates", async () => {
+    await registerUser(registration);
 
     expect(mocks.geocodePickupLocationForStorage).toHaveBeenCalledWith(
-      pickupAddress
+      {
+        city: "Haifa",
+        street: "Old Street",
+        houseNumber: "1"
+      }
     );
     expect(mocks.userCreate).toHaveBeenCalledWith(
       [
@@ -112,27 +109,16 @@ describe("registration pickup location persistence", () => {
     );
   });
 
-  it("continues registering users without a pickup location", async () => {
-    await registerUser(registration);
-
-    expect(mocks.geocodePickupLocationForStorage).not.toHaveBeenCalled();
-    expect(mocks.userCreate).toHaveBeenCalledWith(
-      [expect.not.objectContaining({ pickupLocation: expect.anything() })],
-      { session: expect.any(Object) }
-    );
-  });
-
-  it("does not create a user when pickup address geocoding fails", async () => {
+  it("does not create a user when the registration address cannot be geocoded", async () => {
     mocks.geocodePickupLocationForStorage.mockRejectedValue(
       Object.assign(new Error("Pickup address could not be verified."), {
         statusCode: 422
       })
     );
 
-    await expect(registerUser({
-      ...registration,
-      pickupLocation: pickupAddress
-    })).rejects.toMatchObject({ statusCode: 422 });
+    await expect(registerUser(registration)).rejects.toMatchObject({
+      statusCode: 422
+    });
 
     expect(mocks.userCreate).not.toHaveBeenCalled();
   });

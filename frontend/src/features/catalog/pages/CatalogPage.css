@@ -52,6 +52,43 @@
   margin-top: 24px;
 }
 
+.catalog-view-toggle {
+  display: flex;
+  margin-top: 16px;
+}
+
+.catalog-view-toggle__button {
+  border: 1px solid #717970;
+  background: #fff;
+  color: #1c1c19;
+  padding: 8px 16px;
+  font: 600 14px "Assistant", sans-serif;
+  cursor: pointer;
+}
+
+.catalog-view-toggle__button:first-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.catalog-view-toggle__button:last-child {
+  margin-right: -1px;
+  border-radius: 6px 0 0 6px;
+}
+
+.catalog-view-toggle__button.is-active {
+  position: relative;
+  z-index: 1;
+  border-color: #003e1c;
+  background: #003e1c;
+  color: #fff;
+}
+
+.catalog-view-toggle__button:focus-visible {
+  z-index: 2;
+  outline: 2px solid #003e1c;
+  outline-offset: 2px;
+}
+
 .catalog-map-preview {
   display: grid;
   gap: 8px;

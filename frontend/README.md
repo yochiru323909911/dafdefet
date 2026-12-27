@@ -18,5 +18,7 @@ If you are developing a production application, we recommend using TypeScript wi
 ## Catalog map
 
 The reusable `BookMap` component uses React-Leaflet with OpenStreetMap tiles and
-is centered on Israel. The catalog currently displays the base map without
-markers or API data; marker and view-toggle integration are later steps. in your project.
+is centered on Israel. The map shows one marker per eligible lender and requests
+filtered results from the server. Switching between cards and map preserves the
+catalog filters. Nearby markers cluster and can be separated by zooming; marker
+popups are not implemented yet.

@@ -11,9 +11,6 @@ import reviewsRouter from './modules/reviews/reviews.routes.js';
 import loanRouter from './modules/loans/loans.routes.js'
 import authRouter from './modules/auth/auth.routes.js'
 import userRouter from './modules/users/users.routes.js'
-import loanRouter from './modules/loans/loans.routes.js';
-import authRouter from './modules/auth/auth.routes.js';
-import userRouter from './modules/users/users.routes.js';
 import notificationsRouter from './modules/notifications/notifications.routes.js';
 import waitListRouter from './modules/waitlists/waitlists.routes.js'
 

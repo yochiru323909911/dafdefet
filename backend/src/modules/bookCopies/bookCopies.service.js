@@ -3,7 +3,10 @@ import Book from '../../models/Book.js';
 import BookCopy from '../../models/BookCopy.js';
 import Loan from '../../models/Loan.js';
 import User from '../../models/User.js';
-import { isValidPickupLocation } from '../../utils/pickupLocation.js';
+import {
+  isValidPickupAddress,
+  isValidPickupLocation,
+} from '../../utils/pickupLocation.js';
 
 async function createBookCopy(bookId, copyData = {}) {
   if (!mongoose.isValidObjectId(bookId)) {
@@ -19,12 +22,13 @@ async function createBookCopy(bookId, copyData = {}) {
   }
 
   const owner = await User.findById(copyData.ownerId)
-    .select('pickupLocation +pickupLocationGeocodedAt')
+    .select('city address pickupLocation +pickupLocationGeocodedAt')
     .lean();
   if (
     !owner ||
     !(owner.pickupLocationGeocodedAt instanceof Date) ||
     !Number.isFinite(owner.pickupLocationGeocodedAt.getTime()) ||
+    !isValidPickupAddress(owner) ||
     !isValidPickupLocation(owner.pickupLocation)
   ) {
     throw new Error(

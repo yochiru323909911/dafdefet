@@ -14,9 +14,6 @@ const userFields = {
 };
 
 const pickupLocation = {
-  city: "Haifa",
-  street: "Herzl",
-  houseNumber: "10",
   coordinates: {
     type: "Point",
     coordinates: [34.998, 32.819]
@@ -45,7 +42,6 @@ describe("User pickup location model", () => {
     const user = new User({
       ...userFields,
       pickupLocation: {
-        ...pickupLocation,
         coordinates: {
           type: "Point",
           coordinates: [34.998, 95]

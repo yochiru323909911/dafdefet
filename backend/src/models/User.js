@@ -29,9 +29,6 @@ const geoPointSchema = new mongoose.Schema(
 
 const pickupLocationSchema = new mongoose.Schema(
   {
-    city: { type: String, required: true, trim: true, minlength: 1, maxlength: 100 },
-    street: { type: String, required: true, trim: true, minlength: 1, maxlength: 100 },
-    houseNumber: { type: String, required: true, trim: true, minlength: 1, maxlength: 20 },
     coordinates: { type: geoPointSchema, required: true }
   },
   { _id: false }

@@ -7,12 +7,17 @@ unique `JWT_SECRET` of at least 32 characters in `backend/.env` before starting
 it. The server connects to MongoDB before it starts listening and logs a
 confirmation when the connection succeeds.
 
-The backend's pickup-address geocoder uses Google Maps Geocoding API v4. For
-development, you can get a no-cost Maps Demo Key at
-https://developers.google.com/maps/billing-and-pricing/demo-key-setup and set
-it as `GOOGLE_MAPS_API_KEY` in `backend/.env`. The demo key is for prototyping
-only and has a limit of 100 requests per day. The key is only read by backend
-code; use a production-appropriate key before deployment.
+The backend's pickup-address geocoder uses the Geoapify Geocoding API. Create a
+Geoapify project, then set its API key as `GEOAPIFY_API_KEY` in
+`backend/.env`. The key is only read by backend code. The free plan advertises
+up to 3,000 requests per day and requires Geoapify and OpenStreetMap attribution.
+The server sends the user's city, street, and house number to Geoapify when an
+address is registered or changed; only verified coordinates are stored.
+
+The registration and profile address fields (`city`, `address.street`, and
+`address.houseNumber`) are the single source of the pickup address. The server
+geocodes them on registration or address changes and stores only the GeoJSON
+point under `pickupLocation`; clients must not submit coordinates.
 
 To run it by itself:
 

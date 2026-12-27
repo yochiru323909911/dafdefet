@@ -5,27 +5,33 @@ import {
 } from "../../src/services/geocoding.service.js";
 
 const address = {
-  city: "Haifa",
-  street: "Herzl",
-  houseNumber: "10"
+  city: "תל אביב-יפו",
+  street: "אבן גבירול",
+  houseNumber: "69"
 };
 
-const validGoogleResult = (overrides = {}) => ({
-  types: ["street_address"],
-  addressComponents: [
-    { longText: "10", types: ["street_number"] },
-    { longText: "Herzl", types: ["route"] },
-    { longText: "Haifa", types: ["locality"] },
-    { longText: "Israel", shortText: "IL", types: ["country"] }
-  ],
-  granularity: "ROOFTOP",
-  location: { latitude: 32.819, longitude: 34.998 },
-  ...overrides
+const validGeoapifyResult = (overrides = {}) => ({
+  country_code: "il",
+  city: "תל־אביב–יפו",
+  street: "אבן גבירול",
+  housenumber: "69",
+  result_type: "building",
+  lat: 32.081811,
+  lon: 34.780991,
+  ...overrides,
+  rank: {
+    match_type: "full_match",
+    confidence: 1,
+    confidence_city_level: 1,
+    confidence_street_level: 1,
+    confidence_building_level: 1,
+    ...overrides.rank
+  }
 });
 
 describe("pickup address geocoding", () => {
   beforeEach(() => {
-    vi.stubEnv("GOOGLE_MAPS_API_KEY", "test-server-key");
+    vi.stubEnv("GEOAPIFY_API_KEY", "test-server-key");
   });
 
   afterEach(() => {
@@ -33,75 +39,47 @@ describe("pickup address geocoding", () => {
     vi.unstubAllEnvs();
   });
 
-  it("returns longitude and latitude for a precise full-address match", async () => {
+  it("returns coordinates for an exact Hebrew building match", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
-        results: [validGoogleResult()]
+        results: [validGeoapifyResult()]
       })
     });
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(geocodePickupLocation(address)).resolves.toEqual({
-      longitude: 34.998,
-      latitude: 32.819
+      longitude: 34.780991,
+      latitude: 32.081811
     });
 
     const requestUrl = new URL(fetchMock.mock.calls[0][0]);
-    expect(fetchMock.mock.calls[0][1].headers["X-Goog-Api-Key"]).toBe(
-      "test-server-key"
+    expect(requestUrl.origin).toBe("https://api.geoapify.com");
+    expect(requestUrl.pathname).toBe("/v1/geocode/search");
+    expect(requestUrl.searchParams.get("apiKey")).toBe("test-server-key");
+    expect(requestUrl.searchParams.get("city")).toBe(address.city);
+    expect(requestUrl.searchParams.get("street")).toBe(address.street);
+    expect(requestUrl.searchParams.get("housenumber")).toBe(
+      address.houseNumber
     );
-    expect(fetchMock.mock.calls[0][1].headers["X-Goog-FieldMask"]).toContain(
-      "results.addressComponents"
-    );
-    expect(requestUrl.searchParams.get("address.addressLines")).toBe(
-      "10 Herzl"
-    );
-    expect(requestUrl.searchParams.get("address.locality")).toBe("Haifa");
-    expect(requestUrl.searchParams.get("address.regionCode")).toBe("IL");
-    expect(requestUrl.searchParams.get("regionCode")).toBe("IL");
+    expect(requestUrl.searchParams.get("country")).toBe("Israel");
+    expect(requestUrl.searchParams.get("filter")).toBe("countrycode:il");
+    expect(requestUrl.searchParams.get("lang")).toBe("he");
+    expect(requestUrl.searchParams.get("format")).toBe("json");
     expect(fetchMock.mock.calls[0][1].signal).toBeDefined();
   });
 
-  it("builds the GeoJSON pickup location for persistence", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ results: [validGoogleResult()] })
-      })
-    );
-
-    await expect(geocodePickupLocationForStorage({
-      city: " Haifa ",
-      street: " Herzl ",
-      houseNumber: " 10 "
-    })).resolves.toEqual({
-      ...address,
-      coordinates: {
-        type: "Point",
-        coordinates: [34.998, 32.819]
-      }
-    });
-  });
-
-  it("matches the submitted street within Google's full official street name", async () => {
+  it("accepts a complete exact match with a 0.75 building confidence score", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           results: [
-            validGoogleResult({
-              addressComponents: [
-                { longText: "69", types: ["street_number"] },
-                { longText: "Shlomo Ibn Gabirol Street", types: ["route"] },
-                { longText: "Tel Aviv-Yafo", types: ["locality"] },
-                { longText: "Israel", shortText: "IL", types: ["country"] }
-              ],
-              location: {
-                latitude: 32.081699199999996,
-                longitude: 34.7810709
+            validGeoapifyResult({
+              rank: {
+                confidence: 0.75,
+                confidence_building_level: 0.75
               }
             })
           ]
@@ -109,17 +87,34 @@ describe("pickup address geocoding", () => {
       })
     );
 
-    await expect(geocodePickupLocation({
-      city: "Tel Aviv-Yafo",
-      street: "Ibn Gabirol Street",
-      houseNumber: "69"
-    })).resolves.toEqual({
-      longitude: 34.7810709,
-      latitude: 32.081699199999996
+    await expect(geocodePickupLocation(address)).resolves.toEqual({
+      longitude: 34.780991,
+      latitude: 32.081811
     });
   });
 
-  it("rejects addresses Google cannot find", async () => {
+  it("builds the GeoJSON pickup location for persistence", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ results: [validGeoapifyResult()] })
+      })
+    );
+
+    await expect(geocodePickupLocationForStorage({
+      city: ` ${address.city} `,
+      street: ` ${address.street} `,
+      houseNumber: ` ${address.houseNumber} `
+    })).resolves.toEqual({
+      coordinates: {
+        type: "Point",
+        coordinates: [34.780991, 32.081811]
+      }
+    });
+  });
+
+  it("rejects addresses the provider cannot find", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -134,19 +129,21 @@ describe("pickup address geocoding", () => {
     });
   });
 
-  it("rejects city-level results that do not identify a full street address", async () => {
+  it("rejects street-level results without building accuracy", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           results: [
-            validGoogleResult({
-              types: ["locality"],
-              addressComponents: [
-                { longText: "Haifa", types: ["locality"] },
-                { longText: "Israel", shortText: "IL", types: ["country"] }
-              ]
+            validGeoapifyResult({
+              result_type: "street",
+              housenumber: undefined,
+              rank: {
+                confidence: 0.6,
+                confidence_building_level: 0,
+                match_type: "match_by_street"
+              }
             })
           ]
         })
@@ -158,20 +155,15 @@ describe("pickup address geocoding", () => {
     });
   });
 
-  it("rejects a result for a different house number", async () => {
+  it("rejects a different house number", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           results: [
-            validGoogleResult({
-              addressComponents: [
-                { longText: "11", types: ["street_number"] },
-                { longText: "Herzl", types: ["route"] },
-                { longText: "Haifa", types: ["locality"] },
-                { longText: "Israel", shortText: "IL", types: ["country"] }
-              ]
+            validGeoapifyResult({
+              housenumber: "70"
             })
           ]
         })
@@ -183,15 +175,42 @@ describe("pickup address geocoding", () => {
     });
   });
 
-  it("rejects a result without rooftop-level accuracy", async () => {
+  it("rejects interpolated numbers even when the result says full_match", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           results: [
-            validGoogleResult({
-              granularity: "RANGE_INTERPOLATED"
+            validGeoapifyResult({
+              rank: {
+                confidence: 0.5,
+                confidence_building_level: 0
+              }
+            })
+          ]
+        })
+      })
+    );
+
+    await expect(geocodePickupLocation(address)).rejects.toMatchObject({
+      message: "Pickup address could not be verified at building-level accuracy.",
+      statusCode: 422
+    });
+  });
+
+  it("rejects a full address match below the minimum confidence", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          results: [
+            validGeoapifyResult({
+              rank: {
+                confidence: 0.74,
+                confidence_building_level: 0.74
+              }
             })
           ]
         })
@@ -201,6 +220,42 @@ describe("pickup address geocoding", () => {
     await expect(geocodePickupLocation(address)).rejects.toMatchObject({
       statusCode: 422
     });
+  });
+
+  it("rejects a result for a different city", async () => {
+    const warningSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          results: [
+            validGeoapifyResult({
+              city: "חיפה"
+            })
+          ]
+        })
+      })
+    );
+
+    await expect(geocodePickupLocation(address)).rejects.toMatchObject({
+      statusCode: 422
+    });
+
+    expect(warningSpy).toHaveBeenCalledOnce();
+    const [message, diagnostics] = warningSpy.mock.calls[0];
+    expect(message).toBe("Geoapify could not verify pickup address");
+    expect(diagnostics.candidates[0]).toMatchObject({
+      cityMatches: false,
+      streetMatches: true,
+      houseNumberMatches: true
+    });
+    const loggedDetails = JSON.stringify(warningSpy.mock.calls[0]);
+    expect(loggedDetails).not.toContain(address.city);
+    expect(loggedDetails).not.toContain(address.street);
+    expect(loggedDetails).not.toContain("32.081811");
+    expect(loggedDetails).not.toContain("34.780991");
+    warningSpy.mockRestore();
   });
 
   it("rejects invalid coordinates from the provider", async () => {
@@ -210,8 +265,8 @@ describe("pickup address geocoding", () => {
         ok: true,
         json: async () => ({
           results: [
-            validGoogleResult({
-              location: { latitude: 95, longitude: 34.998 }
+            validGeoapifyResult({
+              lat: 95
             })
           ]
         })
@@ -219,6 +274,7 @@ describe("pickup address geocoding", () => {
     );
 
     await expect(geocodePickupLocation(address)).rejects.toMatchObject({
+      message: "Geocoding returned invalid coordinates.",
       statusCode: 503
     });
   });
@@ -237,11 +293,8 @@ describe("pickup address geocoding", () => {
   it("reports provider and network failures as service errors", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValue({
-        ok: true,
-        json: async () => ({ error: { status: "PERMISSION_DENIED" } })
-      })
-      .mockRejectedValueOnce(new Error("network unavailable"));
+      .mockRejectedValueOnce(new Error("network unavailable"))
+      .mockResolvedValueOnce({ ok: false });
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(geocodePickupLocation(address)).rejects.toMatchObject({

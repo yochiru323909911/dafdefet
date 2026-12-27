@@ -23,6 +23,57 @@ export async function getBooksHandler({ includeCopies = false } = {}) {
   return data;
 }
 
+export async function getBookMapLocations({
+  search = '',
+  categories = [],
+  genres = [],
+  onlyAvailable = false,
+  sortBy = 'title',
+} = {}, { signal } = {}) {
+  const params = new URLSearchParams();
+  if (search.trim()) {
+    params.set('search', search.trim());
+  }
+  categories.forEach((categoryId) => params.append('categories', categoryId));
+  genres.forEach((genreId) => params.append('genres', genreId));
+  params.set('onlyAvailable', String(onlyAvailable));
+  params.set('sortBy', sortBy);
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/books/map?${params.toString()}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      signal,
+    },
+  );
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || 'Failed to fetch book map locations.');
+  }
+  if (!Array.isArray(data?.locations) || data.locations.some((location) => {
+    const longitude = location?.coordinates?.longitude;
+    const latitude = location?.coordinates?.latitude;
+    return (
+      typeof location?.ownerId !== 'string'
+      || !Number.isFinite(longitude)
+      || !Number.isFinite(latitude)
+      || longitude < -180
+      || longitude > 180
+      || latitude < -90
+      || latitude > 90
+      || !Array.isArray(location.books)
+    );
+  })) {
+    throw new Error('Invalid book map response.');
+  }
+
+  return data.locations;
+}
+
 export async function findExistingBook(title, author = '') {
   const params = new URLSearchParams({ title });
   if (author) {

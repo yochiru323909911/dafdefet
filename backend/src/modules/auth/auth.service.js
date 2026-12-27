@@ -48,8 +48,7 @@ export const registerUser = async (userData) => {
     password,
     phone,
     city,
-    address,
-    pickupLocation
+    address
   } = userData;
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -63,9 +62,11 @@ export const registerUser = async (userData) => {
     throw createError("Email already registered", 409);
   }
 
-  const geocodedPickupLocation = pickupLocation
-    ? await geocodePickupLocationForStorage(pickupLocation)
-    : undefined;
+  const geocodedPickupLocation = await geocodePickupLocationForStorage({
+    city,
+    street: address.street,
+    houseNumber: address.houseNumber
+  });
 
   // Hash password
   const passwordHash = await bcrypt.hash(password, 12);
@@ -88,10 +89,8 @@ export const registerUser = async (userData) => {
           phone,
           city,
           address,
-          ...(geocodedPickupLocation && {
-            pickupLocation: geocodedPickupLocation,
-            pickupLocationGeocodedAt: new Date()
-          })
+          pickupLocation: geocodedPickupLocation,
+          pickupLocationGeocodedAt: new Date()
         }],
         { session }
       );

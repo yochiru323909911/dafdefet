@@ -5,7 +5,10 @@ import mongoose from 'mongoose';
 import Category from '../../models/Category.js';
 import Genre from '../../models/Genre.js';
 import { deleteBookCover, saveBookCover } from '../../services/imageStorage.service.js';
-import { isValidPickupLocation } from '../../utils/pickupLocation.js';
+import {
+  isValidPickupAddress,
+  isValidPickupLocation,
+} from '../../utils/pickupLocation.js';
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -218,16 +221,20 @@ async function getBookMapLocations(filters = {}) {
   const owners = await User.find({
     _id: { $in: ownerIds },
     isDeleted: false,
+    city: { $type: 'string' },
+    'address.street': { $type: 'string' },
+    'address.houseNumber': { $type: 'string' },
     pickupLocationGeocodedAt: { $type: 'date' },
     'pickupLocation.coordinates.type': 'Point',
   })
-    .select('pickupLocation +pickupLocationGeocodedAt')
+    .select('city address pickupLocation +pickupLocationGeocodedAt')
     .lean();
   const validOwnersById = new Map(
     owners
       .filter((owner) =>
         owner.pickupLocationGeocodedAt instanceof Date &&
         Number.isFinite(owner.pickupLocationGeocodedAt.getTime()) &&
+        isValidPickupAddress(owner) &&
         isValidPickupLocation(owner.pickupLocation)
       )
       .map((owner) => [owner._id.toString(), owner])

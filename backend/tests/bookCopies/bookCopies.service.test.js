@@ -54,11 +54,10 @@ describe('book copies service', () => {
     const ownerQuery = {
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue({
+        city: 'Haifa',
+        address: { street: 'Herzl', houseNumber: '10' },
         pickupLocationGeocodedAt: new Date(),
         pickupLocation: {
-          city: 'Haifa',
-          street: 'Herzl',
-          houseNumber: '10',
           coordinates: {
             type: 'Point',
             coordinates: [34.998, 32.819],
@@ -102,7 +101,7 @@ describe('book copies service', () => {
     });
     expect(mocks.userFindById).toHaveBeenCalledWith('user-id');
     expect(mocks.userFindById.mock.results[0].value.select).toHaveBeenCalledWith(
-      'pickupLocation +pickupLocationGeocodedAt',
+      'city address pickupLocation +pickupLocationGeocodedAt',
     );
   });
 
@@ -110,27 +109,17 @@ describe('book copies service', () => {
     ['missing pickup location', undefined],
     [
       'missing coordinates',
-      {
-        city: 'Haifa',
-        street: 'Herzl',
-        houseNumber: '10',
-      },
+      {},
     ],
     [
       'invalid GeoJSON point',
       {
-        city: 'Haifa',
-        street: 'Herzl',
-        houseNumber: '10',
         coordinates: { type: 'LineString', coordinates: [34.998, 32.819] },
       },
     ],
     [
       'out-of-range coordinates',
       {
-        city: 'Haifa',
-        street: 'Herzl',
-        houseNumber: '10',
         coordinates: { type: 'Point', coordinates: [34.998, 95] },
       },
     ],
@@ -140,6 +129,8 @@ describe('book copies service', () => {
       lean: vi.fn().mockResolvedValue(
         pickupLocation
           ? {
+              city: 'Haifa',
+              address: { street: 'Herzl', houseNumber: '10' },
               pickupLocation,
               pickupLocationGeocodedAt: new Date(),
             }
@@ -161,9 +152,29 @@ describe('book copies service', () => {
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue({
         pickupLocation: {
-          city: 'Haifa',
-          street: 'Herzl',
-          houseNumber: '10',
+          coordinates: {
+            type: 'Point',
+            coordinates: [34.998, 32.819],
+          },
+        },
+      }),
+    });
+
+    await expect(createBookCopy('book-id', {
+      condition: 'good',
+      ownerId: 'user-id',
+    })).rejects.toThrow(
+      'A verified pickup location is required before offering a book.',
+    );
+    expect(mocks.bookCopyCreate).not.toHaveBeenCalled();
+  });
+
+  it('rejects a geocoded point without a complete user address', async () => {
+    mocks.userFindById.mockReturnValue({
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue({
+        pickupLocationGeocodedAt: new Date(),
+        pickupLocation: {
           coordinates: {
             type: 'Point',
             coordinates: [34.998, 32.819],

@@ -231,11 +231,10 @@ describe('books service', () => {
 
     const ownerWithPickup = (id, longitude, latitude) => ({
       _id: id,
+      city: 'Haifa',
+      address: { street: 'Herzl', houseNumber: '10' },
       pickupLocationGeocodedAt: new Date(),
       pickupLocation: {
-        city: 'Haifa',
-        street: 'Herzl',
-        houseNumber: '10',
         coordinates: {
           type: 'Point',
           coordinates: [longitude, latitude],
@@ -286,11 +285,14 @@ describe('books service', () => {
     expect(mocks.userFind).toHaveBeenCalledWith({
       _id: { $in: ['owner-a', 'owner-b', 'owner-c', 'owner-d'] },
       isDeleted: false,
+      city: { $type: 'string' },
+      'address.street': { $type: 'string' },
+      'address.houseNumber': { $type: 'string' },
       pickupLocationGeocodedAt: { $type: 'date' },
       'pickupLocation.coordinates.type': 'Point',
     });
     expect(ownersQuery.select).toHaveBeenCalledWith(
-      'pickupLocation +pickupLocationGeocodedAt',
+      'city address pickupLocation +pickupLocationGeocodedAt',
     );
     expect(result).toEqual([
       {

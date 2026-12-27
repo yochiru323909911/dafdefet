@@ -21,14 +21,7 @@ const { getUserProfile, updateUserProfile } = await import(
   "../../src/modules/users/users.service.js"
 );
 
-const pickupAddress = {
-  city: "Haifa",
-  street: "Herzl",
-  houseNumber: "10"
-};
-
 const pickupLocation = {
-  ...pickupAddress,
   coordinates: {
     type: "Point",
     coordinates: [34.998, 32.819]
@@ -39,6 +32,10 @@ describe("user profile pickup location", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.geocodePickupLocationForStorage.mockResolvedValue(pickupLocation);
+    mocks.findOne.mockResolvedValue({
+      city: "Haifa",
+      address: { street: "Old Street", houseNumber: "1" }
+    });
   });
 
   it("returns pickup location on profile reads", async () => {
@@ -52,7 +49,7 @@ describe("user profile pickup location", () => {
     });
   });
 
-  it("geocodes an updated address, saves it, and returns GeoJSON", async () => {
+  it("geocodes changed address fields and stores only GeoJSON coordinates", async () => {
     mocks.findOneAndUpdate.mockResolvedValue({
       _id: "user-id",
       fullName: "Test User",
@@ -64,16 +61,20 @@ describe("user profile pickup location", () => {
     });
 
     const result = await updateUserProfile("user-id", {
-      pickupLocation: pickupAddress
+      city: "Tel Aviv",
+      address: { street: "Herzl", houseNumber: "10" }
     });
 
     expect(mocks.geocodePickupLocationForStorage).toHaveBeenCalledWith(
-      pickupAddress
+      { city: "Tel Aviv", street: "Herzl", houseNumber: "10" }
     );
     expect(mocks.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: "user-id", isDeleted: false },
       {
         $set: {
+          city: "Tel Aviv",
+          "address.street": "Herzl",
+          "address.houseNumber": "10",
           pickupLocation,
           pickupLocationGeocodedAt: expect.any(Date)
         }
@@ -83,7 +84,7 @@ describe("user profile pickup location", () => {
     expect(result.pickupLocation).toEqual(pickupLocation);
   });
 
-  it("does not save an address when geocoding fails", async () => {
+  it("does not save changed address fields when geocoding fails", async () => {
     mocks.geocodePickupLocationForStorage.mockRejectedValue(
       Object.assign(new Error("Pickup address could not be verified."), {
         statusCode: 422
@@ -91,9 +92,23 @@ describe("user profile pickup location", () => {
     );
 
     await expect(updateUserProfile("user-id", {
-      pickupLocation: pickupAddress
+      address: { street: "Herzl", houseNumber: "10" }
     })).rejects.toMatchObject({ statusCode: 422 });
 
     expect(mocks.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it("does not geocode profile changes unrelated to the address", async () => {
+    mocks.findOneAndUpdate.mockResolvedValue({
+      _id: "user-id",
+      fullName: "Updated User",
+      city: "Haifa",
+      address: { street: "Old Street", houseNumber: "1" }
+    });
+
+    await updateUserProfile("user-id", { fullName: "Updated User" });
+
+    expect(mocks.geocodePickupLocationForStorage).not.toHaveBeenCalled();
+    expect(mocks.findOne).not.toHaveBeenCalled();
   });
 });

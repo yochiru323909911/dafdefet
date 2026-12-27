@@ -1,11 +1,7 @@
-const GOOGLE_GEOCODING_URL =
-  "https://geocode.googleapis.com/v4/geocode/address";
-
-const CITY_COMPONENT_TYPES = [
-  "locality",
-  "postal_town",
-  "administrative_area_level_2"
-];
+const GEOAPIFY_GEOCODING_URL =
+  "https://api.geoapify.com/v1/geocode/search";
+const MIN_ADDRESS_CONFIDENCE = 0.75;
+const MIN_CITY_AND_STREET_CONFIDENCE = 0.9;
 
 const createError = (message, statusCode) => {
   const error = new Error(message);
@@ -14,74 +10,82 @@ const createError = (message, statusCode) => {
 };
 
 const normalizeAddressPart = (value) =>
-  value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\s+/g, " ");
-
-const addressTokens = (value) =>
-  normalizeAddressPart(value)
+  (typeof value === "string" ? value : "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .split(" ")
-    .filter(Boolean);
+    .trim()
+    .replace(/\s+/g, " ");
 
-const containsAddressPhrase = (actual, expected) => {
-  const actualTokens = addressTokens(actual);
-  const expectedTokens = addressTokens(expected);
+const confidenceMeetsThreshold = (value, threshold) =>
+  typeof value === "number" && Number.isFinite(value) && value >= threshold;
 
-  return (
-    expectedTokens.length > 0 &&
-    actualTokens.some((_, start) =>
-      expectedTokens.every(
-        (token, offset) => actualTokens[start + offset] === token
-      )
-    )
-  );
+const getAddressMatchDiagnostics = (result, address) => {
+  const rank = result?.rank;
+
+  const checks = {
+    countryMatches:
+      typeof result?.country_code === "string" &&
+      result.country_code.toLowerCase() === "il",
+    isBuilding: result?.result_type === "building",
+    isFullMatch: rank?.match_type === "full_match",
+    addressConfidence:
+      confidenceMeetsThreshold(rank?.confidence, MIN_ADDRESS_CONFIDENCE),
+    cityConfidence:
+      confidenceMeetsThreshold(
+        rank?.confidence_city_level,
+        MIN_CITY_AND_STREET_CONFIDENCE
+      ),
+    streetConfidence:
+      confidenceMeetsThreshold(
+        rank?.confidence_street_level,
+        MIN_CITY_AND_STREET_CONFIDENCE
+      ),
+    buildingConfidence:
+      confidenceMeetsThreshold(
+        rank?.confidence_building_level,
+        MIN_ADDRESS_CONFIDENCE
+      ),
+    cityMatches:
+      normalizeAddressPart(result?.city) === normalizeAddressPart(address.city),
+    streetMatches:
+      normalizeAddressPart(result?.street) ===
+      normalizeAddressPart(address.street),
+    houseNumberMatches:
+      normalizeAddressPart(result?.housenumber) ===
+      normalizeAddressPart(address.houseNumber)
+  };
+
+  return {
+    ...checks,
+    accepted: Object.values(checks).every(Boolean),
+    resultType: result?.result_type ?? null,
+    matchType: rank?.match_type ?? null,
+    confidence: Number.isFinite(rank?.confidence) ? rank.confidence : null,
+    cityConfidenceScore: Number.isFinite(rank?.confidence_city_level)
+      ? rank.confidence_city_level
+      : null,
+    streetConfidenceScore: Number.isFinite(rank?.confidence_street_level)
+      ? rank.confidence_street_level
+      : null,
+    buildingConfidenceScore: Number.isFinite(rank?.confidence_building_level)
+      ? rank.confidence_building_level
+      : null
+  };
 };
 
-const componentMatches = (component, type, value) =>
-  Array.isArray(component?.types) &&
-  typeof component.longText === "string" &&
-  component.types.includes(type) &&
-  (type === "route"
-    ? containsAddressPhrase(component.longText, value)
-    : normalizeAddressPart(component.longText) === normalizeAddressPart(value));
+const matchesFullIsraeliAddress = (result, address) =>
+  getAddressMatchDiagnostics(result, address).accepted;
 
-const matchesFullIsraeliAddress = (result, address) => {
-  if (
-    !Array.isArray(result?.types) ||
-    !result.types.some((type) =>
-      ["street_address", "premise"].includes(type)
-    ) ||
-    result.granularity !== "ROOFTOP"
-  ) {
-    return false;
-  }
-
-  const components = result.addressComponents;
-  if (!Array.isArray(components)) {
-    return false;
-  }
-
-  const hasHouseNumber = components.some((component) =>
-    componentMatches(component, "street_number", address.houseNumber)
-  );
-  const hasStreet = components.some((component) =>
-    componentMatches(component, "route", address.street)
-  );
-  const hasCity = components.some(
-    (component) =>
-      Array.isArray(component?.types) &&
-      typeof component.longText === "string" &&
-      component.types.some((type) => CITY_COMPONENT_TYPES.includes(type)) &&
-      normalizeAddressPart(component.longText) ===
-        normalizeAddressPart(address.city)
-  );
-  const isIsrael = components.some(
-    (component) =>
-      Array.isArray(component?.types) &&
-      component.types.includes("country") &&
-      component.shortText === "IL"
-  );
-
-  return hasHouseNumber && hasStreet && hasCity && isIsrael;
+const logAddressVerificationFailure = (results, address) => {
+  console.warn("Geoapify could not verify pickup address", {
+    resultCount: results.length,
+    candidates: results.map((result) =>
+      getAddressMatchDiagnostics(result, address)
+    )
+  });
 };
 
 export const geocodePickupLocation = async ({
@@ -98,7 +102,7 @@ export const geocodePickupLocation = async ({
     throw createError("A complete pickup address is required.", 400);
   }
 
-  const apiKey = process.env.GOOGLE_MAPS_API_KEY?.trim();
+  const apiKey = process.env.GEOAPIFY_API_KEY?.trim();
   if (!apiKey) {
     throw createError(
       "Pickup address geocoding is not configured on the server.",
@@ -106,23 +110,20 @@ export const geocodePickupLocation = async ({
     );
   }
 
-  const url = new URL(GOOGLE_GEOCODING_URL);
-  url.searchParams.set(
-    "address.addressLines",
-    `${address.houseNumber} ${address.street}`
-  );
-  url.searchParams.set("address.locality", address.city);
-  url.searchParams.set("address.regionCode", "IL");
-  url.searchParams.set("regionCode", "IL");
+  const url = new URL(GEOAPIFY_GEOCODING_URL);
+  url.searchParams.set("housenumber", address.houseNumber);
+  url.searchParams.set("street", address.street);
+  url.searchParams.set("city", address.city);
+  url.searchParams.set("country", "Israel");
+  url.searchParams.set("filter", "countrycode:il");
+  url.searchParams.set("lang", "he");
+  url.searchParams.set("format", "json");
+  url.searchParams.set("limit", "5");
+  url.searchParams.set("apiKey", apiKey);
 
   let response;
   try {
     response = await fetch(url, {
-      headers: {
-        "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask":
-          "results.location,results.granularity,results.types,results.addressComponents"
-      },
       signal: AbortSignal.timeout(10000)
     });
   } catch {
@@ -165,13 +166,14 @@ export const geocodePickupLocation = async ({
     matchesFullIsraeliAddress(result, address)
   );
   if (!matchingResult) {
+    logAddressVerificationFailure(data.results, address);
     throw createError(
-      "Pickup address could not be verified at rooftop-level accuracy.",
+      "Pickup address could not be verified at building-level accuracy.",
       422
     );
   }
 
-  const { latitude, longitude } = matchingResult.location || {};
+  const { lat: latitude, lon: longitude } = matchingResult;
   if (
     !Number.isFinite(latitude) ||
     !Number.isFinite(longitude) ||
@@ -204,7 +206,6 @@ export const geocodePickupLocationForStorage = async (pickupAddress) => {
   const { longitude, latitude } = await geocodePickupLocation(address);
 
   return {
-    ...address,
     coordinates: {
       type: "Point",
       coordinates: [longitude, latitude]

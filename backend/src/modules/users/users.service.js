@@ -3,6 +3,7 @@ import EmailVerificationToken from "../../models/EmailVerificationToken.js";
 import PasswordResetToken from "../../models/PasswordResetToken.js";
 import bcrypt from "bcryptjs";
 import { geocodePickupLocationForStorage } from "../../services/geocoding.service.js";
+import { isValidPickupAddress } from "../../utils/pickupLocation.js";
 
 // error helper
 const createError = (message, statusCode) => {
@@ -44,6 +45,10 @@ export const getUserProfile = async (userId) => {
 export const updateUserProfile = async (userId, updateData) => {
 
     const updateFields = {};
+    const shouldGeocodeAddress =
+        updateData.city !== undefined ||
+        updateData.address?.street !== undefined ||
+        updateData.address?.houseNumber !== undefined;
 
     // Update simple fields
     if (updateData.fullName !== undefined) {
@@ -65,9 +70,35 @@ export const updateUserProfile = async (userId, updateData) => {
         });
     }
 
-    if (updateData.pickupLocation !== undefined) {
+    if (shouldGeocodeAddress) {
+        const currentUser = await User.findOne({
+            _id: userId,
+            isDeleted: false
+        });
+
+        if (!currentUser) {
+            throw createError("User not found", 404);
+        }
+
+        const address = {
+            ...(currentUser.address?.toObject?.() || currentUser.address || {}),
+            ...updateData.address
+        };
+        const geocodingAddress = {
+            city: updateData.city ?? currentUser.city,
+            street: address.street,
+            houseNumber: address.houseNumber
+        };
+
+        if (!isValidPickupAddress({
+            city: geocodingAddress.city,
+            address: geocodingAddress
+        })) {
+            throw createError("A complete pickup address is required.", 400);
+        }
+
         updateFields.pickupLocation = await geocodePickupLocationForStorage(
-            updateData.pickupLocation
+            geocodingAddress
         );
         updateFields.pickupLocationGeocodedAt = new Date();
     }
