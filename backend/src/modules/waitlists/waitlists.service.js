@@ -9,6 +9,10 @@ const user=await User.findById(userId)
  if(!user)
     throw new ApiError("user not found",404)
  const lists=await WaitList.find({userId})
+ .populate({ path: "bookCopyId",
+    populate:{
+      path: "bookId",
+      select: "title author imageUrl"}})
  return lists
 }
 export const addToWaitList=async(userId,bookId)=>{

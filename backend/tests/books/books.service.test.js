@@ -6,8 +6,10 @@ const mocks = vi.hoisted(() => ({
   genreFindById: vi.fn(),
   bookCreate: vi.fn(),
   bookFindById: vi.fn(),
+  bookFindOne: vi.fn(),
   bookFind: vi.fn(),
   bookCopyFind: vi.fn(),
+  userFind: vi.fn(),
 }));
 
 vi.mock('mongoose', () => ({
@@ -20,6 +22,7 @@ vi.mock('../../src/models/Book.js', () => ({
   default: {
     create: mocks.bookCreate,
     findById: mocks.bookFindById,
+    findOne: mocks.bookFindOne,
     find: mocks.bookFind,
   },
 }));
@@ -27,6 +30,12 @@ vi.mock('../../src/models/Book.js', () => ({
 vi.mock('../../src/models/BookCopy.js', () => ({
   default: {
     find: mocks.bookCopyFind,
+  },
+}));
+
+vi.mock('../../src/models/User.js', () => ({
+  default: {
+    find: mocks.userFind,
   },
 }));
 
@@ -41,6 +50,7 @@ vi.mock('../../src/models/Genre.js', () => ({
 const {
   createBook,
   getBookById,
+  getBookMapLocations,
   getBooks,
 } = await import('../../src/modules/books/books.service.js');
 
@@ -110,9 +120,11 @@ describe('books service', () => {
     });
 
     expect(mocks.bookFind).toHaveBeenCalledWith({
+      isDeleted: false,
       title: expect.any(RegExp),
       author: expect.any(RegExp),
     });
+
     const query = mocks.bookFind.mock.calls[0][0];
     expect(query.title.source).toBe('^Clean Code$');
     expect(query.author.source).toBe('^Robert C\\. Martin$');
@@ -188,6 +200,139 @@ describe('books service', () => {
     });
   });
 
+  it('groups matching available copies by owner, even when coordinates overlap', async () => {
+    const bookAlpha = {
+      _id: 'book-alpha',
+      title: 'Alpha',
+      author: 'Writer A',
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+    };
+    const bookBeta = {
+      _id: 'book-beta',
+      title: 'Beta',
+      author: 'Writer B',
+      createdAt: new Date('2026-02-01T00:00:00Z'),
+    };
+    const booksQuery = {
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue([bookBeta, bookAlpha]),
+    };
+    mocks.bookFind.mockReturnValue(booksQuery);
+
+    const availableCopies = [
+      { bookId: 'book-alpha', OwnerId: 'owner-a' },
+      { bookId: 'book-alpha', OwnerId: 'owner-a' },
+      { bookId: 'book-beta', OwnerId: 'owner-a' },
+      { bookId: 'book-alpha', OwnerId: 'owner-b' },
+      { bookId: 'book-alpha', OwnerId: 'owner-c' },
+      { bookId: 'book-alpha', OwnerId: 'owner-d' },
+    ];
+    const copiesQuery = {
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue(availableCopies),
+    };
+    mocks.bookCopyFind.mockReturnValue(copiesQuery);
+
+    const ownerWithPickup = (id, longitude, latitude) => ({
+      _id: id,
+      fullName: `Public ${id}`,
+      city: 'Haifa',
+      address: { street: 'Herzl', houseNumber: '10' },
+      pickupLocationGeocodedAt: new Date(),
+      pickupLocation: {
+        type: 'Point',
+        coordinates: [longitude, latitude],
+      },
+    });
+    const ownersQuery = {
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue([
+        ownerWithPickup('owner-a', 34.998, 32.819),
+        ownerWithPickup('owner-b', 34.998, 32.819),
+        { _id: 'owner-c', pickupLocationGeocodedAt: new Date() },
+        ownerWithPickup('owner-d', 34.998, 95),
+      ]),
+    };
+    mocks.userFind.mockReturnValue(ownersQuery);
+
+    const result = await getBookMapLocations({
+      search: 'C++ .*',
+      title: 'Alpha',
+      author: 'Writer A',
+      categories: ['category-a', 'category-b'],
+      genres: 'genre-a',
+      onlyAvailable: false,
+      sortBy: 'title',
+    });
+
+    expect(mocks.bookFind).toHaveBeenCalledWith({
+      $or: [
+        { title: expect.any(RegExp) },
+        { author: expect.any(RegExp) },
+      ],
+      title: /^Alpha$/i,
+      author: /^Writer A$/i,
+      category: { $in: ['category-a', 'category-b'] },
+      genre: { $in: ['genre-a'] },
+    });
+    expect(mocks.bookFind.mock.calls[0][0].$or[0].title.source).toBe(
+      'C\\+\\+ \\.\\*',
+    );
+    expect(mocks.bookCopyFind).toHaveBeenCalledWith({
+      bookId: { $in: ['book-alpha', 'book-beta'] },
+      availabilityStatus: 'available',
+    });
+    expect(mocks.bookCopyFind.mock.results[0].value.select).toHaveBeenCalledWith(
+      'bookId OwnerId',
+    );
+    expect(mocks.userFind).toHaveBeenCalledWith({
+      _id: { $in: ['owner-a', 'owner-b', 'owner-c', 'owner-d'] },
+      isDeleted: false,
+      city: { $type: 'string' },
+      'address.street': { $type: 'string' },
+      'address.houseNumber': { $type: 'string' },
+      pickupLocationGeocodedAt: { $type: 'date' },
+      'pickupLocation.type': 'Point',
+    });
+    expect(ownersQuery.select).toHaveBeenCalledWith(
+      'fullName city address pickupLocation +pickupLocationGeocodedAt',
+    );
+    expect(result).toEqual([
+      {
+        ownerId: 'owner-a',
+        ownerName: 'Public owner-a',
+        coordinates: { longitude: 34.998, latitude: 32.819 },
+        books: [
+          { bookId: 'book-alpha', title: 'Alpha', availableCopies: 2 },
+          { bookId: 'book-beta', title: 'Beta', availableCopies: 1 },
+        ],
+      },
+      {
+        ownerId: 'owner-b',
+        ownerName: 'Public owner-b',
+        coordinates: { longitude: 34.998, latitude: 32.819 },
+        books: [
+          { bookId: 'book-alpha', title: 'Alpha', availableCopies: 1 },
+        ],
+      },
+    ]);
+    expect(result[0]).not.toHaveProperty('email');
+    expect(result[0]).not.toHaveProperty('address');
+  });
+
+  it('returns no map locations when no books match the filters', async () => {
+    mocks.bookFind.mockReturnValue({
+      select: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue([]),
+    });
+
+    await expect(getBookMapLocations({ search: 'No matches' })).resolves.toEqual(
+      [],
+    );
+    expect(mocks.bookCopyFind).not.toHaveBeenCalled();
+    expect(mocks.userFind).not.toHaveBeenCalled();
+  });
+
   it('returns null for an invalid book ID', async () => {
     mocks.isValidObjectId.mockReturnValue(false);
 
@@ -198,13 +343,14 @@ describe('books service', () => {
   it('finds a valid book ID and populates category and genre', async () => {
     mocks.isValidObjectId.mockReturnValue(true);
     const populate = vi.fn().mockResolvedValue({ _id: 'book-id' });
-    mocks.bookFindById.mockReturnValue({ populate });
+    mocks.bookFindOne.mockReturnValue({ populate });
 
     await getBookById('507f1f77bcf86cd799439011');
 
-    expect(mocks.bookFindById).toHaveBeenCalledWith(
-      '507f1f77bcf86cd799439011',
-    );
+    expect(mocks.bookFindOne).toHaveBeenCalledWith({
+      _id: '507f1f77bcf86cd799439011',
+      isDeleted: false,
+    });
     expect(populate).toHaveBeenCalledWith('category genre');
   });
 });

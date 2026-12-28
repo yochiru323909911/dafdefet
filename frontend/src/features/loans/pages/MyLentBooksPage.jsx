@@ -36,7 +36,7 @@ const MyLentBooksPage = () => {
     <div className='loan-borrower-header'>
     <h2 >ספרים שאני משאילה לאחרים</h2>
     <span>השאלות{loans.length}</span></div>
-    {loanding&&<h3 className='loading-loans'>טוען...</h3>}
+    {loanding&&<p className='loading-loans'>טוען...</p>}
     {loans.length===0&&!loanding?
     <p className='loans-not-found'>לא נמצאו השאלות</p>:<ul className='loan-ul'>{
     loans.map(loan=><LoanCard key={loan._id} loan={loan} type="lent" pickup={pickup} returnBook={returnBook}/>)}</ul>}

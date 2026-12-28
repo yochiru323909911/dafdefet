@@ -2,6 +2,8 @@ import User from '../../models/User.js'
 import EmailVerificationToken from "../../models/EmailVerificationToken.js";
 import PasswordResetToken from "../../models/PasswordResetToken.js";
 import bcrypt from "bcryptjs";
+import { geocodePickupLocationForStorage } from "../../services/geocoding.service.js";
+import { isValidPickupAddress } from "../../utils/pickupLocation.js";
 
 // error helper
 const createError = (message, statusCode) => {
@@ -29,6 +31,7 @@ export const getUserProfile = async (userId) => {
         phone: user.phone,
         city: user.city,
         address: user.address,
+        pickupLocation: user.pickupLocation,
         profileImage: user.profileImage,
         role: user.role,
         isEmailVerified: user.isEmailVerified,
@@ -42,6 +45,10 @@ export const getUserProfile = async (userId) => {
 export const updateUserProfile = async (userId, updateData) => {
 
     const updateFields = {};
+    const shouldGeocodeAddress =
+        updateData.city !== undefined ||
+        updateData.address?.street !== undefined ||
+        updateData.address?.houseNumber !== undefined;
 
     // Update simple fields
     if (updateData.fullName !== undefined) {
@@ -61,6 +68,39 @@ export const updateUserProfile = async (userId, updateData) => {
         Object.entries(updateData.address).forEach(([key, value]) => {
             updateFields[`address.${key}`] = value;
         });
+    }
+
+    if (shouldGeocodeAddress) {
+        const currentUser = await User.findOne({
+            _id: userId,
+            isDeleted: false
+        });
+
+        if (!currentUser) {
+            throw createError("User not found", 404);
+        }
+
+        const address = {
+            ...(currentUser.address?.toObject?.() || currentUser.address || {}),
+            ...updateData.address
+        };
+        const geocodingAddress = {
+            city: updateData.city ?? currentUser.city,
+            street: address.street,
+            houseNumber: address.houseNumber
+        };
+
+        if (!isValidPickupAddress({
+            city: geocodingAddress.city,
+            address: geocodingAddress
+        })) {
+            throw createError("A complete pickup address is required.", 400);
+        }
+
+        updateFields.pickupLocation = await geocodePickupLocationForStorage(
+            geocodingAddress
+        );
+        updateFields.pickupLocationGeocodedAt = new Date();
     }
 
     const updatedUser = await User.findOneAndUpdate(
@@ -88,6 +128,7 @@ export const updateUserProfile = async (userId, updateData) => {
         phone: updatedUser.phone,
         city: updatedUser.city,
         address: updatedUser.address,
+        pickupLocation: updatedUser.pickupLocation,
         profileImage: updatedUser.profileImage,
         role: updatedUser.role,
         isEmailVerified: updatedUser.isEmailVerified,
