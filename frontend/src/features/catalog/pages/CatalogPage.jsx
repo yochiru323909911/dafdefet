@@ -7,6 +7,7 @@ import {
 } from '../catalog.api.js'
 import BookFilters from '../components/BookFilters.jsx'
 import BookCard from '../components/BookCard.jsx'
+import { useLocation } from "react-router";
 import './CatalogPage.css'
 
 const BookMap = lazy(() => import('../components/BookMap.jsx'))
@@ -25,6 +26,11 @@ const CatalogPage = () => {
   const [mapLocations, setMapLocations] = useState([])
   const [mapLoading, setMapLoading] = useState(false)
   const [mapError, setMapError] = useState('')
+  const location = useLocation()
+
+  useEffect(() => {
+    setSearchTerm(location.state?.searchValue || "")
+  }, [location.state])
 
   useEffect(() => {
     const fetchBooks = async () => {
