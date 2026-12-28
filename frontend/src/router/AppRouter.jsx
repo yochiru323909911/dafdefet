@@ -23,11 +23,13 @@ import ManageLoansPage from '../features/admin/pages/ManageLoansPage'
 import ManageReviewsPage from '../features/admin/pages/ManageReviewsPage'
 import ManageUsersPage from '../features/admin/pages/ManageUsersPage'
 import ResendVerificationPage from '../features/auth/pages/ResendVerificationPage'
+import Home from '../features/home/home'
 
 
 const router=createBrowserRouter([
     {path:"/", element:<MainLayout/>,
         children:[
+          {path: "/", element: <Home/>}, 
           {path:"books-catalog", element:<CatalogPage/>},
           {path:"books-catalog/:id", element:<BookDetailsPage/>} ,
           {path:"login", element:<LoginPage/>},
