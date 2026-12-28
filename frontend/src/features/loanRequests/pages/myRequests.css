@@ -1,0 +1,131 @@
+.requests-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: #FFFFFF;
+  border: 1px solid #C0C9BE;
+  border-radius: 10px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.requests-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  table-layout: fixed;
+}
+.requests-table thead {
+  background: #F6F3EE;
+}
+
+.requests-table th {
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #414941;
+  white-space: nowrap;
+  border-bottom: 1px solid #DCDAD5;
+}
+.requests-table td {
+  padding: 11px 16px;
+  font-size: 14px;
+  vertical-align: middle;
+    text-align: right;
+
+}
+
+.requests-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.request-row {
+  transition: background 120ms ease-out;
+}
+
+.request-row:hover {
+  background: #FAF9F6;
+}
+.book-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1C1C19;
+  margin-bottom: 2px;
+}
+.book-author {
+  font-size: 13px;
+  color: #717970;
+}
+.lender-name {
+  font-size: 13px;
+  color: #414941;
+    white-space: nowrap;
+
+}
+
+.lender-location {
+  font-size: 13px;
+  color: #717970;
+}
+.request-date {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: #31302D;
+  white-space: nowrap;
+}
+.request-status {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-Pending {
+  background: #FEF3C7;
+  color: #78350F;
+}
+
+.status-Approved {
+  background: #DCE5DA;
+  color: #003E1C;
+}
+
+.status-Rejected {
+  background: #FFDAD6;
+  color: #93000A;
+}
+
+.status-Canceled,
+.status-Expired {
+  background: #F0EDE9;
+  color: #414941;
+}
+.request-action {
+  color: #003E1C;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.request-action:hover {
+  text-decoration: underline;
+  color: #97472E;
+}
+.requests-loading {
+  text-align: center;
+  padding: 30px;
+  color: #717970;
+}
+.requests-not-found{
+    justify-content: center;
+    height: 200px;
+    display: flex;
+    align-items: center; 
+}
+.requests-loading{
+   justify-content: center;
+    height: 200px;
+    display: flex;
+    align-items: center; 
+}

@@ -1,0 +1,115 @@
+.received-requests-page {
+  width: 90%;
+  max-width: 1200px;
+  margin: 40px auto;
+}
+
+.received-requests-page h2 {
+  color: #003E1C;
+  margin: 30px 0 18px;
+}
+.book-requests-card {
+  background: #fff;
+  border: 1px solid #C0C9BE;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+
+.book-requests-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  background: #F6F3EE;
+  border-bottom: 1px solid #C0C9BE;
+}
+.book-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.book-info img {
+  width: 48px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.book-info h3 {
+  margin: 0 0 6px;
+  color: #003E1C;
+  font-size: 18px;
+}
+
+.book-info p {
+  margin: 0;
+  color: #777;
+  font-size: 12px;
+}
+
+.book-requests-count {
+  background: #FEF3C7;
+  color: #78350F;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.request-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid #E5E5E5;
+  gap: 15px;
+}
+
+.request-row:last-child {
+  border-bottom: none;
+}
+
+.borrower-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.borrower-info img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.borrower-info p {
+  color: #777;
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+
+.request-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.approve-btn,
+.reject-btn {
+  padding: 9px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.approve-btn {
+  background: #003E1C;
+  color: white;
+  border: none;
+}
+
+.reject-btn {
+  background: white;
+  color: #444;
+  border: 1px solid #C0C9BE;
+}

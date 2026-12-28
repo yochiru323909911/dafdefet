@@ -42,7 +42,11 @@ max-width: 1400px
     object-fit: contain
 }
 .loading-loans{
-    text-align: center;
+   
+  text-align: center;
+  padding: 30px;
+  color: #717970;
+
 }
 .loan-borrower-header{display: flex;
 justify-content: space-between;
@@ -56,7 +60,10 @@ justify-content: start;}
     font-size: 15px;
 }
 .loans-not-found{
-    text-align: center;
+    justify-content: center;
+    height: 200px;
+    display: flex;
+    align-items: center;
 }
 .loan-card-right{
     display: flex;
