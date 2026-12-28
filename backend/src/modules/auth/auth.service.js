@@ -33,7 +33,9 @@ const getSafeUser = (user) => ({
   profileImage: user.profileImage,
   role: user.role,
   isEmailVerified: user.isEmailVerified,
-  isBlocked: user.isBlocked
+  isBlocked: user.isBlocked,
+  createdAt: user.createdAt
+
 });
 
 

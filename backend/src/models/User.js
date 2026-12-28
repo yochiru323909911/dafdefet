@@ -39,7 +39,7 @@ const userSchema = new mongoose.Schema(
 
     address: {
       street: { type: String, required: true, trim: true },
-      houseNumber: { type: String,required: true, trim: true },
+      houseNumber: { type: String, required: true, trim: true },
       apartment: { type: String, trim: true },
       floor: { type: String, trim: true },
       entrance: { type: String, trim: true },
@@ -51,11 +51,13 @@ const userSchema = new mongoose.Schema(
       default: null
     },
 
+
     role: {
       type: String,
       enum: ["user", "admin"],
       default: "user"
     },
+
 
     isEmailVerified: {
       type: Boolean,

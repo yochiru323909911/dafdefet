@@ -17,8 +17,8 @@ const UserMenu = () => {
             {displayName && (
                 <span className="app-header__greeting">שלום, {displayName}</span>
             )}
-            <NavLink className="app-header__profile" to="/my-profile">
-                הפרופיל שלי
+            <NavLink className="app-header__profile" to="/my-account">
+                החשבון שלי
             </NavLink>
             <button className="app-header__logout" type="button" onClick={handleLogout}>
                 התנתקות
