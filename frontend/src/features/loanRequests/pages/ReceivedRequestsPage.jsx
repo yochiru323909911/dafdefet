@@ -5,7 +5,7 @@ import { useState ,useEffect} from 'react'
 import RequestByBook from '../components/RequestByBook.jsx'
 import './receivedRequests.css'
 
-const ReceivedRequestsPage = () => {
+const ReceivedRequestsPage = ({setRequestsCount}) => {
   const [requests,setRequests]=useState([])
   const [loanding,setLoading]=useState(true)
   useEffect(()=>{
@@ -17,7 +17,7 @@ const ReceivedRequestsPage = () => {
   const activeRequests = requests.filter(
   request => request.status === 'Pending'
 );
-
+if (!loanding)setRequestsCount(activeRequests.length)
 const inactiveRequests = requests.filter(
   request => request.status !== 'Pending'
 );
