@@ -12,7 +12,7 @@ export function getAssetUrl(path) {
 }
 
 const api = axios.create({
-    baseURL: `${API_BASE_URL.replace(/\/+$/, "")}/api`,
+    baseURL: `${API_BASE_URL.replace(/\/+$/, "")}/`,
     headers: {
         "Content-Type": "application/json"
     }

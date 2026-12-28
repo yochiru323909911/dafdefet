@@ -27,13 +27,6 @@ const geoPointSchema = new mongoose.Schema(
   { _id: false }
 );
 
-const pickupLocationSchema = new mongoose.Schema(
-  {
-    coordinates: { type: geoPointSchema, required: true }
-  },
-  { _id: false }
-);
-
 const userSchema = new mongoose.Schema(
   {
     fullName: {
@@ -80,7 +73,7 @@ const userSchema = new mongoose.Schema(
     },
 
     pickupLocation: {
-      type: pickupLocationSchema,
+      type: geoPointSchema,
       default: undefined
     },
 
@@ -95,11 +88,13 @@ const userSchema = new mongoose.Schema(
       default: null
     },
 
+
     role: {
       type: String,
       enum: ["user", "admin"],
       default: "user"
     },
+
 
     isEmailVerified: {
       type: Boolean,

@@ -118,11 +118,7 @@ const ProfilePage = () => {
   return (
     <main className="profile-page">
 
-      {/* אזור עליון */}
-      <ProfileHeader
-        fullName={profile.fullName}
-        email={profile.email}
-      />
+    
 
       {/* אזור פרטים אישיים */}
       <section className="profile-content">

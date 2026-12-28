@@ -14,10 +14,8 @@ const userFields = {
 };
 
 const pickupLocation = {
-  coordinates: {
-    type: "Point",
-    coordinates: [34.998, 32.819]
-  }
+  type: "Point",
+  coordinates: [34.998, 32.819]
 };
 
 describe("User pickup location model", () => {
@@ -42,16 +40,14 @@ describe("User pickup location model", () => {
     const user = new User({
       ...userFields,
       pickupLocation: {
-        coordinates: {
-          type: "Point",
-          coordinates: [34.998, 95]
-        }
+        type: "Point",
+        coordinates: [34.998, 95]
       }
     });
 
     await expect(user.validate()).rejects.toMatchObject({
       errors: {
-        "pickupLocation.coordinates.coordinates": expect.anything()
+        "pickupLocation.coordinates": expect.anything()
       }
     });
   });

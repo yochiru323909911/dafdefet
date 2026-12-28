@@ -1,4 +1,5 @@
 import { registerUser, verifyEmail, resendVerificationEmail, loginUser, forgotPassword, resetPassword, getMe } from "./auth.service.js";
+import { searchPickupAddressSuggestions } from "../../services/geocoding.service.js";
 
 //error helper
 const errorHandler = (res, error, message) => {
@@ -17,6 +18,21 @@ export const register = async (req, res) => {
 
     } catch (error) {
         return errorHandler(res, error, "Register error")
+    }
+};
+
+export const addressSuggestions = async (req, res) => {
+    try {
+        const suggestions = await searchPickupAddressSuggestions(
+            req.query.text,
+            {
+                city: req.query.city,
+                field: req.query.field
+            }
+        );
+        return res.status(200).json({ suggestions });
+    } catch (error) {
+        return errorHandler(res, error, "Address suggestions error");
     }
 };
 

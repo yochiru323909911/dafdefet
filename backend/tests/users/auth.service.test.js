@@ -62,10 +62,8 @@ const registration = {
 };
 
 const geocodedPickupLocation = {
-  coordinates: {
-    type: "Point",
-    coordinates: [34.998, 32.819]
-  }
+  type: "Point",
+  coordinates: [34.998, 32.819]
 };
 
 describe("registration pickup location persistence", () => {

@@ -24,6 +24,7 @@ import ManageReviewsPage from '../features/admin/pages/ManageReviewsPage'
 import ManageUsersPage from '../features/admin/pages/ManageUsersPage'
 import ResendVerificationPage from '../features/auth/pages/ResendVerificationPage'
 import Home from '../features/home/home'
+import MyAccountPage from '../features/profile/pages/MyAccountPage'
 
 
 const router=createBrowserRouter([
@@ -46,7 +47,7 @@ const router=createBrowserRouter([
           {path:"AddBook", element:<AddBookPage/>},
           {path:"my-books", element:<MyBooksPage/>},
           {path:"notifications", element:<NotificationsPage/>},
-          {path:"my-profile", element:<ProfilePage/>},
+        {path:"my-account", element:<MyAccountPage/>},
           {path:"my-wait-list", element:<MyWaitlistsPage/>},
           {path:"admin-dashboard", element:<AdminDashboardPage/>},
           {path:"manage-books", element:<ManageBooksPage/>},
