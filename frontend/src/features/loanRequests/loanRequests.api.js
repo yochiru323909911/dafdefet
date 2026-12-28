@@ -10,7 +10,7 @@ export const getMyRequests=async()=>{
       throw new Error(data.message||"failed to fetch my requests")
     return data
 }
-export const getlentLoans=async()=>{
+export const getReceivedRequests=async()=>{
     const request=await fetch(`${API_BASE_URL}/api/loan-request/received`,
         {method:'GET',
         headers:getAuthHeaders({'Content-Type': 'application/json'})

@@ -21,6 +21,7 @@ const MyRequestsPage = () => {
                   <th >ספר ומחבר</th>
                   <th >משאיל ומיקום</th>
                   <th >תאריך בקשה</th>
+                  <th >תאריך עדכון</th>
                   <th >סטטוס</th>
                   <th >פעולה</th>
                 </tr>

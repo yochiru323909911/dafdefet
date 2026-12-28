@@ -15,8 +15,10 @@ function RequestCard({request}) {
                     <div className='book-author'>{request.bookCopyId?.bookId?.author}</div>
                   </td>
                   <td><span className='lender-name'>{request.bookCopyId?.OwnerId?.fullName}</span> • <span className='lender-location'>{request.bookCopyId?.OwnerId?.city} </span></td>
-                  <td className='request-date'>{request.requestedAt.split("T")[0]}</td>
+                  <td className='request-date'>{new Date(request.requestedAt).toLocaleDateString('he-IL')}</td>
+                  <td className='request-date'>{request.respondedAt?<>{new Date(request.respondedAt).toLocaleDateString('he-IL')}</>:<>--</>}</td>
                   <td >
+                    
                     <span className={`request-status status-${request.status}`}>{status[request.status]}</span>
                   </td>
                   <td >
