@@ -22,10 +22,8 @@ const { getUserProfile, updateUserProfile } = await import(
 );
 
 const pickupLocation = {
-  coordinates: {
-    type: "Point",
-    coordinates: [34.998, 32.819]
-  }
+  type: "Point",
+  coordinates: [34.998, 32.819]
 };
 
 describe("user profile pickup location", () => {

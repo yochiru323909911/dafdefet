@@ -99,10 +99,8 @@ describe('book copies service', () => {
         address: { street: 'Herzl', houseNumber: '10' },
         pickupLocationGeocodedAt: new Date(),
         pickupLocation: {
-          coordinates: {
-            type: 'Point',
-            coordinates: [34.998, 32.819],
-          },
+          type: 'Point',
+          coordinates: [34.998, 32.819],
         },
       }),
     };
@@ -193,13 +191,15 @@ describe('book copies service', () => {
     [
       'invalid GeoJSON point',
       {
-        coordinates: { type: 'LineString', coordinates: [34.998, 32.819] },
+        type: 'LineString',
+        coordinates: [34.998, 32.819],
       },
     ],
     [
       'out-of-range coordinates',
       {
-        coordinates: { type: 'Point', coordinates: [34.998, 95] },
+        type: 'Point',
+        coordinates: [34.998, 95],
       },
     ],
   ])('does not create a copy with %s', async (_caseName, pickupLocation) => {
@@ -231,10 +231,8 @@ describe('book copies service', () => {
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue({
         pickupLocation: {
-          coordinates: {
-            type: 'Point',
-            coordinates: [34.998, 32.819],
-          },
+          type: 'Point',
+          coordinates: [34.998, 32.819],
         },
       }),
     });
@@ -254,10 +252,8 @@ describe('book copies service', () => {
       lean: vi.fn().mockResolvedValue({
         pickupLocationGeocodedAt: new Date(),
         pickupLocation: {
-          coordinates: {
-            type: 'Point',
-            coordinates: [34.998, 32.819],
-          },
+          type: 'Point',
+          coordinates: [34.998, 32.819],
         },
       }),
     });

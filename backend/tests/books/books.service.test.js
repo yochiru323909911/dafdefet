@@ -240,10 +240,8 @@ describe('books service', () => {
       address: { street: 'Herzl', houseNumber: '10' },
       pickupLocationGeocodedAt: new Date(),
       pickupLocation: {
-        coordinates: {
-          type: 'Point',
-          coordinates: [longitude, latitude],
-        },
+        type: 'Point',
+        coordinates: [longitude, latitude],
       },
     });
     const ownersQuery = {
@@ -294,7 +292,7 @@ describe('books service', () => {
       'address.street': { $type: 'string' },
       'address.houseNumber': { $type: 'string' },
       pickupLocationGeocodedAt: { $type: 'date' },
-      'pickupLocation.coordinates.type': 'Point',
+      'pickupLocation.type': 'Point',
     });
     expect(ownersQuery.select).toHaveBeenCalledWith(
       'fullName city address pickupLocation +pickupLocationGeocodedAt',

@@ -2,6 +2,7 @@ import express from "express";
 
 import {
     register,
+    addressSuggestions,
     verifyUserEmail,
     resendVerification,
     login,
@@ -26,6 +27,8 @@ import { validate } from "../../middleware/validate.middleware.js";
 const router = express.Router()
 
 router.post("/register", validate(registerSchema), register);
+
+router.get("/address-suggestions", addressSuggestions);
 
 router.post("/verify-email", validate(verifyEmailSchema), verifyUserEmail);
 
