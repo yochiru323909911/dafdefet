@@ -8,7 +8,7 @@ async function runJob(name, job) {
         console.error(`${name} failed:`, err);
     }
 }
-cron.schedule("0 */2 * * * *",async()=>{
+cron.schedule("0 0 0 * * *",async()=>{
  
     await runJob("expirePickup",expirePickup)
     await runJob("checkOverdueLoans",checkOverdueLoans)
