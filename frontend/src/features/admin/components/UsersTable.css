@@ -1,0 +1,10 @@
+@import "./LoanRequestsTable.css";
+
+.unblock-button {
+    background-color: #e5f0e6;
+    color: #3f6945;
+}
+
+.unblock-button:hover {
+    background-color: #d5e6d7;
+}

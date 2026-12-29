@@ -74,10 +74,15 @@ const reviewSchema = new mongoose.Schema(
     }
 );
 
-// מאפשר ביקורת אחת מכל סוג לכל השאלה
+// מאפשר ביקורת פעילה אחת מכל סוג לכל השאלה
 reviewSchema.index(
     { loanId: 1, type: 1 },
-    { unique: true }
+    {
+        unique: true,
+        partialFilterExpression: {
+            isDeleted: false
+        }
+    }
 );
 
 const Review = mongoose.model("Review", reviewSchema);

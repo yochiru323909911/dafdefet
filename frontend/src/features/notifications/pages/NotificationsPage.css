@@ -1,0 +1,44 @@
+
+.notifications-page {
+    direction: rtl;
+    max-width: 1000px;
+    width: 90%;
+    margin: 40px auto;
+    padding: 24px;
+}
+
+.notifications-page-header {
+    margin-bottom: 28px;
+    border-bottom: 1px solid #e5ded3;
+    padding-bottom: 16px;
+}
+
+.notifications-page-header h1 {
+    color: #3f5142;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.notifications-page-header p {
+    color: #777;
+    font-size: 15px;
+}
+
+.notifications-loading {
+    text-align: center;
+    padding: 40px;
+    color: #777;
+    font-size: 16px;
+}
+
+@media (max-width: 600px) {
+    .notifications-page {
+        width: 95%;
+        padding: 16px;
+        margin: 20px auto;
+    }
+
+    .notifications-page-header h1 {
+        font-size: 23px;
+    }
+}
