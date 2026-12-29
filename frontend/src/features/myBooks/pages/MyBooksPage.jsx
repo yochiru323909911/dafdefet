@@ -1,33 +1,79 @@
+
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
 import { deleteBookCopy, getMyBooks } from "../myBooks.api"
 import { BOOK_COPY_CONDITIONS } from "../../../utils/constants"
 import BookCard from "../../catalog/components/BookCard.jsx"
+import AppDialog from "../../../components/common/AppDialog.jsx"
 import "../../catalog/components/BookCard.css"
 import "./MyBooksPage.css"
 
 const MyBooksPage = () => {
   const [myBooks, setMyBooks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [deletingCopyId, setDeletingCopyId] = useState("");
-  const [actionError, setActionError] = useState("");
+  const [selectedCopy, setSelectedCopy] = useState(null);
 
-  const handleDeleteCopy = async (copy) => {
+  const [dialog, setDialog] = useState({
+    isOpen: false,
+    type: "info",
+    title: "",
+    message: "",
+    onConfirm: null,
+  });
+
+  const closeDialog = () => {
+    setDialog((prev) => ({
+      ...prev,
+      isOpen: false,
+      onConfirm: null,
+    }));
+  };
+
+  const handleDeleteCopy = (copy) => {
     const bookTitle = copy.book?.title || copy.bookId?.title || "הספר";
-    if (!window.confirm(`למחוק את העותק של "${bookTitle}"? הספר עצמו יישאר בקטלוג.`)) {
-      return;
-    }
 
+    setSelectedCopy(copy);
+
+    setDialog({
+      isOpen: true,
+      type: "confirm",
+      title: "מחיקת עותק",
+      message: `האם למחוק את העותק של "${bookTitle}"? הספר עצמו יישאר בקטלוג.`,
+      confirmText: "כן, מחק",
+      cancelText: "ביטול",
+      onConfirm: () => confirmDeleteCopy(copy),
+    });
+  };
+
+  const confirmDeleteCopy = async (copy) => {
+    closeDialog();
     setDeletingCopyId(copy._id);
-    setActionError("");
+
     try {
       await deleteBookCopy(copy._id);
-      setMyBooks((current) => current.filter((item) => item._id !== copy._id));
+
+      setMyBooks((current) =>
+        current.filter((item) => item._id !== copy._id)
+      );
+
+      setDialog({
+        isOpen: true,
+        type: "success",
+        title: "העותק נמחק בהצלחה",
+        message: "העותק הוסר מהספרייה שלך.",
+      });
+
     } catch (requestError) {
-      setActionError(requestError.message || "מחיקת העותק נכשלה.");
+      setDialog({
+        isOpen: true,
+        type: "error",
+        title: "מחיקת העותק נכשלה",
+        message: requestError.message || "מחיקת העותק נכשלה.",
+      });
     } finally {
       setDeletingCopyId("");
+      setSelectedCopy(null);
     }
   };
 
@@ -40,9 +86,17 @@ const MyBooksPage = () => {
           setMyBooks(data);
         }
       })
-      .catch((error) => {
-        setError(error.message || "טעינת הספרים נכשלה.");
-        console.error('Error fetching my books:', error);
+      .catch((requestError) => {
+        if (isCurrent) {
+          setDialog({
+            isOpen: true,
+            type: "error",
+            title: "טעינת הספרים נכשלה",
+            message: requestError.message || "טעינת הספרים נכשלה.",
+          });
+        }
+
+        console.error("Error fetching my books:", requestError);
       })
       .finally(() => {
         if (isCurrent) setLoading(false);
@@ -61,6 +115,7 @@ const MyBooksPage = () => {
             <p className="my-books-header__eyebrow">הספרייה שלי</p>
             <h1>הספרים שלי</h1>
           </div>
+
           <Link className="my-books-header__add" to="/AddBook">
             <span aria-hidden="true">+</span>
             הוספת ספר
@@ -68,17 +123,16 @@ const MyBooksPage = () => {
         </header>
 
         {loading ? (
-          <div className="my-books-state" aria-live="polite">טוען את הספרים שלך...</div>
-        ) : error ? (
-          <div className="my-books-state my-books-state--error">
-            <strong>טעינת הספרים נכשלה</strong>
-            <span>{error}</span>
+          <div className="my-books-state" aria-live="polite">
+            טוען את הספרים שלך...
           </div>
         ) : myBooks.length === 0 ? (
           <div className="my-books-state">
             <strong>עדיין לא הוספת ספרים</strong>
             <span>הוסיפו את הספר הראשון לספרייה האישית שלכם.</span>
-            <Link className="my-books-state__link" to="/AddBook">הוספת ספר</Link>
+            <Link className="my-books-state__link" to="/AddBook">
+              הוספת ספר
+            </Link>
           </div>
         ) : (
           <>
@@ -86,19 +140,22 @@ const MyBooksPage = () => {
               <span>עותקים בספרייה</span>
               <strong>{myBooks.length}</strong>
             </div>
-            {actionError && (
-              <p className="my-books-action-error" role="alert">{actionError}</p>
-            )}
-            <section className="my-books-grid" aria-label="הספרים בספרייה שלי">
+
+            <section
+              className="my-books-grid"
+              aria-label="הספרים בספרייה שלי"
+            >
               {myBooks.map((copy) => {
-                const book = copy.book || copy.bookId
-                const status = copy.availabilityStatus || "unavailable"
+                const book = copy.book || copy.bookId;
+                const status = copy.availabilityStatus || "unavailable";
 
                 return (
                   <div className="my-books-entry" key={copy._id}>
                     <BookCard
                       compact
-                      copyCondition={BOOK_COPY_CONDITIONS[copy.condition] || "מצב לא צוין"}
+                      copyCondition={
+                        BOOK_COPY_CONDITIONS[copy.condition] || "מצב לא צוין"
+                      }
                       book={{
                         ...book,
                         availabilityStatus: status,
@@ -109,6 +166,7 @@ const MyBooksPage = () => {
                         },
                       }}
                     />
+
                     <button
                       className="my-books-entry__delete"
                       type="button"
@@ -118,7 +176,12 @@ const MyBooksPage = () => {
                       title="מחיקת עותק"
                     >
                       {deletingCopyId === copy._id ? (
-                        <span className="my-books-entry__delete-loading" aria-hidden="true">…</span>
+                        <span
+                          className="my-books-entry__delete-loading"
+                          aria-hidden="true"
+                        >
+                          …
+                        </span>
                       ) : (
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
@@ -126,14 +189,26 @@ const MyBooksPage = () => {
                       )}
                     </button>
                   </div>
-                )
+                );
               })}
             </section>
           </>
         )}
       </div>
-    </main>
-  )
-}
 
-export default MyBooksPage
+      <AppDialog
+        isOpen={dialog.isOpen}
+        type={dialog.type}
+        title={dialog.title}
+        message={dialog.message}
+        confirmText={dialog.confirmText || "אישור"}
+        cancelText={dialog.cancelText || "ביטול"}
+        showCancel={dialog.type === "confirm"}
+        onConfirm={dialog.onConfirm || closeDialog}
+        onCancel={closeDialog}
+      />
+    </main>
+  );
+};
+
+export default MyBooksPage;

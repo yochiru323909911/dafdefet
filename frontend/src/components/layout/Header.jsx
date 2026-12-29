@@ -16,7 +16,9 @@ const Header = () => {
                 <div className="app-header__links">
                     <NavLink to="/" end>ראשי</NavLink>
                     <NavLink to="/books-catalog">קטלוג ספרים</NavLink>
-                    <NavLink to="/AddBook">הוסף ספר</NavLink>
+                    <NavLink to="/my-books">הספרים שלי</NavLink>
+                    <NavLink to="/my-lent-books">ההשאלות שלי</NavLink>
+                    <NavLink to="/my-borrowed-books">השאילות שלי</NavLink>
                 </div>
                 <div className="app-header__auth">
                     {isAuthenticated ? (

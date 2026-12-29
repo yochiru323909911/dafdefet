@@ -1,0 +1,134 @@
+
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  padding: 20px;
+}
+
+.app-dialog {
+  width: 100%;
+  max-width: 420px;
+
+  background: white;
+  border-radius: 16px;
+  padding: 32px 28px;
+
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+
+  animation: dialogAppear 0.2s ease-out;
+}
+
+.app-dialog__icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+/* Success */
+.app-dialog--success .app-dialog__icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* Error */
+.app-dialog--error .app-dialog__icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Warning */
+.app-dialog--warning .app-dialog__icon {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+/* Info */
+.app-dialog--info .app-dialog__icon {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+/* Confirm */
+.app-dialog--confirm .app-dialog__icon {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.app-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 21px;
+  color: #222;
+}
+
+.app-dialog__message {
+  margin: 0 0 26px;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.app-dialog__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.app-dialog__actions button {
+  min-width: 100px;
+  padding: 11px 22px;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.app-dialog__confirm {
+  background: #5263d8;
+  color: white;
+}
+
+.app-dialog__confirm:hover {
+  background: #4051c5;
+}
+
+.app-dialog__cancel {
+  background: #f1f2f6;
+  color: #444;
+}
+
+.app-dialog__cancel:hover {
+  background: #e5e6eb;
+}
+
+@keyframes dialogAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
