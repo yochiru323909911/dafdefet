@@ -1,0 +1,82 @@
+.waitlists-container {
+    width: 85%;
+    max-width: 1100px;
+    margin: 30px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.waitlist-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    min-height: 130px;
+    padding: 15px 20px;
+    background-color: #fff;
+    border: 1px solid #dce3da;
+    border-radius: 12px;
+    box-sizing: border-box;
+    transition: box-shadow 0.2s ease;
+}
+
+.waitlist-card:hover {
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.waitlist-img {
+    width: 75px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.waitlist-info {
+    flex: 1;
+}
+
+.waitlist-info h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: #344638;
+    font-weight: 600;
+}
+
+.waitlist-info p {
+    margin: 0;
+    color: #858b83;
+    font-size: 14px;
+}
+
+.waitlist-remove {
+    padding: 9px 18px;
+    border: 1px solid #c77b73;
+    border-radius: 7px;
+    background-color: white;
+    color: #b45e56;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.waitlist-remove:hover:not(:disabled) {
+    background-color: #b45e56;
+    color: white;
+}
+
+.waitlist-remove:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.loading{
+   text-align: center;
+  padding: 30px;
+  color: #717970;
+}
+.not-found{
+       justify-content: center;
+    height: 500px;
+    display: flex;
+    align-items: center;
+}

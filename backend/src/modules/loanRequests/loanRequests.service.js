@@ -101,6 +101,14 @@ export const getMyLoanRequests = async (userId) => {
     if (!findUser || findUser.isBlocked)
         throw new ApiError("user not found or is blocked", 404);
     const myRequests = await LoanRequest.find({ borrowerId: userId })
+    .populate("borrowerId","fullName profileImage")
+    .populate({ path: "bookCopyId",
+    populate:[{
+      path: "bookId",
+      select: "_id title author imageUrl"},
+    {
+      path: "OwnerId",
+      select: "fullName city"}]})
     return myRequests
 }
 export const getReceivedRequests = async (userId) => {
@@ -110,6 +118,14 @@ export const getReceivedRequests = async (userId) => {
     const ReceiverBooks = await BookCopy.find({ OwnerId: userId }, { _id: 1 })
     const bookCopiesId = ReceiverBooks.map(book => book._id)
     const ReceiverRequests = await LoanRequest.find({ bookCopyId: { $in: bookCopiesId } })
+    .populate("borrowerId","fullName profileImage phone")
+    .populate({ path: "bookCopyId",
+    populate:[{
+      path: "bookId",
+      select: "_id title author imageUrl"},
+    {
+      path: "OwnerId",
+      select: "fullName city"}]})
     return ReceiverRequests
 }
 

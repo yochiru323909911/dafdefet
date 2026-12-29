@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const serviceMocks = vi.hoisted(() => ({
   createBook: vi.fn(),
   getBookById: vi.fn(),
+  getBookMapLocations: vi.fn(),
   getBooks: vi.fn(),
 }));
 
@@ -11,6 +12,7 @@ vi.mock('../../src/modules/books/books.service.js', () => serviceMocks);
 const {
   createBookHandler,
   getBookByIdHandler,
+  getBookMapHandler,
   getBooksHandler,
 } = await import('../../src/modules/books/books.controller.js');
 
@@ -73,6 +75,19 @@ describe('books controller', () => {
     expect(serviceMocks.getBooks).toHaveBeenCalledWith(request.query);
     expect(response.status).toHaveBeenCalledWith(200);
     expect(response.json).toHaveBeenCalledWith(books);
+  });
+
+  it('returns map locations with only the service output', async () => {
+    const request = { query: { search: 'clean' } };
+    const response = createResponse();
+    const locations = [{ ownerId: 'owner-id', books: [] }];
+    serviceMocks.getBookMapLocations.mockResolvedValue(locations);
+
+    await getBookMapHandler(request, response);
+
+    expect(serviceMocks.getBookMapLocations).toHaveBeenCalledWith(request.query);
+    expect(response.status).toHaveBeenCalledWith(200);
+    expect(response.json).toHaveBeenCalledWith({ locations });
   });
 
   it('returns 404 when a book is not found', async () => {

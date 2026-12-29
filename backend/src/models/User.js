@@ -1,6 +1,32 @@
 
 import mongoose from "mongoose";
 
+const geoPointSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: ["Point"],
+      required: true
+    },
+    coordinates: {
+      type: [Number],
+      required: true,
+      validate: {
+        validator: (coordinates) =>
+          coordinates.length === 2 &&
+          Number.isFinite(coordinates[0]) &&
+          Number.isFinite(coordinates[1]) &&
+          coordinates[0] >= -180 &&
+          coordinates[0] <= 180 &&
+          coordinates[1] >= -90 &&
+          coordinates[1] <= 90,
+        message: "Coordinates must be [longitude, latitude] within valid ranges."
+      }
+    }
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     fullName: {
@@ -46,16 +72,29 @@ const userSchema = new mongoose.Schema(
       notes: { type: String, trim: true }
     },
 
+    pickupLocation: {
+      type: geoPointSchema,
+      default: undefined
+    },
+
+    pickupLocationGeocodedAt: {
+      type: Date,
+      default: undefined,
+      select: false
+    },
+
     profileImage: {
       type: String,
       default: null
     },
+
 
     role: {
       type: String,
       enum: ["user", "admin"],
       default: "user"
     },
+
 
     isEmailVerified: {
       type: Boolean,

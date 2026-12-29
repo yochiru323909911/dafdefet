@@ -8,6 +8,17 @@ export const registerRequest=async(userData)=>{
     const response=await api.post("/auth/register", userData)
     return response.data
 }
+
+export const addressSuggestionsRequest = async (
+    text,
+    { city = "", field = "address", signal } = {}
+) => {
+    const response = await api.get("/auth/address-suggestions", {
+        params: { text, city, field },
+        signal
+    });
+    return response.data;
+};
 export const verifyEmailRequest=async(token)=>{
     const response=await api.post("/auth/verify-email", {token})
     return response.data

@@ -1,7 +1,7 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { registerRequest } from "../auth.api.js";
+import { addressSuggestionsRequest, registerRequest } from "../auth.api.js";
 
 const RegisterForm = () => {
     const [formData, setFormData] = useState({
@@ -22,6 +22,79 @@ const RegisterForm = () => {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const [addressSuggestions, setAddressSuggestions] = useState([]);
+    const [activeAddressField, setActiveAddressField] = useState("");
+    const addressSuggestionsCache = useRef(new Map());
+
+    useEffect(() => {
+        if (activeAddressField !== "city" && activeAddressField !== "street") {
+            setAddressSuggestions([]);
+            return;
+        }
+
+        const text = activeAddressField === "city"
+            ? formData.city.trim()
+            : formData.street.trim();
+        const minimumLength = activeAddressField === "city" ? 2 : 3;
+        if (text.length < minimumLength) {
+            setAddressSuggestions([]);
+            return;
+        }
+
+        const cacheKey = JSON.stringify({
+            field: activeAddressField,
+            text,
+            city: activeAddressField === "street" ? formData.city.trim() : ""
+        });
+        const cachedSuggestions = addressSuggestionsCache.current.get(cacheKey);
+        if (cachedSuggestions) {
+            setAddressSuggestions(cachedSuggestions);
+            return;
+        }
+
+        setAddressSuggestions([]);
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(async () => {
+            try {
+                const response = await addressSuggestionsRequest(text, {
+                    city: activeAddressField === "street" ? formData.city.trim() : "",
+                    field: activeAddressField,
+                    signal: controller.signal
+                });
+                const suggestions = response.suggestions || [];
+                addressSuggestionsCache.current.set(cacheKey, suggestions);
+                setAddressSuggestions(suggestions);
+            } catch {
+                if (!controller.signal.aborted) {
+                    setAddressSuggestions([]);
+                }
+            }
+        }, 150);
+
+        return () => {
+            controller.abort();
+            window.clearTimeout(timeoutId);
+        };
+    }, [activeAddressField, formData.city, formData.street]);
+
+    const selectAddressSuggestion = (suggestion) => {
+        if (activeAddressField === "city") {
+            setFormData((prev) => ({
+                ...prev,
+                city: suggestion.city,
+                ...(prev.city.trim() !== suggestion.city
+                    ? { street: "", houseNumber: "" }
+                    : {})
+            }));
+        } else {
+            setFormData((prev) => ({
+                ...prev,
+                city: suggestion.city,
+                street: suggestion.street
+            }));
+        }
+        setAddressSuggestions([]);
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -188,7 +261,7 @@ const RegisterForm = () => {
 
                     <div className="register-fields">
 
-                        <div className="register-field">
+                        <div className="register-field address-autocomplete-anchor">
                             <label htmlFor="city">עיר</label>
                             <input
                                 id="city"
@@ -196,12 +269,30 @@ const RegisterForm = () => {
                                 name="city"
                                 value={formData.city}
                                 onChange={handleChange}
+                                onFocus={() => setActiveAddressField("city")}
+                                onBlur={() => setActiveAddressField("")}
                                 placeholder="עיר מגורים"
                                 required
                             />
+                            {activeAddressField === "city" && addressSuggestions.length > 0 && (
+                                <div className="address-suggestions-list" role="listbox" aria-label="הצעות עיר">
+                                    {addressSuggestions.map((suggestion, index) => (
+                                        <button
+                                            type="button"
+                                            role="option"
+                                            aria-selected="false"
+                                            key={`${suggestion.city}-${index}`}
+                                            onMouseDown={(event) => event.preventDefault()}
+                                            onClick={() => selectAddressSuggestion(suggestion)}
+                                        >
+                                            {suggestion.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
-                        <div className="register-field">
+                        <div className="register-field address-autocomplete-anchor">
                             <label htmlFor="street">רחוב</label>
                             <input
                                 id="street"
@@ -209,9 +300,27 @@ const RegisterForm = () => {
                                 name="street"
                                 value={formData.street}
                                 onChange={handleChange}
+                                onFocus={() => setActiveAddressField("street")}
+                                onBlur={() => setActiveAddressField("")}
                                 placeholder="שם הרחוב"
                                 required
                             />
+                            {activeAddressField === "street" && addressSuggestions.length > 0 && (
+                                <div className="address-suggestions-list" role="listbox" aria-label="הצעות רחוב">
+                                    {addressSuggestions.map((suggestion, index) => (
+                                        <button
+                                            type="button"
+                                            role="option"
+                                            aria-selected="false"
+                                            key={`${suggestion.street}-${index}`}
+                                            onMouseDown={(event) => event.preventDefault()}
+                                            onClick={() => selectAddressSuggestion(suggestion)}
+                                        >
+                                            {suggestion.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         <div className="register-field">

@@ -1,12 +1,73 @@
+
 import "../profile.css";
 
-const ProfileHeader = ({ fullName, email }) => {
-    return (
-        <section className="profile-header">
-            <h1>שלום {fullName} 👋</h1>
-            <p>{email}</p>
-        </section>
-    );
+const ProfileHeader = ({ profile,myLoansCount,getLoansCount }) => {
+  const memberSince = profile.createdAt
+    ? new Date(profile.createdAt).toLocaleDateString("he-IL", {
+        month: "long",
+        year: "numeric"
+      })
+    : null;
+
+  const rating = Number(profile.rating) || 0;
+  
+  return (
+    <section className="account-profile-header">
+
+      <div className="account-user-info">
+
+        <div className="account-user-avatar">
+          {profile.fullName?.charAt(0)}
+        </div>
+
+        <div className="account-user-details">
+
+          <h1>{profile.fullName}</h1>
+
+          <p className="account-user-city">
+            {profile.city || "עיר לא צוינה"}
+          </p>
+
+          {memberSince && (
+            <p className="account-member-since">
+              חבר/ה מאז {memberSince}
+            </p>
+          )}
+
+          <div className="account-rating">
+            <span className="rating-stars">
+              {"★".repeat(Math.round(rating))}
+              {"☆".repeat(5 - Math.round(rating))}
+            </span>
+
+            <span>{rating.toFixed(1)}</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div className="account-statistics">
+
+        <div className="account-stat-card">
+          <span className="account-stat-number">{myLoansCount?? "—"}/2</span>
+          <span className="account-stat-label">ספרים ששאלתי</span>
+        </div>
+
+        <div className="account-stat-card">
+          <span className="account-stat-number">{getLoansCount?? "—"}</span>
+          <span className="account-stat-label">ספרים שהשאלתי</span>
+        </div>
+
+        <div className="account-stat-card">
+          <span className="account-stat-number">—</span>
+          <span className="account-stat-label">התראות חדשות</span>
+        </div>
+
+      </div>
+
+    </section>
+  );
 };
 
 export default ProfileHeader;

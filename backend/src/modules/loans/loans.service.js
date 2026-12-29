@@ -442,6 +442,7 @@ export const sendDueDateReminders = async () => {
     targetDate.setDate(targetDate.getDate() + 2);
     targetDate.setHours(0, 0, 0, 0);
 
+    // תחילת היום שאחריו
     const nextDay = new Date(targetDate);
     nextDay.setDate(nextDay.getDate() + 1);
 

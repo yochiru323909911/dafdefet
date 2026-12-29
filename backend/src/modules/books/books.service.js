@@ -1,9 +1,14 @@
 import Book from '../../models/Book.js';
 import BookCopy from '../../models/BookCopy.js';
+import User from '../../models/User.js';
 import mongoose from 'mongoose';
 import Category from '../../models/Category.js';
 import Genre from '../../models/Genre.js';
 import { deleteBookCover, saveBookCover } from '../../services/imageStorage.service.js';
+import {
+  isValidPickupAddress,
+  isValidPickupLocation,
+} from '../../utils/pickupLocation.js';
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -146,6 +151,144 @@ async function getBooks(filters = {}) {
   });
 }
 
+function normalizeIdList(value) {
+  if (value === undefined) {
+    return [];
+  }
+  return Array.isArray(value) ? value : [value];
+}
+
+function sortMapBooks(books, sortBy) {
+  return [...books].sort((left, right) => {
+    if (sortBy === 'author') {
+      return (left.author || '').localeCompare(right.author || '', 'he');
+    }
+    if (sortBy === 'latest') {
+      return new Date(right.createdAt || 0) - new Date(left.createdAt || 0);
+    }
+    return (left.title || '').localeCompare(right.title || '', 'he');
+  });
+}
+
+async function getBookMapLocations(filters = {}) {
+  const query = {};
+
+  if (typeof filters.search === 'string' && filters.search.trim()) {
+    const search = new RegExp(escapeRegex(filters.search.trim()), 'i');
+    query.$or = [{ title: search }, { author: search }];
+  }
+  if (typeof filters.title === 'string' && filters.title.trim()) {
+    query.title = new RegExp(`^${escapeRegex(filters.title.trim())}$`, 'i');
+  }
+  if (typeof filters.author === 'string' && filters.author.trim()) {
+    query.author = new RegExp(`^${escapeRegex(filters.author.trim())}$`, 'i');
+  }
+
+  const categories = normalizeIdList(filters.categories);
+  const genres = normalizeIdList(filters.genres);
+  if (categories.length) {
+    query.category = { $in: categories };
+  }
+  if (genres.length) {
+    query.genre = { $in: genres };
+  }
+
+  const filteredBooks = await Book.find(query)
+    .select('_id title author createdAt')
+    .lean();
+  if (!filteredBooks.length) {
+    return [];
+  }
+
+  const sortedBooks = sortMapBooks(filteredBooks, filters.sortBy);
+  const booksById = new Map(
+    sortedBooks.map((book) => [book._id.toString(), book])
+  );
+  const copies = await BookCopy.find({
+    bookId: { $in: sortedBooks.map((book) => book._id) },
+    availabilityStatus: 'available',
+  })
+    .select('bookId OwnerId')
+    .lean();
+  const ownerIds = [...new Set(
+    copies
+      .map((copy) => copy.OwnerId?.toString())
+      .filter(Boolean)
+  )];
+  if (!ownerIds.length) {
+    return [];
+  }
+
+  const owners = await User.find({
+    _id: { $in: ownerIds },
+    isDeleted: false,
+    city: { $type: 'string' },
+    'address.street': { $type: 'string' },
+    'address.houseNumber': { $type: 'string' },
+    pickupLocationGeocodedAt: { $type: 'date' },
+    'pickupLocation.type': 'Point',
+  })
+    .select('fullName city address pickupLocation +pickupLocationGeocodedAt')
+    .lean();
+  const validOwnersById = new Map(
+    owners
+      .filter((owner) =>
+        owner.pickupLocationGeocodedAt instanceof Date &&
+        Number.isFinite(owner.pickupLocationGeocodedAt.getTime()) &&
+        isValidPickupAddress(owner) &&
+        isValidPickupLocation(owner.pickupLocation)
+      )
+      .map((owner) => [owner._id.toString(), owner])
+  );
+
+  const locationsByOwnerId = new Map();
+  for (const copy of copies) {
+    const ownerId = copy.OwnerId?.toString();
+    const bookId = copy.bookId?.toString();
+    const owner = validOwnersById.get(ownerId);
+    const book = booksById.get(bookId);
+    if (!owner || !book) {
+      continue;
+    }
+
+    let location = locationsByOwnerId.get(ownerId);
+    if (!location) {
+      const [longitude, latitude] = owner.pickupLocation.coordinates;
+      location = {
+        ownerId,
+        ownerName: owner.fullName,
+        coordinates: { longitude, latitude },
+        booksById: new Map(),
+      };
+      locationsByOwnerId.set(ownerId, location);
+    }
+
+    let mapBook = location.booksById.get(bookId);
+    if (!mapBook) {
+      mapBook = {
+        bookId,
+        title: book.title,
+        availableCopies: 0,
+      };
+      location.booksById.set(bookId, mapBook);
+    }
+    mapBook.availableCopies += 1;
+  }
+
+  const sortOrderByBookId = new Map(
+    sortedBooks.map((book, index) => [book._id.toString(), index])
+  );
+  return [...locationsByOwnerId.values()].map((location) => ({
+    ownerId: location.ownerId,
+    ownerName: location.ownerName,
+    coordinates: location.coordinates,
+    books: [...location.booksById.values()].sort(
+      (left, right) =>
+        sortOrderByBookId.get(left.bookId) - sortOrderByBookId.get(right.bookId)
+    ),
+  }));
+}
+
 async function getBookById(bookId) {
   if (!mongoose.isValidObjectId(bookId)) {
     return null;
@@ -157,4 +300,4 @@ async function getBookById(bookId) {
 }).populate('category genre');
 }
 
-export { createBook, getBooks, getBookById };
+export { createBook, getBooks, getBookMapLocations, getBookById };

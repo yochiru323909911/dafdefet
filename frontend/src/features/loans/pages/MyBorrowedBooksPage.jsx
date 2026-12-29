@@ -3,9 +3,10 @@ import React, { useEffect, useState } from 'react'
 import { getBorrowedLoans } from '../loans.api'
 import LoanCard from '../components/LoanCard'
 import LoanReviewsSection from '../../reviews/components/LoanReviewsSection'
+import MyRequestsPage from '../../loanRequests/pages/MyRequestsPage'
 import '../components/loan.css'
 
-const MyBorrowedBooksPage = () => {
+const MyBorrowedBooksPage = ({ setMyLoansCount }) => {
   const [loans, setLoans] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -30,6 +31,11 @@ const MyBorrowedBooksPage = () => {
       loan.status === 'Active' ||
       loan.status === 'AwaitingPickup'
   )
+
+  // עדכון מספר ההשאלות הפעילות ברכיב האב
+  useEffect(() => {
+    setMyLoansCount?.(activeLoans.length)
+  }, [loans, setMyLoansCount])
 
   return (
     <div className="loans-container">
@@ -66,6 +72,9 @@ const MyBorrowedBooksPage = () => {
           ))}
         </ul>
       )}
+
+      <h2>היסטוריית הבקשות שלי</h2>
+      <MyRequestsPage />
     </div>
   )
 }

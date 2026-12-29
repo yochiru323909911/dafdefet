@@ -1,8 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
-import { getBooksHandler, getCategories, getGenres } from '../catalog.api.js'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import {
+  getBookMapLocations,
+  getBooksHandler,
+  getCategories,
+  getGenres,
+} from '../catalog.api.js'
 import BookFilters from '../components/BookFilters.jsx'
 import BookCard from '../components/BookCard.jsx'
+import { useLocation } from "react-router";
 import './CatalogPage.css'
+
+const BookMap = lazy(() => import('../components/BookMap.jsx'))
 
 const CatalogPage = () => {
   const [books, setBooks] = useState([])
@@ -14,6 +22,15 @@ const CatalogPage = () => {
   const [genres, setGenres] = useState([])
   const [sortBy, setSortBy] = useState('title')
   const [onlyAvailable, setOnlyAvailable] = useState(false)
+  const [viewMode, setViewMode] = useState('list')
+  const [mapLocations, setMapLocations] = useState([])
+  const [mapLoading, setMapLoading] = useState(false)
+  const [mapError, setMapError] = useState('')
+  const location = useLocation()
+
+  useEffect(() => {
+    setSearchTerm(location.state?.searchValue || "")
+  }, [location.state])
 
   useEffect(() => {
     const fetchBooks = async () => {
@@ -40,6 +57,54 @@ const CatalogPage = () => {
         console.error('Error fetching catalog filters:', error)
       })
   }, [])
+
+  useEffect(() => {
+    if (viewMode !== 'map') {
+      return undefined
+    }
+
+    const controller = new AbortController()
+    const timeoutId = setTimeout(async () => {
+      setMapLoading(true)
+      setMapError('')
+      setMapLocations([])
+
+      try {
+        const locations = await getBookMapLocations({
+          search: searchTerm,
+          categories: selectedCategories,
+          genres: selectedGenres,
+          onlyAvailable,
+          sortBy,
+        }, { signal: controller.signal })
+        if (!controller.signal.aborted) {
+          setMapLocations(locations)
+        }
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return
+        }
+        console.error('Error fetching book map locations:', error)
+        setMapError('לא ניתן לטעון את מיקומי המשאילים. נסו שוב.')
+      } finally {
+        if (!controller.signal.aborted) {
+          setMapLoading(false)
+        }
+      }
+    }, 250)
+
+    return () => {
+      clearTimeout(timeoutId)
+      controller.abort()
+    }
+  }, [
+    viewMode,
+    searchTerm,
+    selectedCategories,
+    selectedGenres,
+    onlyAvailable,
+    sortBy,
+  ])
 
   const filteredBooks = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase()
@@ -75,6 +140,15 @@ const CatalogPage = () => {
     return availabilityFiltered
   }, [books, searchTerm, selectedCategories, selectedGenres, sortBy, onlyAvailable])
 
+  const updateMapFilter = (updateFilter) => (value) => {
+    updateFilter(value)
+    if (viewMode === 'map') {
+      setMapLoading(true)
+      setMapError('')
+      setMapLocations([])
+    }
+  }
+
   return (
     <main className="catalog-page" dir="rtl">
       <div className="catalog-page__container">
@@ -83,39 +157,88 @@ const CatalogPage = () => {
             <h1>קטלוג ספרים</h1>
             <p>צפייה בכל הספרים בקהילה, סינון לפי ז&apos;אנר ומיון לפי שם הספר או המחבר</p>
           </div>
-          {!loading && (
-            <span className="catalog-count">מציג {filteredBooks.length} ספרים</span>
+          {(viewMode === 'map' || !loading) && (
+            <span className="catalog-count">
+              {viewMode === 'map'
+                ? mapLoading
+                  ? 'טוען משאילים...'
+                  : mapError
+                    ? 'לא ניתן לטעון את המפה'
+                    : `מציג ${mapLocations.length} משאילים`
+                : `מציג ${filteredBooks.length} ספרים`}
+            </span>
           )}
         </header>
 
         <BookFilters
           searchTerm={searchTerm}
-          onSearchTermChange={setSearchTerm}
+          onSearchTermChange={updateMapFilter(setSearchTerm)}
           selectedCategories={selectedCategories}
-          onCategoriesChange={setSelectedCategories}
+          onCategoriesChange={updateMapFilter(setSelectedCategories)}
           selectedGenres={selectedGenres}
-          onGenresChange={setSelectedGenres}
+          onGenresChange={updateMapFilter(setSelectedGenres)}
           sortBy={sortBy}
-          onSortByChange={setSortBy}
+          onSortByChange={updateMapFilter(setSortBy)}
           onlyAvailable={onlyAvailable}
-          onOnlyAvailableChange={setOnlyAvailable}
+          onOnlyAvailableChange={updateMapFilter(setOnlyAvailable)}
           categories={categories}
           genres={genres}
         />
 
-        {loading ? (
-          <div className="catalog-state" aria-live="polite">טוען ספרים...</div>
-        ) : filteredBooks?.length > 0 ? (
-          <section className="catalog-grid" aria-label="רשימת ספרים">
-            {filteredBooks.map((book) => (
-              <BookCard key={book._id} book={book} />
-            ))}
+        <div className="catalog-view-toggle" role="group" aria-label="תצוגת הקטלוג">
+          <button
+            type="button"
+            className={viewMode === 'list' ? 'catalog-view-toggle__button is-active' : 'catalog-view-toggle__button'}
+            aria-pressed={viewMode === 'list'}
+            onClick={() => setViewMode('list')}
+          >
+            כרטיסים
+          </button>
+          <button
+            type="button"
+            className={viewMode === 'map' ? 'catalog-view-toggle__button is-active' : 'catalog-view-toggle__button'}
+            aria-pressed={viewMode === 'map'}
+            onClick={() => {
+              if (viewMode === 'map') {
+                return
+              }
+              setMapLoading(true)
+              setMapError('')
+              setMapLocations([])
+              setViewMode('map')
+            }}
+          >
+            מפה
+          </button>
+        </div>
+
+        {viewMode === 'map' ? (
+          <section className="catalog-map-preview" aria-labelledby="catalog-map-heading">
+            <h2 id="catalog-map-heading">מפת הספרים</h2>
+            <p>כל סמן מייצג משאיל עם ספרים זמינים התואמים לפילטרים.</p>
+            <Suspense fallback={<div className="catalog-map-loading" role="status">טוען מפה...</div>}>
+              <BookMap
+                locations={mapLocations}
+                loading={mapLoading}
+                error={mapError}
+              />
+            </Suspense>
           </section>
         ) : (
-          <div className="catalog-state">
-            <strong>לא נמצאו ספרים התואמים לחיפוש</strong>
-            <span>נסו לבחור ז&apos;אנר אחר או לנקות את שדה החיפוש.</span>
-          </div>
+          loading ? (
+            <div className="catalog-state" aria-live="polite">טוען ספרים...</div>
+          ) : filteredBooks?.length > 0 ? (
+            <section className="catalog-grid" aria-label="רשימת ספרים">
+              {filteredBooks.map((book) => (
+                <BookCard key={book._id} book={book} />
+              ))}
+            </section>
+          ) : (
+            <div className="catalog-state">
+              <strong>לא נמצאו ספרים התואמים לחיפוש</strong>
+              <span>נסו לבחור ז&apos;אנר אחר או לנקות את שדה החיפוש.</span>
+            </div>
+          )
         )}
       </div>
     </main>
