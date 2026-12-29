@@ -319,3 +319,41 @@ export const expirePickup = async () => {
         }
     }
 };
+export const sendDueDateReminders = async () => {
+    const now = new Date();
+
+    // תחילת היום בעוד יומיים
+    const targetDate = new Date(now);
+    targetDate.setDate(targetDate.getDate() + 2);
+    targetDate.setHours(0, 0, 0, 0);
+
+    // תחילת היום שאחריו
+    const nextDay = new Date(targetDate);
+    nextDay.setDate(nextDay.getDate() + 1);
+
+    const loans = await Loan.find({
+        status: "Active",
+        dueDate: {
+            $gte: targetDate,
+            $lt: nextDay
+        },
+        dueDateReminderSentAt: null
+    });
+
+    for (const loan of loans) {
+        try {
+            //notify borrrower-duedate in 2 days!
+
+            loan.dueDateReminderSentAt = new Date();
+            await loan.save();
+            console.log();
+            
+
+        } catch (err) {
+            console.error(
+                `Failed to send reminder for loan ${loan._id}:`,
+                err
+            );
+        }
+    }
+};
