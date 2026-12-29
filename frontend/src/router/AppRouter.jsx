@@ -23,8 +23,9 @@ import ManageLoansPage from '../features/admin/pages/ManageLoansPage'
 import ManageReviewsPage from '../features/admin/pages/ManageReviewsPage'
 import ManageUsersPage from '../features/admin/pages/ManageUsersPage'
 import ResendVerificationPage from '../features/auth/pages/ResendVerificationPage'
-import Home from '../features/home/home'
+import Home from '../pages/home-page/home'
 import MyAccountPage from '../features/profile/pages/MyAccountPage'
+import NotFoundPage from '../pages/not-found/NotFoundPage'
 
 
 const router=createBrowserRouter([
@@ -53,7 +54,9 @@ const router=createBrowserRouter([
           {path:"manage-books", element:<ManageBooksPage/>},
           {path:"manage-loans", element:<ManageLoansPage/>},
           {path:"manage-reviews", element:<ManageReviewsPage/>},
-          {path:"manage-user", element:<ManageUsersPage/>}
+          {path:"manage-user", element:<ManageUsersPage/>},
+         {path: "*", element: <NotFoundPage />
+      }
         ]
     }
 
