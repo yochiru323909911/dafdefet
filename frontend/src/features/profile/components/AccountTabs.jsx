@@ -6,7 +6,7 @@ const tabs = [
   { id: "books", label: "הספרים שלי" },
   { id: "notifications", label: "התראות" },
   { id: "myloans", label: "השאלות שלי" },
-  { id: "getloans", label: "ספרים שהשאלתי" },
+  { id: "getloans", label: "ספרים מושאלים" },
   { id: "getrequests", label: "בקשות שהתקבלו" },
   { id: "waitlist", label: "הספרים שבמעקב שלי" }
 ];
