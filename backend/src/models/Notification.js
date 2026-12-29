@@ -17,7 +17,9 @@ const notificationSchema = new mongoose.Schema(
         "LOAN_REJECTED",
         "LOAN_CANCELLED",
         "LOAN_REMINDER",
-        "LOAN_RETURNED"
+        "LOAN_RETURNED",
+        "LOAN_EXPIRED",
+        "USER_BLOCKED"
       ],
       required: true
     },

@@ -33,8 +33,13 @@ const LoginForm = () => {
         setIsLoading(true);
 
         try {
-            await login(formData);
-            navigate("/books-catalog", { replace: true });
+            const user = await login(formData);
+
+            if (user.role === "admin") {
+                navigate("/admin-dashboard", { replace: true });
+            } else {
+                navigate("/books-catalog", { replace: true });
+            }
         } catch (error) {
             const errorCode = error.response?.data?.code;
 
@@ -85,7 +90,7 @@ const LoginForm = () => {
 
                     {isEmailNotVerified && (
                         <p>
-                            עדיין לא אימתתם את המייל?   {" "}
+                            עדיין לא אימתתם את המייל?{" "}
                             <Link to="/resend-verification">
                                 שליחת קישור אימות חדש
                             </Link>
@@ -93,6 +98,7 @@ const LoginForm = () => {
                     )}
                 </div>
             )}
+
             <button type="submit" disabled={isLoading}>
                 {isLoading ? "טוען התחברות..." : "התחבר"}
             </button>

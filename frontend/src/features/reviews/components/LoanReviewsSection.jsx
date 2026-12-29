@@ -1,0 +1,196 @@
+import React, { useEffect, useState } from 'react'
+import useAuth from '../../../hooks/useAuth'
+import {
+  createReview,
+  getBookReviews,
+  getUserReviews
+} from '../reviews.api'
+
+import BookReviewForm from './BookReviewForm'
+import UserRatingForm from './UserRatingForm'
+
+const getId = (value) => {
+  return value?._id || value
+}
+
+const LoanReviewsSection = ({ loan }) => {
+  const { user } = useAuth()
+
+  const [existingReviews, setExistingReviews] = useState({
+    BOOK: false,
+    LENDER: false,
+    BORROWER: false
+  })
+
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const userId = getId(user)
+  const borrowerId = getId(loan?.borrowerId)
+  const lenderId = getId(loan?.lenderId)
+  const bookId = getId(loan?.bookCopyId?.bookId)
+  const loanId = getId(loan)
+
+  const isBorrower = String(userId) === String(borrowerId)
+  const isLender = String(userId) === String(lenderId)
+
+  useEffect(() => {
+    let isMounted = true
+
+    const loadExistingReviews = async () => {
+      if (
+        !loan ||
+        loan.status !== 'Returned' ||
+        !userId ||
+        (!isBorrower && !isLender)
+      ) {
+        setLoading(false)
+        return
+      }
+
+      try {
+        setLoading(true)
+        setError('')
+
+        const matchesLoan = (reviews) =>
+          reviews.some(
+            (review) => String(getId(review.loanId)) === String(loanId)
+          )
+
+        if (isBorrower) {
+          const [bookReviews, lenderReviews] = await Promise.all([
+            getBookReviews(bookId),
+            getUserReviews(lenderId, 'LENDER')
+          ])
+
+          if (isMounted) {
+            setExistingReviews({
+              BOOK: matchesLoan(bookReviews),
+              LENDER: matchesLoan(lenderReviews),
+              BORROWER: false
+            })
+          }
+        } else {
+          const borrowerReviews = await getUserReviews(
+            borrowerId,
+            'BORROWER'
+          )
+
+          if (isMounted) {
+            setExistingReviews({
+              BOOK: false,
+              LENDER: false,
+              BORROWER: matchesLoan(borrowerReviews)
+            })
+          }
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err.response?.data?.message ||
+            'לא הצלחנו לטעון את נתוני הדירוגים.'
+          )
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadExistingReviews()
+
+    return () => {
+      isMounted = false
+    }
+  }, [
+    loanId,
+    userId,
+    borrowerId,
+    lenderId,
+    bookId,
+    isBorrower,
+    isLender,
+    loan?.status
+  ])
+
+  const handleReviewSubmitted = async (reviewData) => {
+    await createReview(reviewData)
+
+    setExistingReviews((previous) => ({
+      ...previous,
+      [reviewData.type]: true
+    }))
+  }
+
+  if (!loan || loan.status !== 'Returned') {
+    return null
+  }
+
+  if (!isBorrower && !isLender) {
+    return null
+  }
+
+  if (loading) {
+    return <p>טוען דירוגים...</p>
+  }
+
+  if (error) {
+    return <p className="review-error">{error}</p>
+  }
+
+  return (
+    <section className="loan-reviews-section">
+      <h3>דירוגים וביקורות</h3>
+
+      {isBorrower && (
+        <>
+          <div>
+            <h4>דירוג הספר</h4>
+
+            {existingReviews.BOOK ? (
+              <p>כבר שלחת ביקורת על הספר הזה.</p>
+            ) : (
+              <BookReviewForm
+                loanId={loanId}
+                onReviewSubmitted={handleReviewSubmitted}
+              />
+            )}
+          </div>
+
+          <div>
+            <h4>דירוג המשאיל</h4>
+
+            {existingReviews.LENDER ? (
+              <p>כבר דירגת את המשאיל בהשאלה הזו.</p>
+            ) : (
+              <UserRatingForm
+                loanId={loanId}
+                type="LENDER"
+                onReviewSubmitted={handleReviewSubmitted}
+              />
+            )}
+          </div>
+        </>
+      )}
+
+      {isLender && (
+        <div>
+          <h4>דירוג השואל</h4>
+
+          {existingReviews.BORROWER ? (
+            <p>כבר דירגת את השואל בהשאלה הזו.</p>
+          ) : (
+            <UserRatingForm
+              loanId={loanId}
+              type="BORROWER"
+              onReviewSubmitted={handleReviewSubmitted}
+            />
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+export default LoanReviewsSection

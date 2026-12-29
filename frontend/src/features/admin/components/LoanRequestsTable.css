@@ -1,0 +1,59 @@
+
+.admin-table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    direction: rtl;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 12px 16px;
+    text-align: right;
+    border-bottom: 1px solid #e8e2d9;
+}
+
+.admin-table th {
+    background-color: #f3efe8;
+    color: #3f5142;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-table tbody tr:hover {
+    background-color: #faf8f4;
+}
+
+.admin-loading,
+.admin-empty {
+    text-align: center;
+    padding: 24px;
+    color: #777;
+}
+
+.admin-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.admin-status.active {
+    background-color: #e5f0e6;
+    color: #3f6945;
+}
+
+@media (max-width: 600px) {
+    .admin-table th,
+    .admin-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+}

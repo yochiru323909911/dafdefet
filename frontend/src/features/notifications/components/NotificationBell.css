@@ -1,0 +1,39 @@
+.notification-bell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    font-size: 22px;
+}
+
+.notification-bell:hover {
+    background-color: #f3efe8;
+}
+
+.notification-bell-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-bell-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #a94442;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+}
