@@ -118,7 +118,7 @@ export const getReceivedRequests = async (userId) => {
     const ReceiverBooks = await BookCopy.find({ OwnerId: userId }, { _id: 1 })
     const bookCopiesId = ReceiverBooks.map(book => book._id)
     const ReceiverRequests = await LoanRequest.find({ bookCopyId: { $in: bookCopiesId } })
-    .populate("borrowerId","fullName profileImage")
+    .populate("borrowerId","fullName profileImage phone")
     .populate({ path: "bookCopyId",
     populate:[{
       path: "bookId",

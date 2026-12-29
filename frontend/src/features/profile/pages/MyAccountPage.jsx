@@ -13,6 +13,7 @@ import NotificationsPage from "../../notifications/pages/NotificationsPage.jsx";
 import MyBorrowedBooksPage from "../../loans/pages/MyBorrowedBooksPage.jsx";
 import MyLentBooksPage from "../../loans/pages/MyLentBooksPage.jsx";
 import ReceivedRequestsPage from "../../loanRequests/pages/ReceivedRequestsPage.jsx";
+import MyWaitlistsPage from "../../waitlist/pages/MyWaitlistsPage.jsx";
 import {getBorrowedLoans,getlentLoans} from '../../loans/loans.api.js'
 import {getReceivedRequests} from '../../loanRequests/loanRequests.api.js'
 
@@ -93,6 +94,7 @@ const MyAccountPage = () => {
         {activeTab === "myloans" && <MyBorrowedBooksPage setMyLoansCount={setMyLoansCount}/>}
         {activeTab === "getloans" && <MyLentBooksPage setGetLoansCount={setGetLoansCount}/>}
         {activeTab === "getrequests" && <ReceivedRequestsPage setRequestsCount={setRequestsCount}/>}
+        {activeTab === "waitlist" && <MyWaitlistsPage />}
 
       </section>
 

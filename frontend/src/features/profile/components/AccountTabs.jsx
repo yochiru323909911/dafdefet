@@ -7,7 +7,8 @@ const tabs = [
   { id: "notifications", label: "התראות" },
   { id: "myloans", label: "השאלות שלי" },
   { id: "getloans", label: "ספרים שהשאלתי" },
-  { id: "getrequests", label: "בקשות שהתקבלו" }
+  { id: "getrequests", label: "בקשות שהתקבלו" },
+  { id: "waitlist", label: "הספרים שבמעקב שלי" }
 ];
 
 const AccountTabs = ({ activeTab, onTabChange ,myLoansCount,getLoansCount,requestsCount}) => {

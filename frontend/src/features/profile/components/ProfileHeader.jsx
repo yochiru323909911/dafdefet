@@ -10,7 +10,7 @@ const ProfileHeader = ({ profile,myLoansCount,getLoansCount }) => {
     : null;
 
   const rating = Number(profile.rating) || 0;
-
+  
   return (
     <section className="account-profile-header">
 
