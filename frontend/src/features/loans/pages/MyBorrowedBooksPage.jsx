@@ -3,7 +3,7 @@ import {getBorrowedLoans} from '../loans.api'
 import LoanCard from '../components/LoanCard'
 import '../components/loan.css'
 import MyRequestsPage from '../../loanRequests/pages/MyRequestsPage'
-const MyBorrowedBooksPage = () => {
+const MyBorrowedBooksPage = ({setMyLoansCount}) => {
   const [loans,setLoans]=useState([])
   const [loanding,setLoading]=useState(true)
 
@@ -14,6 +14,7 @@ const MyBorrowedBooksPage = () => {
    .finally(()=>setLoading(false))
   },[])
   const activeLoans=loans.filter(loan=>loan.status==='Active'||loan.status==='AwaitingPickup')
+  if (!loanding)setMyLoansCount(activeLoans.length)
   return (<div className='loans-container'>
   <div className='loan-borrower-header'>
     <h2>ספרים שאני שואלת מאחרים</h2>

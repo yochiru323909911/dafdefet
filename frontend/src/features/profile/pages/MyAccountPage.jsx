@@ -10,35 +10,43 @@ import AccountTabs from "../components/AccountTabs.jsx";
 import ProfilePage from "./ProfilePage.jsx";
 import MyBooksPage from "../../myBooks/pages/MyBooksPage.jsx";
 import NotificationsPage from "../../notifications/pages/NotificationsPage.jsx";
+import MyBorrowedBooksPage from "../../loans/pages/MyBorrowedBooksPage.jsx";
+import MyLentBooksPage from "../../loans/pages/MyLentBooksPage.jsx";
+import ReceivedRequestsPage from "../../loanRequests/pages/ReceivedRequestsPage.jsx";
+import MyWaitlistsPage from "../../waitlist/pages/MyWaitlistsPage.jsx";
+import {getBorrowedLoans,getlentLoans} from '../../loans/loans.api.js'
+import {getReceivedRequests} from '../../loanRequests/loanRequests.api.js'
 
 const MyAccountPage = () => {
   const [profile, setProfile] = useState(null);
   const [activeTab, setActiveTab] = useState("personal");
-
+    const [myLoansCount, setMyLoansCount] = useState();
+    const [getLoansCount, setGetLoansCount] = useState();
+    const [requestsCount, setRequestsCount] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const getUser = async () => {
-      try {
-        setError(null);
+     getMeRequest()
+    .then(setProfile)
+    .catch(err =>
+      setError(err.response?.data?.message || "טעינת פרטי החשבון נכשלה")
+    )
+    .finally(() => setIsLoading(false));
 
-        const user = await getMeRequest();
-        console.log("User received from API:", user);
+  const isActive = l => l.status === "Active" || l.status === "AwaitingPickup";
 
-        setProfile(user);
+  getBorrowedLoans()
+    .then(data => setMyLoansCount(data.filter(isActive).length))
+    .catch(console.error);
 
-      } catch (error) {
-        setError(
-          error.response?.data?.message ||
-          "טעינת פרטי החשבון נכשלה"
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  getlentLoans()
+    .then(data => setGetLoansCount(data.filter(isActive).length))
+    .catch(console.error);
 
-    getUser();
+  getReceivedRequests()
+    .then(data => setRequestsCount(data.filter(r => r.status === "Pending").length))
+    .catch(console.error);
   }, []);
 
   if (isLoading) {
@@ -58,15 +66,17 @@ const MyAccountPage = () => {
       </main>
     );
   }
-
   return (
     <main className="my-account-page">
 
-      <ProfileHeader profile={profile} />
+      <ProfileHeader profile={profile} myLoansCount={myLoansCount} getLoansCount={getLoansCount}/>
 
       <AccountTabs
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        myLoansCount={myLoansCount}
+        getLoansCount={getLoansCount}
+        requestsCount={requestsCount}
       />
 
       <section className="account-tab-content">
@@ -81,6 +91,10 @@ const MyAccountPage = () => {
         {activeTab === "books" && <MyBooksPage/> }
 
         {activeTab === "notifications" && <NotificationsPage />}
+        {activeTab === "myloans" && <MyBorrowedBooksPage setMyLoansCount={setMyLoansCount}/>}
+        {activeTab === "getloans" && <MyLentBooksPage setGetLoansCount={setGetLoansCount}/>}
+        {activeTab === "getrequests" && <ReceivedRequestsPage setRequestsCount={setRequestsCount}/>}
+        {activeTab === "waitlist" && <MyWaitlistsPage />}
 
       </section>
 

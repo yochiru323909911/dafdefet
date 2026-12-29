@@ -1,7 +1,7 @@
 
 import "../profile.css";
 
-const ProfileHeader = ({ profile }) => {
+const ProfileHeader = ({ profile,myLoansCount,getLoansCount }) => {
   const memberSince = profile.createdAt
     ? new Date(profile.createdAt).toLocaleDateString("he-IL", {
         month: "long",
@@ -10,7 +10,7 @@ const ProfileHeader = ({ profile }) => {
     : null;
 
   const rating = Number(profile.rating) || 0;
-
+  
   return (
     <section className="account-profile-header">
 
@@ -50,12 +50,12 @@ const ProfileHeader = ({ profile }) => {
       <div className="account-statistics">
 
         <div className="account-stat-card">
-          <span className="account-stat-number">—</span>
+          <span className="account-stat-number">{myLoansCount?? "—"}/2</span>
           <span className="account-stat-label">ספרים ששאלתי</span>
         </div>
 
         <div className="account-stat-card">
-          <span className="account-stat-number">—</span>
+          <span className="account-stat-number">{getLoansCount?? "—"}</span>
           <span className="account-stat-label">ספרים שהשאלתי</span>
         </div>
 

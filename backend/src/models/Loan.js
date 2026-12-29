@@ -37,7 +37,11 @@ const LoanScema=new mongoose.Schema({
   pickedUpAt: Date,
   dueDate: Date,
 
-  returnedAt: Date
+  returnedAt: Date,
+  dueDateReminderSentAt: {
+    type: Date,
+    default: null
+}
 
 })
 const Loan=mongoose.model("Loan",LoanScema)

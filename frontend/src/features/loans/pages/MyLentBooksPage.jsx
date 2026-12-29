@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import {getlentLoans,pickupLoan, returnLoan} from '../loans.api'
 import LoanCard from '../components/LoanCard'
-const MyLentBooksPage = () => {
+const MyLentBooksPage = ({setGetLoansCount}) => {
   const [loans,setLoans]=useState([])
   const [loanding,setLoading]=useState(true)
   useEffect(()=>{
@@ -21,6 +21,9 @@ const MyLentBooksPage = () => {
     }
 
   }
+
+  if (!loanding)setGetLoansCount(loans.filter(loan=>loan.status==='Active'||loan.status==='AwaitingPickup').length)
+
   const returnBook=async(loanId)=>{
     try{
      const req=await returnLoan(loanId)

@@ -57,13 +57,13 @@
   font-size: 13px;
 }
 
-.request-row {
+.request-line {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px 22px;
+  padding: 2px 22px;
   border-bottom: 1px solid #E5E5E5;
-  gap: 15px;
+  gap: 10px;
 }
 
 .request-row:last-child {
@@ -112,4 +112,125 @@
   background: white;
   color: #444;
   border: 1px solid #C0C9BE;
+}
+.request-borrower-rating{
+  width: 70px;
+  height: 10px;
+}
+.request-rating{font-size: 12px;}
+
+/* טאבלטים */
+@media (max-width: 768px) {
+
+    .received-requests-page {
+        width: 95%;
+    }
+
+    .book-requests-header {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .book-info h3 {
+        font-size: 16px;
+    }
+
+    .request-line {
+        padding: 10px 14px;
+    }
+
+    .request-actions {
+        gap: 5px;
+    }
+
+    .approve-btn,
+    .reject-btn {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+}
+
+
+/* טלפונים */
+@media (max-width: 480px) {
+
+    .received-requests-page {
+        width: 100%;
+        padding: 0 10px;
+        margin: 20px auto;
+        box-sizing: border-box;
+    }
+
+    .received-requests-page h2 {
+        font-size: 19px;
+        margin: 22px 0 14px;
+    }
+
+    /* כותרת הספר */
+    .book-requests-header {
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .book-info {
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .book-info img {
+        width: 42px;
+        height: 58px;
+        flex-shrink: 0;
+    }
+
+    .book-info h3 {
+        font-size: 15px;
+    }
+
+    .book-info p {
+        font-size: 11px;
+    }
+
+    .book-requests-count {
+        font-size: 11px;
+        padding: 5px 9px;
+    }
+
+    /* שורת מבקש */
+    .request-line {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .borrower-info {
+        gap: 9px;
+    }
+
+    .borrower-info img {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+    }
+
+    .borrower-info p {
+        font-size: 12px;
+    }
+
+    .request-actions {
+        width: 100%;
+    }
+
+    .approve-btn,
+    .reject-btn {
+        flex: 1;
+        padding: 9px 5px;
+        font-size: 13px;
+    }
+
+    .request-borrower-rating {
+        width: 60px;
+    }
 }

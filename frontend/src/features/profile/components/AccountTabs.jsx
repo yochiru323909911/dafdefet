@@ -4,10 +4,14 @@ import "../profile.css";
 const tabs = [
   { id: "personal", label: "פרטים אישיים" },
   { id: "books", label: "הספרים שלי" },
-  { id: "notifications", label: "התראות" }
+  { id: "notifications", label: "התראות" },
+  { id: "myloans", label: "השאלות שלי" },
+  { id: "getloans", label: "ספרים מושאלים" },
+  { id: "getrequests", label: "בקשות שהתקבלו" },
+  { id: "waitlist", label: "הספרים שבמעקב שלי" }
 ];
 
-const AccountTabs = ({ activeTab, onTabChange }) => {
+const AccountTabs = ({ activeTab, onTabChange ,myLoansCount,getLoansCount,requestsCount}) => {
   return (
     <nav className="account-tabs">
 
@@ -21,6 +25,9 @@ const AccountTabs = ({ activeTab, onTabChange }) => {
           onClick={() => onTabChange(tab.id)}
         >
           {tab.label}
+          {tab.id==="myloans"&&<>({myLoansCount?? "—"})</>}
+          {tab.id==="getloans"&&<>({getLoansCount?? "—"})</>}
+          {tab.id==="getrequests"&&<>({requestsCount?? "—"})</>}
         </button>
       ))}
 
