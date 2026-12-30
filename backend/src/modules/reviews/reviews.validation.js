@@ -19,6 +19,7 @@ export const createReviewSchema = Joi.object({
     comment: Joi.string()
         .trim()
         .max(1000)
+        .allow('')
         .optional()
 });
 
