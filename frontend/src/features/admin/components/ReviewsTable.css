@@ -1,0 +1,30 @@
+
+.review-comment {
+    min-width: 180px;
+    max-width: 300px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.admin-action-button {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background-color 0.2s ease;
+}
+
+.block-button {
+    background-color: #f1dede;
+    color: #8b3535;
+}
+
+.block-button:hover {
+    background-color: #e7caca;
+}
+
+.admin-status.blocked {
+    background-color: #f1dede;
+    color: #8b3535;
+}

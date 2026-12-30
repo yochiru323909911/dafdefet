@@ -37,7 +37,8 @@ export const hideNotification = async (notificationId, userId) => {
     const notification = await Notification.findOneAndUpdate(
         {
             _id: notificationId,
-            userId: userId
+            userId: userId,
+            isHidden: false
         },
         {
             isHidden: true

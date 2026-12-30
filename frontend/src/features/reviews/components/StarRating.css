@@ -1,0 +1,57 @@
+
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  direction: rtl;
+}
+
+.star-rating__stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.star-rating__star {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #d5d0c8;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.star-rating__star--filled {
+  color: #e6a23c;
+}
+
+.star-rating--small .star-rating__star {
+  font-size: 1rem;
+}
+
+.star-rating--medium .star-rating__star {
+  font-size: 1.4rem;
+}
+
+.star-rating--large .star-rating__star {
+  font-size: 1.8rem;
+}
+
+.star-rating__value {
+  color: #777;
+  font-size: 0.85rem;
+}
+
+.star-rating__star:focus-visible {
+  outline: 2px solid #527a56;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.star-rating__stars button {
+  cursor: pointer;
+}
+
+.star-rating__stars button:hover {
+  color: #c88725;
+}

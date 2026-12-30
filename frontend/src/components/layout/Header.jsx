@@ -1,10 +1,11 @@
 import { NavLink } from 'react-router'
 import useAuth from '../../hooks/useAuth.js'
 import UserMenu from './UserMenu'
+import NotificationBell from '../../features/notifications/components/NotificationBell.jsx'
 import './Layout.css'
 
 const Header = () => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated } = useAuth()
 
     return (
         <header className="app-header">
@@ -13,14 +14,19 @@ const Header = () => {
                     <span className="app-header__brand-mark" aria-hidden="true">ד</span>
                     <span>דפדפת</span>
                 </NavLink>
+
                 <div className="app-header__links">
                     <NavLink to="/" end>ראשי</NavLink>
                     <NavLink to="/books-catalog">קטלוג ספרים</NavLink>
                     <NavLink to="/AddBook">הוסף ספר</NavLink>
                 </div>
+
                 <div className="app-header__auth">
                     {isAuthenticated ? (
-                        <UserMenu />
+                        <>
+                            <NotificationBell />
+                            <UserMenu />
+                        </>
                     ) : (
                         <>
                             <NavLink className="app-header__login" to="/login">התחברות</NavLink>

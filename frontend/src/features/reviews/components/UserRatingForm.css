@@ -1,0 +1,67 @@
+.user-rating-form {
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background-color: #fff;
+}
+
+.user-rating-form h3 {
+  margin: 0;
+  color: #3f5141;
+}
+
+.user-rating-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-rating-form__field label {
+  font-weight: 600;
+}
+
+.user-rating-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.user-rating-form__counter {
+  align-self: flex-start;
+  color: #777;
+  font-size: 12px;
+}
+
+.user-rating-form__error {
+  color: #b42318;
+  margin: 0;
+}
+
+.user-rating-form__success {
+  color: #267442;
+  margin: 0;
+}
+
+.user-rating-form__submit {
+  align-self: flex-start;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  background-color: #526b50;
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.user-rating-form__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

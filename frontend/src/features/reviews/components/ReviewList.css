@@ -1,0 +1,56 @@
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.review-list__item {
+  padding: 16px;
+  border: 1px solid #e5e0d8;
+  border-radius: 10px;
+  background-color: #fff;
+}
+
+.review-list__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.review-list__author {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.review-list__date {
+  font-size: 0.85rem;
+  color: #777;
+}
+
+.review-list__comment {
+  margin: 12px 0 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.review-list__message {
+  margin-top: 16px;
+  color: #777;
+}
+
+.review-list__error {
+  margin-top: 16px;
+  color: #b42318;
+}
+
+.book-details-reviews {
+  margin-top: 32px;
+}
+
+.book-details-reviews h2 {
+  margin-bottom: 12px;
+}
