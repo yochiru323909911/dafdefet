@@ -6,9 +6,9 @@ import app from './app.js';
 
 async function startServer() {
   await connectDB();
-
-  app.listen(port, '127.0.0.1', () => {
-    console.log(`Dafdafet API listening at http://127.0.0.1:${port}`);
+  const host = process.env.RENDER ? '0.0.0.0' : '127.0.0.1';
+  app.listen(port, host, () => {
+    console.log(`Dafdafet API listening at http://${host}:${port}`);
   });
 }
 
