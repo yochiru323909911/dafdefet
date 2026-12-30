@@ -1,3 +1,4 @@
+
 import { API_BASE_URL, getAuthHeaders } from '../../services/api';
 
 export async function getBooksHandler({ includeCopies = false } = {}) {
@@ -127,7 +128,6 @@ export async function searchBooks(searchTerm) {
   return data;
 }
 
-
 export async function searchGoogleBooks(searchTerm, { signal } = {}) {
   const term = searchTerm.trim();
 
@@ -136,17 +136,16 @@ export async function searchGoogleBooks(searchTerm, { signal } = {}) {
   }
 
   const params = new URLSearchParams({
-    q: `intitle:${term}`,
-    maxResults: '10',
-    orderBy: 'relevance',
-    printType: 'books',
-    key: import.meta.env.VITE_GOOGLE_BOOKS_API_KEY,
+    search: term,
   });
 
   const response = await fetch(
-    `https://www.googleapis.com/books/v1/volumes?${params.toString()}`,
+    `${API_BASE_URL}/api/books/google-search?${params.toString()}`,
     {
       method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
       signal,
     },
   );
@@ -155,24 +154,11 @@ export async function searchGoogleBooks(searchTerm, { signal } = {}) {
 
   if (!response.ok) {
     throw new Error(
-      data?.error?.message || 'חיפוש הספרים ב-Google Books נכשל.',
+      data?.message || 'חיפוש הספרים ב-Google Books נכשל.',
     );
   }
 
-  return (data?.items || []).map((item) => {
-    const volumeInfo = item.volumeInfo || {};
-
-    return {
-      googleBooksId: item.id,
-      title: volumeInfo.title || '',
-      author: (volumeInfo.authors || []).join(', '),
-      description: volumeInfo.description || '',
-      imageUrl: volumeInfo.imageLinks?.thumbnail || '',
-      categories: volumeInfo.categories || [],
-      publisher: volumeInfo.publisher || '',
-      publishedDate: volumeInfo.publishedDate || '',
-    };
-  });
+  return data;
 }
 
 export async function getCategories() {

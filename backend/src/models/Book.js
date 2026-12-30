@@ -40,6 +40,12 @@ const bookSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
+
+    description: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   {
     collection: 'books',
