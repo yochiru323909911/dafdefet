@@ -11,7 +11,7 @@ const tabs = [
   { id: "waitlist", label: "הספרים שבמעקב שלי" }
 ];
 
-const AccountTabs = ({ activeTab, onTabChange ,myLoansCount,getLoansCount,requestsCount}) => {
+const AccountTabs = ({ activeTab, onTabChange ,myLoansCount,getLoansCount,requestsCount,fetchFuncs}) => {
   return (
     <nav className="account-tabs">
 
@@ -22,7 +22,7 @@ const AccountTabs = ({ activeTab, onTabChange ,myLoansCount,getLoansCount,reques
           className={`account-tab ${
             activeTab === tab.id ? "active" : ""
           }`}
-          onClick={() => onTabChange(tab.id)}
+          onClick={() => {onTabChange(tab.id),tab.id==="myloans"?fetchFuncs.fetchMyLoans():tab.id==="getloans"?fetchFuncs.fetchGetLoans():fetchFuncs.fetchRequest()}}
         >
           {tab.label}
           {tab.id==="myloans"&&<>({myLoansCount?? "—"})</>}

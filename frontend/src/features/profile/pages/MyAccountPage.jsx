@@ -25,7 +25,35 @@ const MyAccountPage = () => {
     const [requestsCount, setRequestsCount] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [myLoans, setMyLoans] = useState([]);
+  const [getLoans, setGetLoans] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [loadingGetLoan, setLoadingGetLoans] = useState(true);
+  const [loadingMyLoans, setLoadingMyLoans] = useState(true);
+  const [loadinRequests, setLoadinRequests] = useState(true);
+  const isActive = l => l.status === "Active" || l.status === "AwaitingPickup";
+  const fetchMyLoans=()=>{
+    setLoadingMyLoans(true)
+    getBorrowedLoans()
+    .then(data =>{setMyLoans(data), setMyLoansCount(data.filter(isActive).length)})
+    .catch(console.error)
+    .finally(()=>setLoadingMyLoans(false))
+  }
+  const fetchGetLoans=()=>{
+    setLoadingGetLoans(true)
+    getlentLoans()
+    .then(data =>{setGetLoans(data), setGetLoansCount(data.filter(isActive).length)})
+    .catch(console.error)
+    .finally(()=>setLoadingGetLoans(false))
 
+  }
+  const fetchRequest=()=>{
+    setLoadinRequests(true)
+      getReceivedRequests()
+    .then(data =>{setRequests(data), setRequestsCount(data.filter(r => r.status === "Pending").length)})
+    .catch(console.error)
+    .finally(()=>setLoadinRequests(false))
+  }
   useEffect(() => {
      getMeRequest()
     .then(setProfile)
@@ -34,19 +62,12 @@ const MyAccountPage = () => {
     )
     .finally(() => setIsLoading(false));
 
-  const isActive = l => l.status === "Active" || l.status === "AwaitingPickup";
+  
 
-  getBorrowedLoans()
-    .then(data => setMyLoansCount(data.filter(isActive).length))
-    .catch(console.error);
-
-  getlentLoans()
-    .then(data => setGetLoansCount(data.filter(isActive).length))
-    .catch(console.error);
-
-  getReceivedRequests()
-    .then(data => setRequestsCount(data.filter(r => r.status === "Pending").length))
-    .catch(console.error);
+fetchMyLoans()
+fetchGetLoans()
+fetchRequest()
+ 
   }, []);
 
   if (isLoading) {
@@ -77,6 +98,7 @@ const MyAccountPage = () => {
         myLoansCount={myLoansCount}
         getLoansCount={getLoansCount}
         requestsCount={requestsCount}
+        fetchFuncs={{fetchGetLoans,fetchMyLoans,fetchRequest}}
       />
 
       <section className="account-tab-content">
@@ -91,9 +113,9 @@ const MyAccountPage = () => {
         {activeTab === "books" && <MyBooksPage/> }
 
         {activeTab === "notifications" && <NotificationsPage />}
-        {activeTab === "myloans" && <MyBorrowedBooksPage setMyLoansCount={setMyLoansCount}/>}
-        {activeTab === "getloans" && <MyLentBooksPage setGetLoansCount={setGetLoansCount}/>}
-        {activeTab === "getrequests" && <ReceivedRequestsPage setRequestsCount={setRequestsCount}/>}
+        {activeTab === "myloans" && <MyBorrowedBooksPage loans={myLoans} setLoans={setMyLoans} setMyLoansCount={setMyLoansCount} loading={loadingMyLoans} />}
+        {activeTab === "getloans" && <MyLentBooksPage loans={getLoans} setLoans={setGetLoans} setGetLoansCount={setGetLoansCount} loading={loadingGetLoan} />}
+        {activeTab === "getrequests" && <ReceivedRequestsPage requests={requests} setRequests={setRequests} setRequestsCount={setRequestsCount} loading={loadinRequests} />}
         {activeTab === "waitlist" && <MyWaitlistsPage />}
 
       </section>
