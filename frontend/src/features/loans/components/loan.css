@@ -41,6 +41,10 @@ max-width: 1400px
     /* width: auto; */
     object-fit: contain
 }
+.loan-img-placeholder{
+     height: 110px;
+     width: 90px;
+}
 .loading-loans{
    
   text-align: center;
@@ -64,6 +68,12 @@ justify-content: start;}
     height: 200px;
     display: flex;
     align-items: center;
+    border: 1px solid #c0c9be;
+  border-radius: 8px;
+  background: #f6f3ee;
+  padding: 8px 12px;
+  color: #414941;
+  margin-bottom: 5px;
 }
 .loan-card-right{
     display: flex;
@@ -325,4 +335,30 @@ justify-content: start;}
     .confirmation-modal {
         padding: 20px;
     }
+}
+.reviews-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: 90%;
+  max-width: 550px;
+  max-height: 80vh;
+  overflow-y: auto;
+
+  border: 1px solid #C0C9BE;
+  border-radius: 12px;
+  padding: 25px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.dialog-close {
+  display: block;
+  margin-right: auto;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 20px;
 }

@@ -7,6 +7,7 @@ import MyRequestsPage from '../../loanRequests/pages/MyRequestsPage'
 const MyBorrowedBooksPage = ({loans ,setLoans,setMyLoansCount,loading}) => {
 
   const activeLoans=loans.filter(loan=>loan.status==='Active'||loan.status==='AwaitingPickup')
+  const inActiveLoans=loans.filter(loan=>loan.status==='Returned')
   if (!loading)setMyLoansCount(activeLoans.length)
   return (<div className='loans-container'>
   <div className='loan-borrower-header'>
@@ -16,6 +17,11 @@ const MyBorrowedBooksPage = ({loans ,setLoans,setMyLoansCount,loading}) => {
     {activeLoans.length===0&&!loading?
     <p className='loans-not-found'>אין השאלות פעילות</p>:<ul className='loan-ul'>{
     activeLoans.map(loan=><LoanCard key={loan._id} loan={loan} type="borrowed"/>)}</ul>}
+    <h2>ספרים שהחזרתי</h2>
+       {inActiveLoans.length===0&&!loading?
+    <p className='loans-not-found'>לא נמצאו השאלות</p>:<ul className='loan-ul'>{
+    inActiveLoans.map(loan=><LoanCard key={loan._id} loan={loan} type="borrowed"/>)}</ul>}
+    
     <h2>היסטוריית הבקשות שלי</h2>
     <MyRequestsPage/>
     </div>
