@@ -1,0 +1,140 @@
+
+.ai-book-search {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid #c0c9be;
+  border-radius: 8px;
+  background: #f6f3ee;
+}
+
+.ai-book-search__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-book-search__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-book-search__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: #e5ebe3;
+  color: #003e1c;
+  font-size: 22px;
+}
+
+.ai-book-search__title h2 {
+  margin: 0 0 3px;
+  color: #1c1c19;
+  font-family: "Alef", "Assistant", sans-serif;
+  font-size: 20px;
+}
+
+.ai-book-search__title p {
+  margin: 0;
+  color: #717970;
+  font-size: 14px;
+}
+
+.ai-book-search__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-book-search__form textarea {
+  width: 100%;
+  min-height: 68px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #c0c9be;
+  border-radius: 6px;
+  background: #fff;
+  color: #1c1c19;
+  font: 14px/1.5 "Assistant", sans-serif;
+  outline: none;
+}
+
+.ai-book-search__form textarea::placeholder {
+  color: #92998f;
+}
+
+.ai-book-search__form textarea:focus {
+  border-color: #003e1c;
+  box-shadow: 0 0 0 2px rgba(0, 62, 28, 0.15);
+}
+
+.ai-book-search__form textarea:disabled {
+  background: #eeece7;
+  cursor: not-allowed;
+}
+
+.ai-book-search__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ai-book-search__hint {
+  color: #717970;
+  font-size: 12px;
+}
+
+.ai-book-search__footer button {
+  flex: none;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid #003e1c;
+  border-radius: 6px;
+  background: #003e1c;
+  color: #fff;
+  font: 600 14px "Assistant", sans-serif;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.ai-book-search__footer button:hover:not(:disabled) {
+  background: #005329;
+}
+
+.ai-book-search__footer button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 620px) {
+  .ai-book-search {
+    padding: 16px;
+  }
+
+  .ai-book-search__title {
+    align-items: flex-start;
+  }
+
+  .ai-book-search__title h2 {
+    font-size: 18px;
+  }
+
+  .ai-book-search__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ai-book-search__footer button {
+    width: 100%;
+  }
+}
