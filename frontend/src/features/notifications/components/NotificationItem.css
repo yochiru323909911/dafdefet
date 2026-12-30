@@ -1,7 +1,8 @@
+
 .notification-item {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 20px;
     padding: 18px;
     border: 1px solid #e5ded3;
@@ -64,6 +65,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    align-self: center;
 }
 
 .notification-item-actions button {
