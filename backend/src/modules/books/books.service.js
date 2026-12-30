@@ -52,6 +52,7 @@ async function createBook(bookData, coverFile) {
   }
   return Book.findById(book._id).populate('category genre');
 }
+//get books 
 
 async function getBooks(filters = {}) {
   // Exclude books removed by Admin from the catalog
@@ -68,6 +69,30 @@ async function getBooks(filters = {}) {
   if (typeof filters.author === 'string' && filters.author.trim()) {
     query.author = new RegExp(`^${escapeRegex(filters.author.trim())}$`, 'i');
   }
+  // Additional filters for AI search
+if (filters.categoryId) {
+  query.category = filters.categoryId;
+}
+
+if (filters.genreId) {
+  query.genre = filters.genreId;
+}
+
+if (typeof filters.minRating === 'number') {
+  query.rating = { $gte: filters.minRating };
+}
+
+if (filters.availableOnly === true) {
+  const availableBookIds = await BookCopy.distinct('bookId', {
+    availabilityStatus: 'available',
+  });
+
+  if (availableBookIds.length === 0) {
+    return [];
+  }
+
+  query._id = { $in: availableBookIds };
+}
 
   const books = await Book.find(query).populate('category genre');
   if (!filters.includeCopies || books.length === 0) {
@@ -150,6 +175,8 @@ async function getBooks(filters = {}) {
     };
   });
 }
+
+
 
 function normalizeIdList(value) {
   if (value === undefined) {
