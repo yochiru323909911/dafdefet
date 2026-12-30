@@ -127,6 +127,54 @@ export async function searchBooks(searchTerm) {
   return data;
 }
 
+
+export async function searchGoogleBooks(searchTerm, { signal } = {}) {
+  const term = searchTerm.trim();
+
+  if (!term) {
+    return [];
+  }
+
+  const params = new URLSearchParams({
+    q: `intitle:${term}`,
+    maxResults: '10',
+    orderBy: 'relevance',
+    printType: 'books',
+    key: import.meta.env.VITE_GOOGLE_BOOKS_API_KEY,
+  });
+
+  const response = await fetch(
+    `https://www.googleapis.com/books/v1/volumes?${params.toString()}`,
+    {
+      method: 'GET',
+      signal,
+    },
+  );
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.error?.message || 'חיפוש הספרים ב-Google Books נכשל.',
+    );
+  }
+
+  return (data?.items || []).map((item) => {
+    const volumeInfo = item.volumeInfo || {};
+
+    return {
+      googleBooksId: item.id,
+      title: volumeInfo.title || '',
+      author: (volumeInfo.authors || []).join(', '),
+      description: volumeInfo.description || '',
+      imageUrl: volumeInfo.imageLinks?.thumbnail || '',
+      categories: volumeInfo.categories || [],
+      publisher: volumeInfo.publisher || '',
+      publishedDate: volumeInfo.publishedDate || '',
+    };
+  });
+}
+
 export async function getCategories() {
   const response = await fetch(`${API_BASE_URL}/api/categories`);
   const data = await response.json().catch(() => null);

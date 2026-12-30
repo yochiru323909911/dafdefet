@@ -230,7 +230,7 @@ const CatalogPage = () => {
           ) : filteredBooks?.length > 0 ? (
             <section className="catalog-grid" aria-label="רשימת ספרים">
               {filteredBooks.map((book) => (
-                <BookCard key={book._id} book={book} />
+                <BookCard key={book._id} book={book} statusView={true}/>
               ))}
             </section>
           ) : (

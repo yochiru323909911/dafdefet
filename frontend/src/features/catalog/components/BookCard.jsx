@@ -57,7 +57,14 @@ const getCopySummaryLabel = (copySummary) => {
         .join(' · ')
 }
 
-const BookCard = ({ book, onSelect, compact = false, readOnly = false, copyCondition = '' }) => {
+const BookCard = ({
+    book,
+    onSelect,
+    compact = false,
+    readOnly = false,
+    copyCondition = '',
+    statusView = false,
+}) => {
     const navigate = useNavigate()
     const locationsDialog = useRef(null)
     const [failedCoverUrl, setFailedCoverUrl] = useState('')
@@ -139,10 +146,9 @@ const BookCard = ({ book, onSelect, compact = false, readOnly = false, copyCondi
         <article className={`book-card${compact ? ' book-card--compact' : ''}`}>
             <button
                 type="button"
-                disabled={readOnly}
+                disabled={readOnly && !onSelect}
                 className="book-card__button"
-                onClick={openBook}
-                aria-label={`לפרטי הספר ${book.title}`}
+                onClick={readOnly && onSelect ? () => onSelect(book) : openBook}
             >
                 <div className="book-card__cover" aria-hidden="true">
                     {cover && failedCoverUrl !== cover ? (
@@ -159,7 +165,7 @@ const BookCard = ({ book, onSelect, compact = false, readOnly = false, copyCondi
                 <div className="book-card__content">
                     <div className="book-card__top">
                         <span className="book-card__genre">{genre}</span>
-                        {!copyCondition && (
+                        {!copyCondition && statusView && (
                             <span className={`book-status book-status--${statusVariant}`}>
                                 {statusLabel}
                             </span>
