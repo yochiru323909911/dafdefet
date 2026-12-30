@@ -7,6 +7,7 @@ export const createBookSchema = Joi.object({
   imageUrl: Joi.string().trim().uri({ scheme: ['http', 'https'] }).max(2048).optional(),
   category: objectId.required(),
   genre: objectId.required(),
+  description: Joi.string().trim().max(5000).optional(),
 });
 
 export const getBooksQuerySchema = Joi.object({
