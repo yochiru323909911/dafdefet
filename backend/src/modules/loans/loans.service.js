@@ -6,6 +6,7 @@ import ApiError from "../../utils/ApiError.js";
 import BookCopy from "../../models/BookCopy.js";
 import { getBooksHandler } from "../books/books.controller.js";
 import LoanRequest from "../../models/LoanRequest.js";
+import { dispatchNotification } from "../../services/notificationDispatcher.service.js";
 
 export const getMyBorrowings = async (userId) => {
     const user = await User.findById(userId);
@@ -91,8 +92,7 @@ export const pickupBook = async (userId, loanId) => {
 
                 await loan.save({ session });
                 await book.save({ session });
-
-                return { expired: true, book };
+                return { expired: true, loan, book };
             }
 
             // pickup is valid
@@ -109,10 +109,32 @@ export const pickupBook = async (userId, loanId) => {
 
             return { expired: false, loan, book };
         });
-
-        // handle expired pickup after transaction
+        // Handle expired pickup after transaction
         if (result.expired) {
-            //notify wait list of result.book
+            try {
+                const title = "מועד איסוף הספר פג";
+                const message = "לא אספת את הספר במועד שנקבע, ולכן ההשאלה בוטלה והספר חזר להיות זמין.";
+
+                await dispatchNotification(
+                    {
+                        userId: result.loan.borrowerId,
+                        type: "LOAN_EXPIRED",
+                        title,
+                        message,
+                        relatedId: result.loan._id,
+                        relatedModel: "Loan"
+                    },
+                    {
+                        subject: title,
+                        text: message,
+                        html: `<p>${message}</p>`
+                    }
+                );
+            } catch (error) {
+                console.error("Failed to send loan expired notification:", error);
+            }
+
+            // notify wait list of result.book
             throw new ApiError("pick up deadline has passed", 400);
         }
 
@@ -122,6 +144,7 @@ export const pickupBook = async (userId, loanId) => {
         await session.endSession();
     }
 };
+
 
 export const returnBook = async (userId, loanId) => {
     const session = await mongoose.startSession();
@@ -174,18 +197,40 @@ export const returnBook = async (userId, loanId) => {
             await book.save({ session });
 
             return { loan, book };
-
         });
 
-        //notify wait list on result.book
+        // Send notification to the borrower after successful return
+        try {
+            const title = "הספר הוחזר בהצלחה";
+            const message = "הספר שהשאלת סומן כמוחזר במערכת. תודה!";
+
+            await dispatchNotification(
+                {
+                    userId: result.loan.borrowerId,
+                    type: "LOAN_RETURNED",
+                    title,
+                    message,
+                    relatedId: result.loan._id,
+                    relatedModel: "Loan"
+                },
+                {
+                    subject: title,
+                    text: message,
+                    html: `<p>${message}</p>`
+                }
+            );
+        } catch (error) {
+            console.error("Failed to send loan returned notification:", error);
+        }
+
+        // notify wait list on result.book
         return result.loan;
 
-    }
-
-    finally {
+    } finally {
         await session.endSession();
     }
 };
+
 
 export const cancelLoan = async (userId, loanId) => {
     const session = await mongoose.startSession();
@@ -222,6 +267,29 @@ export const cancelLoan = async (userId, loanId) => {
 
             return { loan, book };
         });
+        // Notify the lender that the loan was cancelled
+        try {
+            const title = "ההשאלה בוטלה";
+            const message = "הלווה ביטל את ההשאלה לפני איסוף הספר.";
+
+            await dispatchNotification(
+                {
+                    userId: result.loan.lenderId,
+                    type: "LOAN_CANCELLED",
+                    title,
+                    message,
+                    relatedId: result.loan._id,
+                    relatedModel: "Loan"
+                },
+                {
+                    subject: title,
+                    text: message,
+                    html: `<p>${message}</p>`
+                }
+            );
+        } catch (error) {
+            console.error("Failed to send loan cancelled notification:", error);
+        }
 
         // notify the waitList- result.book
 
@@ -263,7 +331,28 @@ export const checkOverdueLoans = async () => {
             });
 
             if (result) {
-                // notify the user who gets blocked
+                try {
+                    const title = "חשבונך נחסם";
+                    const message = "חשבונך נחסם עקב איחור בהחזרת ספר. יש להחזיר את הספר כדי להסדיר את החסימה.";
+
+                    await dispatchNotification(
+                        {
+                            userId: result._id,
+                            type: "USER_BLOCKED",
+                            title,
+                            message,
+                            relatedId: loan._id,
+                            relatedModel: "Loan"
+                        },
+                        {
+                            subject: title,
+                            text: message,
+                            html: `<p>${message}</p>`
+                        }
+                    );
+                } catch (error) {
+                    console.error("Failed to send overdue notification:", error);
+                }
             }
         }
         finally {
@@ -310,6 +399,31 @@ export const expirePickup = async () => {
                 return { loan: currentLoan, book };
             });
 
+            if (result?.loan) {
+                try {
+                    const title = "מועד איסוף הספר פג";
+                    const message = "לא אספת את הספר במועד שנקבע, ולכן ההשאלה בוטלה והספר חזר להיות זמין.";
+
+                    await dispatchNotification(
+                        {
+                            userId: result.loan.borrowerId,
+                            type: "LOAN_EXPIRED",
+                            title,
+                            message,
+                            relatedId: result.loan._id,
+                            relatedModel: "Loan"
+                        },
+                        {
+                            subject: title,
+                            text: message,
+                            html: `<p>${message}</p>`
+                        }
+                    );
+                } catch (error) {
+                    console.error("Failed to send loan expired notification:", error);
+                }
+            }
+
             if (result?.book) {
                 // notify the waitList of result.book
             }
@@ -319,10 +433,11 @@ export const expirePickup = async () => {
         }
     }
 };
+
 export const sendDueDateReminders = async () => {
     const now = new Date();
 
-    // תחילת היום בעוד יומיים
+    // Calculate the date two days from now
     const targetDate = new Date(now);
     targetDate.setDate(targetDate.getDate() + 2);
     targetDate.setHours(0, 0, 0, 0);
@@ -342,17 +457,32 @@ export const sendDueDateReminders = async () => {
 
     for (const loan of loans) {
         try {
-            //notify borrrower-duedate in 2 days!
+            const title = "תזכורת להחזרת ספר";
+            const message = "נותרו יומיים עד למועד החזרת הספר שהשאלת. נא להחזיר אותו בזמן.";
+
+            await dispatchNotification(
+                {
+                    userId: loan.borrowerId,
+                    type: "LOAN_REMINDER",
+                    title,
+                    message,
+                    relatedId: loan._id,
+                    relatedModel: "Loan"
+                },
+                {
+                    subject: title,
+                    text: message,
+                    html: `<p>${message}</p>`
+                }
+            );
 
             loan.dueDateReminderSentAt = new Date();
             await loan.save();
-            console.log();
-            
 
-        } catch (err) {
+        } catch (error) {
             console.error(
                 `Failed to send reminder for loan ${loan._id}:`,
-                err
+                error
             );
         }
     }

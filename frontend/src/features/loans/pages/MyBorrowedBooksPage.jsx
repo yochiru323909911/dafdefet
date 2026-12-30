@@ -1,7 +1,8 @@
+
 import React, { useEffect, useState } from 'react'
-import {getBorrowedLoans} from '../loans.api'
+import { getBorrowedLoans } from '../loans.api'
 import LoanCard from '../components/LoanCard'
-import '../components/loan.css'
+import LoanReviewsSection from '../../reviews/components/LoanReviewsSection'
 import MyRequestsPage from '../../loanRequests/pages/MyRequestsPage'
 const MyBorrowedBooksPage = ({loans ,setLoans,setMyLoansCount,loading}) => {
 
