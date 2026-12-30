@@ -141,7 +141,7 @@ const LoanReviewsSection = ({ loan }) => {
 
   return (
     <section className="loan-reviews-section">
-      <h3>דירוגים וביקורות</h3>
+      {/* <h3>דירוגים וביקורות</h3> */}
 
       {isBorrower && (
         <>

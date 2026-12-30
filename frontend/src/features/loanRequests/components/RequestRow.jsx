@@ -1,4 +1,5 @@
 import { useState } from "react";
+import StarRating from '../../reviews/components/StarRating.jsx'
 
 function RequestRow({request,active,approve,reject}) {
     const [btnText1,setBtnText1]=useState('אישור בקשה')
@@ -21,14 +22,11 @@ function RequestRow({request,active,approve,reject}) {
            <div className="borrower-name-rating">
           <h5>{request.borrowerId?.fullName}</h5>
           
-             <div className="account-rating request-borrower-rating">
-            <span className="rating-stars request-rating">
-              {"★".repeat(Math.round(rating))}
-              {"☆".repeat(5 - Math.round(rating))}
-            </span>
-
-            <span className="request-rating">{rating.toFixed(1)}</span>
-          </div>
+           <StarRating
+          value={request.borrowerId?.borrowerRating}
+          interactive={false}
+          showValue={true}
+            />
           </div><p>
              הוגשה :{new Date(request.requestedAt).toLocaleDateString('he-IL')}
          </p>
