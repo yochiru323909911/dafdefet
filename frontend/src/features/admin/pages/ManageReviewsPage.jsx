@@ -5,6 +5,7 @@ import {
 } from '../admin.api.js'
 
 import ReviewsTable from '../components/ReviewsTable.jsx'
+import './adminPages.css'
 
 // עמוד ניהול ביקורות בממשק הניהול
 const ManageReviewsPage = () => {
@@ -52,13 +53,13 @@ const ManageReviewsPage = () => {
 
     return (
         <div className="admin-page">
-            <h1>ניהול ביקורות</h1>
-
-            <p>
-                בעמוד זה ניתן לצפות בביקורות שנכתבו במערכת
-                ולהסיר ביקורות לפי הצורך.
-            </p>
-
+            <div className="admin-page-header">
+                <h1>ניהול ביקורות</h1>
+                <p>
+                    בעמוד זה ניתן לצפות בביקורות שנכתבו במערכת
+                    ולהסיר ביקורות לפי הצורך.
+                </p>
+            </div>
             {error && (
                 <p className="admin-error">
                     {error}

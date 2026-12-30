@@ -1,0 +1,80 @@
+
+/* מבנה כללי של עמודי הניהול */
+.admin-page {
+    direction: rtl;
+    width: 92%;
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 24px;
+}
+
+/* אזור הכותרת והתיאור */
+.admin-page-header {
+    margin-bottom: 32px;
+    padding: 28px 32px;
+    background: linear-gradient(135deg, #f8f6f0, #f1eee6);
+    border: 1px solid #e8e2d9;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(63, 81, 66, 0.05);
+}
+
+/* כותרת העמוד */
+.admin-page-header h1 {
+    position: relative;
+    color: #3f5142;
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 18px;
+    padding-bottom: 16px;
+}
+
+/* קו דקורטיבי מתחת לכותרת */
+.admin-page-header h1::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 180px;
+    height: 4px;
+    background-color: #a7835e;
+    border-radius: 4px;
+}
+
+/* תיאור העמוד */
+.admin-page-header p {
+    color: #716f68;
+    font-size: 16px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .admin-page {
+        width: 100%;
+        margin: 20px auto;
+        padding: 12px;
+    }
+
+    .admin-page-header {
+        padding: 22px 20px;
+        margin-bottom: 24px;
+    }
+
+    .admin-page-header h1 {
+        font-size: 24px;
+    }
+
+    .admin-page-header p {
+        font-size: 14px;
+    }
+}
+
+/* כותרות משנה בעמודי הניהול */
+.admin-page h2 {
+    color: #3f5142;
+    font-size: 21px;
+    font-weight: 650;
+    margin: 32px 0 18px;
+    padding-right: 12px;
+    border-right: 4px solid #a7835e;
+}
