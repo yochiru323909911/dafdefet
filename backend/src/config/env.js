@@ -22,5 +22,12 @@ if (
     'JWT_SECRET must be set to a unique secret of at least 32 characters in backend/.env.'
   );
 }
+const openaiApiKey = process.env.OPENAI_API_KEY?.trim();
 
-export { port };
+if (!openaiApiKey) {
+  throw new Error(
+    'OPENAI_API_KEY must be set in backend/.env.'
+  );
+}
+
+export { port, openaiApiKey  };

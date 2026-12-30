@@ -108,6 +108,7 @@ const MyBooksPage = () => {
                           locations: [],
                         },
                       }}
+                      statusView={true}
                     />
                     <button
                       className="my-books-entry__delete"

@@ -1,3 +1,4 @@
+
 import LoanRequest from "../../models/LoanRequest.js";
 import User from "../../models/User.js";
 import BookCopy from "../../models/BookCopy.js";
@@ -86,8 +87,8 @@ export const createRequest = async (userId, request) => {
         await sendLoanNotification(
             newRequest.ownerId,
             "LOAN_REQUEST",
-            "New loan request",
-            "Someone requested to borrow your book.",
+            "התקבלה בקשת השאלה חדשה",
+            "משתמש ביקש לשאול את הספר שלך.",
             newRequest.request._id
         );
         return newRequest.request;
@@ -96,6 +97,7 @@ export const createRequest = async (userId, request) => {
         await session.endSession();
     }
 };
+
 export const getMyLoanRequests = async (userId) => {
     const findUser = await User.findById(userId)
     if (!findUser || findUser.isBlocked)
@@ -110,7 +112,8 @@ export const getMyLoanRequests = async (userId) => {
       path: "OwnerId",
       select: "fullName city"}]})
     return myRequests
-}
+};
+
 export const getReceivedRequests = async (userId) => {
     const findUser = await User.findById(userId)
     if (!findUser || findUser.isBlocked)
@@ -127,7 +130,7 @@ export const getReceivedRequests = async (userId) => {
       path: "OwnerId",
       select: "fullName city"}]})
     return ReceiverRequests
-}
+};
 
 export const approveLoanRequest = async (userId, requestId) => {
     const session = await mongoose.startSession();
@@ -205,8 +208,8 @@ export const approveLoanRequest = async (userId, requestId) => {
         await sendLoanNotification(
             result.request.borrowerId,
             "LOAN_APPROVED",
-            "Loan request approved",
-            "Your request to borrow the book has been approved.",
+            "בקשת ההשאלה אושרה",
+            "בקשתך להשאיל את הספר אושרה.",
             result.request._id
         );
 
@@ -215,8 +218,8 @@ export const approveLoanRequest = async (userId, requestId) => {
             await sendLoanNotification(
                 rejectedRequest.borrowerId,
                 "LOAN_REJECTED",
-                "Loan request rejected",
-                "Another borrower was approved for this book.",
+                "בקשת ההשאלה לא אושרה",
+                "משתמש אחר קיבל אישור להשאיל את הספר.",
                 rejectedRequest._id
             );
         }
@@ -227,6 +230,7 @@ export const approveLoanRequest = async (userId, requestId) => {
         await session.endSession();
     }
 };
+
 export const rejectLoanRequest = async (userId, requestId) => {
     const request = await LoanRequest.findById(requestId)
     if (!request)
@@ -247,13 +251,13 @@ export const rejectLoanRequest = async (userId, requestId) => {
     await sendLoanNotification(
         request.borrowerId,
         "LOAN_REJECTED",
-        "Loan request rejected",
-        "Your request to borrow the book has been rejected.",
+        "בקשת ההשאלה נדחתה",
+        "בקשתך להשאיל את הספר נדחתה.",
         request._id
     );
 
     return request
-}
+};
 
 export const cancelLoanRequest = async (userId, requestId) => {
     const session = await mongoose.startSession();
@@ -284,8 +288,6 @@ export const cancelLoanRequest = async (userId, requestId) => {
                 if (loan.status !== "AwaitingPickup")
                     throw new ApiError("the loan is not waiting for pickup", 409);
 
-
-
                 loan.status = "Canceled";
                 bookCopy.availabilityStatus = "available";
 
@@ -312,8 +314,8 @@ export const cancelLoanRequest = async (userId, requestId) => {
         await sendLoanNotification(
             result.ownerId,
             "LOAN_CANCELLED",
-            "Loan request cancelled",
-            "A borrower has cancelled the request for your book.",
+            "בקשת ההשאלה בוטלה",
+            "השואל ביטל את הבקשה להשאיל את הספר שלך.",
             result.request._id
         );
 

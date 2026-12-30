@@ -1,8 +1,10 @@
+
 import {
   createBook,
   getBookById,
   getBookMapLocations,
   getBooks,
+  searchGoogleBooks,
 } from './books.service.js';
 
 async function createBookHandler(request, response) {
@@ -100,9 +102,35 @@ async function getBookByIdHandler(request, response) {
   }
 }
 
+async function searchGoogleBooksHandler(request, response) {
+  try {
+    const searchTerm = typeof request.query.search === 'string'
+      ? request.query.search.trim()
+      : '';
+
+    if (!searchTerm) {
+      return response.status(400).json({
+        message: 'Search term is required.',
+      });
+    }
+
+    const books = await searchGoogleBooks(searchTerm);
+    return response.status(200).json(books);
+  } catch (error) {
+    console.error('Failed to search Google Books:', error.message);
+
+    return response.status(error.status || 500).json({
+      message: error.status === 502
+        ? 'חיפוש הספרים ב-Google Books נכשל. נסי שוב מאוחר יותר.'
+        : 'לא ניתן לבצע חיפוש ב-Google Books כרגע.',
+    });
+  }
+}
+
 export {
   createBookHandler,
   getBooksHandler,
   getBookMapHandler,
   getBookByIdHandler,
+  searchGoogleBooksHandler,
 };

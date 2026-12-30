@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react'
 import useAuth from '../../../hooks/useAuth'
 import {
@@ -8,6 +9,7 @@ import {
 
 import BookReviewForm from './BookReviewForm'
 import UserRatingForm from './UserRatingForm'
+import './LoanReviewsSection.css'
 
 const getId = (value) => {
   return value?._id || value
@@ -143,52 +145,54 @@ const LoanReviewsSection = ({ loan }) => {
     <section className="loan-reviews-section">
       {/* <h3>דירוגים וביקורות</h3> */}
 
-      {isBorrower && (
-        <>
-          <div>
-            <h4>דירוג הספר</h4>
+      <div className="loan-reviews-grid">
+        {isBorrower && (
+          <>
+            <div className="loan-review-card">
+              {existingReviews.BOOK ? (
+                <p className="loan-review-completed">
+                  כבר שלחת ביקורת על הספר הזה.
+                </p>
+              ) : (
+                <BookReviewForm
+                  loanId={loanId}
+                  onReviewSubmitted={handleReviewSubmitted}
+                />
+              )}
+            </div>
 
-            {existingReviews.BOOK ? (
-              <p>כבר שלחת ביקורת על הספר הזה.</p>
-            ) : (
-              <BookReviewForm
-                loanId={loanId}
-                onReviewSubmitted={handleReviewSubmitted}
-              />
-            )}
-          </div>
+            <div className="loan-review-card">
+              {existingReviews.LENDER ? (
+                <p className="loan-review-completed">
+                  כבר דירגת את המשאיל בהשאלה הזו.
+                </p>
+              ) : (
+                <UserRatingForm
+                  loanId={loanId}
+                  type="LENDER"
+                  onReviewSubmitted={handleReviewSubmitted}
+                />
+              )}
+            </div>
+          </>
+        )}
 
-          <div>
-            <h4>דירוג המשאיל</h4>
-
-            {existingReviews.LENDER ? (
-              <p>כבר דירגת את המשאיל בהשאלה הזו.</p>
+        {isLender && (
+          <div className="loan-review-card">
+            {existingReviews.BORROWER ? (
+              <p className="loan-review-completed">
+                כבר דירגת את השואל בהשאלה הזו.
+              </p>
             ) : (
               <UserRatingForm
                 loanId={loanId}
-                type="LENDER"
+                type="BORROWER"
                 onReviewSubmitted={handleReviewSubmitted}
               />
             )}
           </div>
-        </>
-      )}
-
-      {isLender && (
-        <div>
-          <h4>דירוג השואל</h4>
-
-          {existingReviews.BORROWER ? (
-            <p>כבר דירגת את השואל בהשאלה הזו.</p>
-          ) : (
-            <UserRatingForm
-              loanId={loanId}
-              type="BORROWER"
-              onReviewSubmitted={handleReviewSubmitted}
-            />
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </section>
   )
 }

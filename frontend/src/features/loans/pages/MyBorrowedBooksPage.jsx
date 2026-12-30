@@ -1,6 +1,3 @@
-
-import React, { useEffect, useState } from 'react'
-import { getBorrowedLoans } from '../loans.api'
 import LoanCard from '../components/LoanCard'
 import LoanReviewsSection from '../../reviews/components/LoanReviewsSection'
 import MyRequestsPage from '../../loanRequests/pages/MyRequestsPage'
