@@ -27,6 +27,8 @@ import MyAccountPage from '../features/profile/pages/MyAccountPage'
 import NotFoundPage from '../pages/not-found/NotFoundPage'
 import AdminRoute from '../components/guards/AdminRoute'
 import ProtectedRoute from '../components/guards/ProtectedRoute'
+import PublicProfilePage from '../features/profile/pages/PublicProfilePage'
+
 
 
 
@@ -61,6 +63,7 @@ const router = createBrowserRouter([
                     { path: "my-books", element: <MyBooksPage /> },
                     { path: "notifications", element: <NotificationsPage /> },
                     { path: "my-account", element: <MyAccountPage /> },
+                    { path: "users/:userId", element: <PublicProfilePage /> },
                     { path: "my-wait-list", element: <MyWaitlistsPage /> },
 
                     // Admin routes - administrators only

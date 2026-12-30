@@ -19,7 +19,7 @@ const BooksTable = ({
 
     return (
         <div className="admin-table-container">
-            <table className="admin-table">
+            <table className="admin-table admin-books-table">
                 <thead>
                     <tr>
                         <th>שם הספר</th>
