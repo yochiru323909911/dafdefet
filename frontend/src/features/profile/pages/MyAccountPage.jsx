@@ -16,13 +16,16 @@ import ReceivedRequestsPage from "../../loanRequests/pages/ReceivedRequestsPage.
 import MyWaitlistsPage from "../../waitlist/pages/MyWaitlistsPage.jsx";
 import {getBorrowedLoans,getlentLoans} from '../../loans/loans.api.js'
 import {getReceivedRequests} from '../../loanRequests/loanRequests.api.js'
+import { useLocation } from 'react-router';
+
 
 const MyAccountPage = () => {
+  const location = useLocation();
   const [profile, setProfile] = useState(null);
-  const [activeTab, setActiveTab] = useState("personal");
-    const [myLoansCount, setMyLoansCount] = useState();
-    const [getLoansCount, setGetLoansCount] = useState();
-    const [requestsCount, setRequestsCount] = useState();
+  const [activeTab, setActiveTab] = useState(location.state?.tab || 'personal');
+  const [myLoansCount, setMyLoansCount] = useState();
+  const [getLoansCount, setGetLoansCount] = useState();
+  const [requestsCount, setRequestsCount] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [myLoans, setMyLoans] = useState([]);
