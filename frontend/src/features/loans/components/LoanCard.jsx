@@ -99,13 +99,19 @@ function LoanCard({ loan, type, pickup, returnBook }) {
         <>
             <li className="loan-card">
                 <div className="loan-card-right">
-                    <img
-                        className="loan-img-book"
-                        src={loan.bookCopyId?.bookId?.imageUrl}
-                        alt={loan.bookCopyId?.bookId?.title || "תמונת ספר"}
-                        height={80}
-                        width={90}
-                    />
+                  {loan.bookCopyId?.bookId?.imageUrl ? (
+    <img
+        className="loan-img-book"
+        src={loan.bookCopyId.bookId.imageUrl}
+        alt={loan.bookCopyId.bookId.title || "תמונת ספר"}
+        height={80}
+        width={90}
+    />
+) : (
+    <div className="book-image-placeholder loan-img-placeholder">
+        {loan.bookCopyId?.bookId?.title?.charAt(0)}
+    </div>
+)}
 
                     <div className="loan-book-details">
                         <span className={`loan-status ${loan.status}`}>

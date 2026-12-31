@@ -1,3 +1,4 @@
+
 .received-requests-page {
   width: 90%;
   max-width: 1200px;
@@ -36,7 +37,21 @@
   object-fit: cover;
   border-radius: 5px;
 }
-
+ .book-image-placeholder{
+       width: 42px;
+        height: 58px ;
+        flex-shrink: 0;
+          border: 1px solid #C0C9BE!important;
+  border-radius: 6px;
+  background-color: #F5F5F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #003E1C;
+  font-size: 28px;
+  font-weight: bold;
+  flex-shrink: 0;
+    }
 .book-info h3 {
   margin: 0 0 6px;
   color: #003E1C;
@@ -183,7 +198,7 @@
         height: 58px;
         flex-shrink: 0;
     }
-
+   
     .book-info h3 {
         font-size: 15px;
     }
@@ -263,7 +278,7 @@
   border-radius: 50%;
   object-fit: cover;
 }
-
+ 
 .approve-btn,
 .reject-btn {
   padding: 7px 13px;

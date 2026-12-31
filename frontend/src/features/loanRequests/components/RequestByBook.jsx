@@ -1,4 +1,5 @@
 import RequestRow from "./RequestRow";
+import '../pages/receivedRequests.css'
 function RequestByBook({group,approve,reject}) {
   
     const book=group.bookCopy.bookId
@@ -8,7 +9,13 @@ function RequestByBook({group,approve,reject}) {
       <div className="book-requests-header">
 
         <div className="book-info">
-          <img src={book.imageUrl} alt={book.title} />
+          {book.imageUrl ? (
+  <img src={book.imageUrl} alt={book.title} />
+) : (
+  <div className="book-image-placeholder">
+    {book.title?.charAt(0)}
+  </div>
+)}
 
           <div>
             <h3>{book.title}</h3>
