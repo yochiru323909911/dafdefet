@@ -165,6 +165,7 @@ const MyBooksPage = () => {
                           locations: [],
                         },
                       }}
+                      statusView={true}
                     />
 
                     <button

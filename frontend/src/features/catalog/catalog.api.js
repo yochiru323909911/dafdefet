@@ -1,3 +1,4 @@
+
 import { API_BASE_URL, getAuthHeaders } from '../../services/api';
 
 export async function getBooksHandler({ includeCopies = false } = {}) {
@@ -122,6 +123,39 @@ export async function searchBooks(searchTerm) {
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error(data?.message || 'Failed to search books.');
+  }
+
+  return data;
+}
+
+export async function searchGoogleBooks(searchTerm, { signal } = {}) {
+  const term = searchTerm.trim();
+
+  if (!term) {
+    return [];
+  }
+
+  const params = new URLSearchParams({
+    search: term,
+  });
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/books/google-search?${params.toString()}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      signal,
+    },
+  );
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.message || 'חיפוש הספרים ב-Google Books נכשל.',
+    );
   }
 
   return data;

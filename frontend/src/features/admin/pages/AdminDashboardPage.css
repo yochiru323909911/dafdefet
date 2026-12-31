@@ -1,0 +1,299 @@
+
+/* מבנה כללי */
+.admin-dashboard {
+    direction: rtl;
+    max-width: 1200px;
+    width: 92%;
+    margin: 30px auto;
+    padding: 18px;
+}
+/* אזור הכותרת הראשי */
+.admin-dashboard-header {
+    margin-bottom: 28px;
+    padding: 24px 28px;
+    background: linear-gradient(135deg, #f8f6f0, #f1eee6);
+    border: 1px solid #e8e2d9;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(63, 81, 66, 0.05);
+}
+
+/* כותרת */
+.admin-dashboard-header h1 {
+    position: relative;
+    color: #3f5142;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0 0 13px;
+    padding-bottom: 13px;
+}
+
+/* קו מתחת לכותרת */
+.admin-dashboard-header h1::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 260px;
+    max-width: 100%;
+    height: 3px;
+    background-color: #a7835e;
+    border-radius: 4px;
+}
+
+/* תיאור */
+.admin-dashboard-subtitle {
+    color: #716f68;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+/* התאמה למסכים קטנים */
+@media (max-width: 700px) {
+    .admin-dashboard-header {
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .admin-dashboard-header h1 {
+        font-size: 24px;
+    }
+
+    .admin-dashboard-subtitle {
+        font-size: 14px;
+    }
+}
+/* רשת הכרטיסיות */
+.admin-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 165px;
+    gap: 20px;
+    align-content: start;
+}
+
+/* כרטיסייה */
+.admin-dashboard-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 165px;
+    min-height: 0;
+    background-color: #fff;
+    border: 1px solid #e8e2d9;
+    border-radius: 12px;
+    padding: 15px 22px 55px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* פס צד */
+.admin-dashboard-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100%;
+    background-color: #a7835e;
+    transition: width 0.2s ease;
+    z-index: 2;
+}
+
+/* רצועה תחתונה */
+.admin-dashboard-card::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    height: 45px;
+    background-color: #f8f7f3;
+    border-top: 1px solid #eee9e1;
+    z-index: 0;
+}
+
+.admin-dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(63, 81, 66, 0.08);
+}
+
+.admin-dashboard-card:hover::before {
+    width: 6px;
+}
+
+.admin-dashboard-card:focus-visible {
+    outline: 3px solid #a7835e;
+    outline-offset: 3px;
+}
+
+/* אייקון */
+.admin-dashboard-icon {
+    position: absolute;
+    top: 14px;
+    right: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    font-size: 27px;
+    margin: 0;
+    z-index: 1;
+}
+
+/* כותרת הכרטיסייה */
+.admin-dashboard-card h2 {
+    position: relative;
+    z-index: 1;
+    color: #3f5142;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+    padding: 3px 40px 9px 0;
+    border-bottom: 1px solid #eee9e1;
+}
+
+/* תיאור הכרטיסייה */
+.admin-dashboard-card p {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #77736c;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: center;
+    margin: 0;
+    padding: 0 8px;
+}
+
+/* נתון מספרי */
+.admin-dashboard-count {
+    position: absolute;
+    right: 22px;
+    bottom: 9px;
+    z-index: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: #3f5142;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.admin-dashboard-count::before {
+    content: "סה״כ במערכת";
+    color: #777b70;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+/* קישור */
+.admin-dashboard-link {
+    position: absolute;
+    left: 22px;
+    bottom: 13px;
+    z-index: 1;
+    display: inline-block;
+    color: #8b6848;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0;
+    transition: color 0.2s ease;
+}
+
+.admin-dashboard-card:hover .admin-dashboard-link {
+    color: #59432f;
+}
+
+/* הודעות שגיאה */
+.admin-error {
+    color: #a83232;
+    background-color: #f8e8e8;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+/* התאמה למסכים קטנים */
+@media (max-width: 700px) {
+    .admin-dashboard {
+        width: 100%;
+        padding: 12px;
+        margin: 20px auto;
+    }
+
+    .admin-dashboard > h1 {
+        font-size: 25px;
+        padding-right: 12px;
+    }
+
+    .admin-dashboard > h1::after {
+        right: 12px;
+        width: calc(100% - 12px);
+    }
+
+    .admin-dashboard-subtitle {
+        font-size: 14px;
+        padding-right: 16px;
+        margin-bottom: 24px;
+    }
+
+    .admin-dashboard-grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: 165px;
+        gap: 16px;
+    }
+
+    .admin-dashboard-card {
+        height: 165px;
+        padding: 15px 20px 55px;
+    }
+
+    .admin-dashboard-icon {
+        top: 14px;
+        right: 20px;
+        font-size: 26px;
+    }
+
+    .admin-dashboard-card h2 {
+        font-size: 18px;
+        padding-right: 38px;
+    }
+
+    .admin-dashboard-card p {
+        font-size: 14px;
+        padding: 0 5px;
+    }
+
+    .admin-dashboard-count {
+        right: 20px;
+        bottom: 9px;
+        font-size: 23px;
+        gap: 8px;
+    }
+
+    .admin-dashboard-count::before {
+        font-size: 12px;
+    }
+
+    .admin-dashboard-link {
+        left: 20px;
+        bottom: 13px;
+        font-size: 12px;
+    }
+}

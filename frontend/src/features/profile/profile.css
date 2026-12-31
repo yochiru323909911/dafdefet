@@ -866,3 +866,21 @@
   }
 }
 
+.account-ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.account-rating {
+  width: fit-content;
+  flex-wrap: wrap;
+}
+
+.account-rating-label {
+  font-weight: 600;
+}
+
+.account-rating-value {
+  font-weight: 600;
+}

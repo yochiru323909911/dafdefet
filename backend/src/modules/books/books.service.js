@@ -52,6 +52,7 @@ async function createBook(bookData, coverFile) {
   }
   return Book.findById(book._id).populate('category genre');
 }
+//get books 
 
 async function getBooks(filters = {}) {
   // Exclude books removed by Admin from the catalog
@@ -68,6 +69,30 @@ async function getBooks(filters = {}) {
   if (typeof filters.author === 'string' && filters.author.trim()) {
     query.author = new RegExp(`^${escapeRegex(filters.author.trim())}$`, 'i');
   }
+  // Additional filters for AI search
+if (filters.categoryId) {
+  query.category = filters.categoryId;
+}
+
+if (filters.genreId) {
+  query.genre = filters.genreId;
+}
+
+if (typeof filters.minRating === 'number') {
+  query.rating = { $gte: filters.minRating };
+}
+
+if (filters.availableOnly === true) {
+  const availableBookIds = await BookCopy.distinct('bookId', {
+    availabilityStatus: 'available',
+  });
+
+  if (availableBookIds.length === 0) {
+    return [];
+  }
+
+  query._id = { $in: availableBookIds };
+}
 
   const books = await Book.find(query).populate('category genre');
   if (!filters.includeCopies || books.length === 0) {
@@ -150,6 +175,8 @@ async function getBooks(filters = {}) {
     };
   });
 }
+
+
 
 function normalizeIdList(value) {
   if (value === undefined) {
@@ -297,7 +324,64 @@ async function getBookById(bookId) {
   return Book.findOne({
     _id: bookId,
     isDeleted: false
-}).populate('category genre');
+  }).populate('category genre');
 }
 
-export { createBook, getBooks, getBookMapLocations, getBookById };
+async function searchGoogleBooks(searchTerm) {
+  const term = typeof searchTerm === 'string' ? searchTerm.trim() : '';
+
+  if (!term) {
+    return [];
+  }
+
+  const apiKey = process.env.GOOGLE_BOOKS_API_KEY;
+
+  if (!apiKey) {
+    throw new Error('Google Books API key is not configured.');
+  }
+
+  const params = new URLSearchParams({
+    q: `intitle:${term}`,
+    maxResults: '10',
+    orderBy: 'relevance',
+    printType: 'books',
+    key: apiKey,
+  });
+
+  const response = await fetch(
+    `https://www.googleapis.com/books/v1/volumes?${params.toString()}`
+  );
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const error = new Error(
+      data?.error?.message || 'Google Books search failed.'
+    );
+    error.status = 502;
+    throw error;
+  }
+
+  return (data?.items || []).map((item) => {
+    const volumeInfo = item.volumeInfo || {};
+
+    return {
+      googleBooksId: item.id,
+      title: volumeInfo.title || '',
+      author: (volumeInfo.authors || []).join(', '),
+      description: volumeInfo.description || '',
+      imageUrl: volumeInfo.imageLinks?.thumbnail || '',
+      categories: volumeInfo.categories || [],
+      publisher: volumeInfo.publisher || '',
+      publishedDate: volumeInfo.publishedDate || '',
+    };
+  });
+}
+
+export {
+  createBook,
+  getBooks,
+  getBookMapLocations,
+  getBookById,
+  searchGoogleBooks,
+};

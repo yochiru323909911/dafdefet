@@ -6,25 +6,28 @@ import BookCopy from "../../models/BookCopy.js";
 import Book from "../../models/Book.js";
 import User from "../../models/User.js";
 
-// Recalculate the average rating after a review is created or deleted
+// Recalculate the average rating and count after a review is created or deleted
 export async function updateRatingForReview(review) {
     const filter = {
         type: review.type,
         isDeleted: false
     };
 
-    let updateField;
+    let updateFields = {};
     let Model;
 
     if (review.type === "BOOK") {
         filter.bookId = review.bookId;
-        updateField = "rating";
+        updateFields = {
+            rating: 0,
+            ratingCount: 0
+        };
         Model = Book;
     } else {
         filter.targetUserId = review.targetUserId;
-        updateField = review.type === "LENDER"
-            ? "lenderRating"
-            : "borrowerRating";
+        updateFields = {
+            [review.type === "LENDER" ? "lenderRating" : "borrowerRating"]: 0
+        };
         Model = User;
     }
 
@@ -33,14 +36,26 @@ export async function updateRatingForReview(review) {
         {
             $group: {
                 _id: null,
-                averageRating: { $avg: "$rating" }
+                averageRating: { $avg: "$rating" },
+                ratingCount: { $sum: 1 }
             }
         }
     ]);
 
-    const averageRating = result.length > 0
-        ? Number(result[0].averageRating.toFixed(2))
-        : 0;
+    if (result.length > 0) {
+        const averageRating = Number(result[0].averageRating.toFixed(2));
+
+        if (review.type === "BOOK") {
+            updateFields.rating = averageRating;
+            updateFields.ratingCount = result[0].ratingCount;
+        } else {
+            const ratingField = review.type === "LENDER"
+                ? "lenderRating"
+                : "borrowerRating";
+
+            updateFields[ratingField] = averageRating;
+        }
+    }
 
     const targetId = review.type === "BOOK"
         ? review.bookId
@@ -48,20 +63,18 @@ export async function updateRatingForReview(review) {
 
     await Model.updateOne(
         { _id: targetId },
-        { $set: { [updateField]: averageRating } }
+        { $set: updateFields }
     );
 }
 
 async function createReview(reviewData, userId) {
 
-    // Validate review type
     if (!["BOOK", "LENDER", "BORROWER"].includes(reviewData.type)) {
         const error = new Error("Invalid review type");
         error.statusCode = 400;
         throw error;
     }
 
-    // Validate rating
     if (
         !Number.isInteger(reviewData.rating) ||
         reviewData.rating < 1 ||
@@ -72,7 +85,6 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // Validate comment type
     if (
         reviewData.comment !== undefined &&
         typeof reviewData.comment !== "string"
@@ -82,21 +94,18 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // Validate comment length
     if (reviewData.comment && reviewData.comment.length > 1000) {
         const error = new Error("Comment cannot exceed 1000 characters");
         error.statusCode = 400;
         throw error;
     }
 
-    // Validate loan ID
     if (!mongoose.isValidObjectId(reviewData.loanId)) {
         const error = new Error("Invalid loan ID");
         error.statusCode = 400;
         throw error;
     }
 
-    // Find the loan
     const loan = await Loan.findById(reviewData.loanId);
 
     if (!loan) {
@@ -105,21 +114,18 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // Check that borrower and lender exist
     if (!loan.borrowerId || !loan.lenderId) {
         const error = new Error("Loan is missing borrower or lender information");
         error.statusCode = 500;
         throw error;
     }
 
-    // Reviews can only be created after the loan is returned
     if (loan.status !== "Returned") {
         const error = new Error("Review can only be created for returned loans");
         error.statusCode = 400;
         throw error;
     }
 
-    // Only the borrower can review the book or lender
     if (
         (reviewData.type === "BOOK" || reviewData.type === "LENDER") &&
         loan.borrowerId.toString() !== userId.toString()
@@ -129,7 +135,6 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // Only the lender can review the borrower
     if (
         reviewData.type === "BORROWER" &&
         loan.lenderId.toString() !== userId.toString()
@@ -139,10 +144,10 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // Check whether a review of this type already exists
     const existingReview = await Review.findOne({
         loanId: reviewData.loanId,
-        type: reviewData.type
+        type: reviewData.type,
+        isDeleted: false
     });
 
     if (existingReview) {
@@ -151,7 +156,6 @@ async function createReview(reviewData, userId) {
         throw error;
     }
 
-    // Determine the user being reviewed
     let targetUserId = null;
 
     if (reviewData.type === "LENDER") {
@@ -162,7 +166,6 @@ async function createReview(reviewData, userId) {
         targetUserId = loan.borrowerId;
     }
 
-    // Prepare the review data
     const reviewDataToSave = {
         type: reviewData.type,
         authorId: userId,
@@ -171,7 +174,6 @@ async function createReview(reviewData, userId) {
         comment: reviewData.comment
     };
 
-    // Add the book ID for BOOK reviews
     if (reviewData.type === "BOOK") {
 
         if (!mongoose.isValidObjectId(loan.bookCopyId)) {
@@ -191,17 +193,83 @@ async function createReview(reviewData, userId) {
         reviewDataToSave.bookId = bookCopy.bookId;
 
     } else {
-        // Add the user ID for LENDER or BORROWER reviews
         reviewDataToSave.targetUserId = targetUserId;
     }
 
-    // Save the review
     const review = await Review.create(reviewDataToSave);
 
-    // Update the relevant average rating
     await updateRatingForReview(review);
 
     return review;
 }
 
-export default { createReview };
+// Get active reviews for a specific book
+async function getBookReviews(bookId) {
+    if (!mongoose.isValidObjectId(bookId)) {
+        const error = new Error("Invalid book ID");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    return Review.find({
+        bookId,
+        type: "BOOK",
+        isDeleted: false
+    })
+        .populate("authorId", "fullName profileImage")
+        .sort({ createdAt: -1 });
+}
+
+// Get active reviews for a specific user and role
+async function getUserReviews(userId, type) {
+    if (!mongoose.isValidObjectId(userId)) {
+        const error = new Error("Invalid user ID");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    if (!["LENDER", "BORROWER"].includes(type)) {
+        const error = new Error("Invalid user review type");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    return Review.find({
+        targetUserId: userId,
+        type,
+        isDeleted: false
+    })
+        .populate("authorId", "fullName profileImage")
+        .sort({ createdAt: -1 });
+}
+
+// Get active reviews written by a specific user
+async function getMyReviews(userId) {
+    if (!mongoose.isValidObjectId(userId)) {
+        const error = new Error("Invalid user ID");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    return Review.find({
+        authorId: userId,
+        isDeleted: false
+    })
+        .populate("bookId", "title author imageUrl")
+        .populate("targetUserId", "fullName profileImage")
+        .sort({ createdAt: -1 });
+}
+
+export {
+    createReview,
+    getBookReviews,
+    getUserReviews,
+    getMyReviews
+};
+
+export default {
+    createReview,
+    getBookReviews,
+    getUserReviews,
+    getMyReviews
+};

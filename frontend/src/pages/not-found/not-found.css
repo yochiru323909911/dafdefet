@@ -1,0 +1,171 @@
+/* General */
+
+.not-found-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #fcf9f4;
+  color: #1c1c19;
+  font-family: "Assistant", sans-serif;
+}
+
+.not-found-container {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+/* Card */
+
+.not-found-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 32px 40px 24px;
+  border: 1px solid #c0c9be;
+  border-radius: 8px;
+  background: white;
+  text-align: center;
+}
+
+/* Illustration */
+
+.not-found-illustration {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 175px;
+  background: #f6f3ee;
+  border: 1px solid #c0c9be;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.not-found-number {
+  color: #003e1c;
+  font-family: "Alef", sans-serif;
+  font-size: clamp(90px, 18vw, 135px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 5px;
+}
+
+.book-decoration {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 38px;
+  opacity: 0.8;
+}
+
+
+
+/* Content */
+
+.not-found-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.not-found-label {
+  padding: 5px 14px;
+  border-radius: 30px;
+  background: #dce5da;
+  color: #003e1c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.not-found-content h1 {
+  margin: 0;
+  color: #1c1c19;
+  font-family: "Alef", sans-serif;
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1.35;
+}
+
+.not-found-content p {
+  margin: 0;
+  color: #717970;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* Actions */
+
+.not-found-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.not-found-actions .btn {
+  min-width: 155px;
+}
+
+/* Footer */
+
+.not-found-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid #c0c9be;
+  color: #717970;
+  font-size: 13px;
+}
+
+.not-found-footer span {
+  font-size: 18px;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .not-found-page {
+    padding: 16px;
+  }
+
+  .not-found-card {
+    padding: 24px 18px 20px;
+    gap: 18px;
+  }
+
+  .not-found-illustration {
+    min-height: 155px;
+  }
+
+  .book-decoration {
+    font-size: 32px;
+  }
+
+  .not-found-content h1 {
+    font-size: 25px;
+  }
+
+  .not-found-content p {
+    font-size: 14px;
+  }
+
+  .not-found-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .not-found-actions .btn {
+    width: 100%;
+  }
+}

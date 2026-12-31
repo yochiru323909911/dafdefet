@@ -5,19 +5,12 @@ import { useState ,useEffect} from 'react'
 import RequestByBook from '../components/RequestByBook.jsx'
 import './receivedRequests.css'
 
-const ReceivedRequestsPage = () => {
-  const [requests,setRequests]=useState([])
-  const [loanding,setLoading]=useState(true)
-  useEffect(()=>{
-  setLoading(true)
-  getReceivedRequests()
-  .then(data=>setRequests(data)).catch(err=>console.error(err))
-  .finally(()=>setLoading(false))
-  },[])
+const ReceivedRequestsPage = ({requests,setRequests,setRequestsCount,loading}) => {
+
   const activeRequests = requests.filter(
   request => request.status === 'Pending'
 );
-
+if (!loading)setRequestsCount(activeRequests.length)
 const inactiveRequests = requests.filter(
   request => request.status !== 'Pending'
 );
@@ -79,13 +72,13 @@ const groupedRequests = activeRequests.reduce((groups, request) => {
 }, {});
   return (<div className='received-requests-page'>
     <h2>בקשות פעילות</h2>
-    {loanding&&<p className='requests-loading'>טוען...</p>}
-    {activeRequests.length===0&&!loanding?<p className='requests-not-found'>לא נמצאו בקשות פעילות</p>
+    {loading&&<p className='requests-loading'>טוען...</p>}
+    {activeRequests.length===0&&!loading?<p className='requests-not-found'>לא נמצאו בקשות פעילות</p>
     :<>{Object.values(groupedRequests).map(group=><RequestByBook
     key={group.bookCopy._id} group={group} approve={approve} reject={reject}/>)}</>}
     <h2>בקשות קודמות</h2>
-    {loanding&&<p className='requests-loading'>טוען...</p>}
-        {inactiveRequests.length===0&&!loanding?<p className='requests-not-found'>לא נמצאו בקשות קודמות</p>
+    {/* {loading&&<p className='requests-loading'>טוען...</p>} */}
+        {inactiveRequests.length===0&&!loading?<p className='requests-not-found'>לא נמצאו בקשות קודמות</p>
     :<div className='requests-table-wrapper'>
     <table className='requests-table'>
   

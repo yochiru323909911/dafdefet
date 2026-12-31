@@ -1,0 +1,71 @@
+@import "./LoanRequestsTable.css";
+
+/* עמודת הסטטוס */
+.admin-users-table td:nth-last-child(2) {
+    text-align: center;
+    min-width: 100px;
+}
+
+.admin-users-table .admin-status {
+    display: inline-block;
+    min-width: 55px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.admin-users-table .admin-status.active {
+    background-color: #e5f0e6;
+    color: #356b3e;
+}
+
+.admin-users-table .admin-status.blocked {
+    background-color: #f8e5e3;
+    color: #a33c36;
+}
+
+/* עמודת הפעולות */
+.admin-users-table td:last-child {
+    text-align: center;
+    min-width: 135px;
+    background-color: #faf8f4;
+    border-right: 1px solid #e8e2d9;
+}
+
+/* כפתורי הפעולות */
+.admin-users-table .admin-action-button {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.admin-users-table .block-button {
+    background-color: #a94d43;
+    color: white;
+}
+
+.admin-users-table .block-button:hover {
+    background-color: #873b33;
+    transform: translateY(-1px);
+}
+
+.admin-users-table .unblock-button {
+    background-color: #477653;
+    color: white;
+}
+
+.admin-users-table .unblock-button:hover {
+    background-color: #365d40;
+    transform: translateY(-1px);
+}
+
+.admin-users-table .admin-action-button:focus-visible {
+    outline: 2px solid #526b50;
+    outline-offset: 3px;
+}

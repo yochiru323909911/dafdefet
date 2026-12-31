@@ -16,6 +16,7 @@ import userRouter from './modules/users/users.routes.js';
 import notificationsRouter from './modules/notifications/notifications.routes.js';
 import waitListRouter from './modules/waitlists/waitlists.routes.js';
 import adminRouter from './modules/admin/admin.routes.js';
+import aiRouter from './modules/ai/ai.routes.js'
 
 const app = express();
 const uploadsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../uploads');
@@ -36,5 +37,6 @@ app.use('/api/user', userRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/waitList', waitListRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/ai', aiRouter)
 
 export default app;

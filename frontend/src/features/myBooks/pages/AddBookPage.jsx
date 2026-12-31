@@ -7,7 +7,8 @@ import {
   findExistingBook,
   getCategories,
   getGenres,
-  searchBooks
+  searchBooks,
+  searchGoogleBooks,
 } from '../../catalog/catalog.api.js';
 import BookCard from '../../catalog/components/BookCard.jsx';
 import AppDialog from '../../../components/common/AppDialog.jsx';
@@ -17,11 +18,14 @@ export default function AddBookPage() {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
+
   const [dialog, setDialog] = useState({
     isOpen: false,
     type: 'info',
     title: '',
     message: '',
+    onConfirm: null,
   });
 
   const [existingCategories, setExistingCategories] = useState([]);
@@ -29,7 +33,10 @@ export default function AddBookPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
+  const [googleBooksResults, setGoogleBooksResults] = useState([]);
+  const [googleBooksSearching, setGoogleBooksSearching] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
+  const [selectedGoogleBook, setSelectedGoogleBook] = useState(null);
   const [showForm, setShowForm] = useState(false);
 
   const searchRequestRef = useRef(0);
@@ -38,6 +45,7 @@ export default function AddBookPage() {
     setDialog((prev) => ({
       ...prev,
       isOpen: false,
+      onConfirm: null,
     }));
   };
 
@@ -61,24 +69,50 @@ export default function AddBookPage() {
     const term = searchTerm.trim();
 
     if (!term) {
+      searchRequestRef.current++;
       setSearchResults([]);
+      setGoogleBooksResults([]);
       setSearching(false);
+      setGoogleBooksSearching(false);
       return undefined;
     }
 
     const requestNumber = ++searchRequestRef.current;
+    const controller = new AbortController();
+
     setSearching(true);
+    setGoogleBooksSearching(false);
+    setSearchResults([]);
+    setGoogleBooksResults([]);
 
     const timeoutId = window.setTimeout(async () => {
       try {
         const results = await searchBooks(term);
 
-        if (requestNumber === searchRequestRef.current) {
-          setSearchResults(results);
+        if (requestNumber !== searchRequestRef.current) {
+          return;
+        }
+
+        setSearchResults(results);
+
+        if (results.length === 0) {
+          setGoogleBooksSearching(true);
+
+          const googleResults = await searchGoogleBooks(term, {
+            signal: controller.signal,
+          });
+
+          if (requestNumber === searchRequestRef.current) {
+            setGoogleBooksResults(googleResults);
+          }
         }
       } catch (requestError) {
-        if (requestNumber === searchRequestRef.current) {
+        if (
+          requestNumber === searchRequestRef.current
+          && requestError.name !== 'AbortError'
+        ) {
           setSearchResults([]);
+          setGoogleBooksResults([]);
 
           setDialog({
             isOpen: true,
@@ -90,33 +124,61 @@ export default function AddBookPage() {
       } finally {
         if (requestNumber === searchRequestRef.current) {
           setSearching(false);
+          setGoogleBooksSearching(false);
         }
       }
     }, 300);
 
-    return () => window.clearTimeout(timeoutId);
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [searchTerm]);
 
   const selectExistingBook = (book) => {
     setSelectedBook(book);
+    setSelectedGoogleBook(null);
     setShowForm(true);
     setSearchResults([]);
+    setGoogleBooksResults([]);
+  };
+
+  const selectGoogleBook = (book) => {
+    setSelectedBook(null);
+    setSelectedGoogleBook(book);
+    setShowForm(true);
+    setSearchResults([]);
+    setGoogleBooksResults([]);
   };
 
   const startNewBook = () => {
     setSelectedBook(null);
+    setSelectedGoogleBook(null);
     setShowForm(true);
   };
+
+  const mapGoogleBookToBookCard = (googleBook) => ({
+    _id: `google-${googleBook.googleBooksId}`,
+    title: googleBook.title,
+    author: googleBook.author,
+    imageUrl: googleBook.imageUrl,
+    genreName: 'ספר מ-Google Books',
+    category: null,
+    availabilityStatus: 'unavailable',
+  });
 
   const addBook = async ({
     title,
     author,
     imageFile,
+    imageUrl,
+    description,
     category,
     genre,
     condition,
   }) => {
     setLoading(true);
+    setMessage('');
 
     try {
       const normalizedTitle = title.trim();
@@ -128,12 +190,26 @@ export default function AddBookPage() {
       let book = existing;
 
       if (!book) {
-        book = await createBook({
+        setMessage('הספר לא נמצא בקטלוג — יוצר את הספר...');
+
+        const bookData = {
           title: normalizedTitle,
           author: normalizedAuthor,
           category,
           genre,
-        }, imageFile);
+        };
+
+        if (description?.trim()) {
+          bookData.description = description.trim();
+        }
+
+        if (imageUrl?.trim()) {
+          bookData.imageUrl = imageUrl.trim();
+        }
+
+        book = await createBook(bookData, imageFile);
+      } else {
+        setMessage('הספר כבר קיים — יוצר עותק נוסף...');
       }
 
       const bookId = book?._id || book?.id;
@@ -144,17 +220,22 @@ export default function AddBookPage() {
 
       await createBookCopy(bookId, condition);
 
+      setMessage('');
+
       setDialog({
         isOpen: true,
         type: 'success',
         title: 'הספר נוסף בהצלחה!',
         message: 'הספר והעותק שלו נוספו לספרייה שלך.',
+        confirmText: 'מעבר לספרייה',
         onConfirm: () => navigate('/my-books', {
           state: { created: true },
         }),
       });
 
     } catch (requestError) {
+      setMessage('');
+
       setDialog({
         isOpen: true,
         type: 'error',
@@ -174,6 +255,12 @@ export default function AddBookPage() {
           <h1>הוספת ספר</h1>
         </header>
 
+        {message && (
+          <div className="add-book-alert add-book-alert--info">
+            {message}
+          </div>
+        )}
+
         {!showForm ? (
           <div className="book-search-step">
             <div className="book-search">
@@ -189,9 +276,11 @@ export default function AddBookPage() {
                   placeholder="שם הספר או חלק ממנו..."
                 />
 
-                {searching && (
+                {(searching || googleBooksSearching) && (
                   <span className="book-search__status">
-                    מחפש...
+                    {googleBooksSearching
+                      ? 'מחפש ב-Google Books...'
+                      : 'מחפש...'}
                   </span>
                 )}
               </div>
@@ -214,11 +303,32 @@ export default function AddBookPage() {
               </div>
             )}
 
-            {searchTerm.trim() && !searching && searchResults.length === 0 && (
-              <p className="book-search-empty">
-                לא נמצאו ספרים תואמים.
-              </p>
+            {googleBooksResults.length > 0 && (
+              <div className="book-search-results">
+                <p className="book-search-results__title">
+                  ספרים שנמצאו ב-Google Books
+                </p>
+
+                {googleBooksResults.map((book) => (
+                  <BookCard
+                    key={book.googleBooksId}
+                    book={mapGoogleBookToBookCard(book)}
+                    readOnly
+                    onSelect={() => selectGoogleBook(book)}
+                  />
+                ))}
+              </div>
             )}
+
+            {searchTerm.trim()
+              && !searching
+              && !googleBooksSearching
+              && searchResults.length === 0
+              && googleBooksResults.length === 0 && (
+                <p className="book-search-empty">
+                  לא נמצאו ספרים תואמים. ניתן להוסיף ספר באופן ידני.
+                </p>
+              )}
 
             <button
               type="button"
@@ -257,6 +367,7 @@ export default function AddBookPage() {
               categories={existingCategories}
               genres={existingGenres}
               initialBook={selectedBook}
+              suggestedBook={selectedGoogleBook}
             />
           </>
         )}
@@ -267,7 +378,10 @@ export default function AddBookPage() {
         type={dialog.type}
         title={dialog.title}
         message={dialog.message}
+        confirmText={dialog.confirmText}
+        showCancel={false}
         onConfirm={dialog.onConfirm || closeDialog}
+        onCancel={closeDialog}
       />
     </main>
   );

@@ -2,8 +2,8 @@
 import "./Home.css";
 import { useNavigate } from "react-router";
 import { useEffect, useState } from "react";
-import { getBooksHandler } from "../catalog/catalog.api";
-import BookCard from "../catalog/components/BookCard";
+import { getBooksHandler } from "../../features/catalog/catalog.api.js";
+import BookCard from "../../features/catalog/components/BookCard.jsx";
 
 function Home({
   stats = null,
@@ -40,7 +40,7 @@ function Home({
           return new Date(b.createdAt) - new Date(a.createdAt);
         });
 
-        setLatestBooks(sortedBooks.slice(0, 4));
+        setLatestBooks(sortedBooks.slice(0, 3));
       } catch (error) {
         console.error("Failed to fetch latest books:", error);
       } finally {

@@ -96,6 +96,20 @@ justify-content: start;}
     font-weight: 600;
     direction: ltr;
 }
+
+.loan-user-link {
+    color: #426747;
+    font-weight: 600;
+    text-decoration: none;
+    margin-right: 5px;
+    transition: color 0.2s ease;
+}
+
+.loan-user-link:hover {
+    color: #263f2b;
+    text-decoration: underline;
+}
+
 .confirmation-overlay {
     position: fixed;
     inset: 0;
@@ -209,4 +223,120 @@ justify-content: start;}
      background-color: #1E5631;
     color: #FFFFFF;
     border: 1px solid #c9dac9;
+}
+
+/* טאבלטים */
+@media (max-width: 768px) {
+
+    .loans-container {
+        width: 95%;
+    }
+
+    .loan-card {
+        padding: 10px 12px;
+        gap: 12px;
+    }
+
+    .loan-card-right {
+        gap: 12px;
+    }
+
+    .loan-img-book {
+        height: 90px;
+        max-width: 65px;
+    }
+
+    .loan-action-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .loan-borrower-header {
+        height: auto;
+        min-height: 80px;
+        gap: 10px;
+    }
+
+    .loan-borrower-header h2 {
+        font-size: 19px;
+    }
+
+    .loan-borrower-header span {
+        font-size: 13px;
+    }
+}
+
+
+/* טלפונים */
+@media (max-width: 480px) {
+
+    .loans-container {
+        width: 100%;
+        padding: 0 10px;
+    }
+
+    .loan-card {
+        height: auto;
+        min-height: 120px;
+        padding: 12px 10px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .loan-card-right {
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .loan-book-details {
+        font-size: 12px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .loan-img-book {
+        height: 80px;
+        width: 55px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .loan-status {
+        font-size: 11px;
+        padding: 4px 7px;
+        white-space: nowrap;
+    }
+
+    .loan-date {
+        font-size: 11px;
+        padding: 4px;
+    }
+
+    .loan-action-btn {
+        font-size: 12px;
+        padding: 8px 10px;
+        white-space: normal;
+    }
+
+    .loan-borrower-header {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 15px 0;
+        gap: 5px;
+    }
+
+    .loan-borrower-header h2 {
+        font-size: 18px;
+        margin: 0;
+    }
+
+    .loan-borrower-header span {
+        font-size: 12px;
+    }
+
+    .confirmation-modal {
+        padding: 20px;
+    }
 }

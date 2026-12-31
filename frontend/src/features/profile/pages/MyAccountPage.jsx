@@ -10,35 +10,65 @@ import AccountTabs from "../components/AccountTabs.jsx";
 import ProfilePage from "./ProfilePage.jsx";
 import MyBooksPage from "../../myBooks/pages/MyBooksPage.jsx";
 import NotificationsPage from "../../notifications/pages/NotificationsPage.jsx";
+import MyBorrowedBooksPage from "../../loans/pages/MyBorrowedBooksPage.jsx";
+import MyLentBooksPage from "../../loans/pages/MyLentBooksPage.jsx";
+import ReceivedRequestsPage from "../../loanRequests/pages/ReceivedRequestsPage.jsx";
+import MyWaitlistsPage from "../../waitlist/pages/MyWaitlistsPage.jsx";
+import {getBorrowedLoans,getlentLoans} from '../../loans/loans.api.js'
+import {getReceivedRequests} from '../../loanRequests/loanRequests.api.js'
+import MyReviewsPage from "../../reviews/pages/MyReviewsPage.jsx";
 
 const MyAccountPage = () => {
   const [profile, setProfile] = useState(null);
   const [activeTab, setActiveTab] = useState("personal");
-
+    const [myLoansCount, setMyLoansCount] = useState();
+    const [getLoansCount, setGetLoansCount] = useState();
+    const [requestsCount, setRequestsCount] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [myLoans, setMyLoans] = useState([]);
+  const [getLoans, setGetLoans] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [loadingGetLoan, setLoadingGetLoans] = useState(true);
+  const [loadingMyLoans, setLoadingMyLoans] = useState(true);
+  const [loadinRequests, setLoadinRequests] = useState(true);
+  const isActive = l => l.status === "Active" || l.status === "AwaitingPickup";
+  const fetchMyLoans=()=>{
+    setLoadingMyLoans(true)
+    getBorrowedLoans()
+    .then(data =>{setMyLoans(data), setMyLoansCount(data.filter(isActive).length)})
+    .catch(console.error)
+    .finally(()=>setLoadingMyLoans(false))
+  }
+  const fetchGetLoans=()=>{
+    setLoadingGetLoans(true)
+    getlentLoans()
+    .then(data =>{setGetLoans(data), setGetLoansCount(data.filter(isActive).length)})
+    .catch(console.error)
+    .finally(()=>setLoadingGetLoans(false))
 
+  }
+  const fetchRequest=()=>{
+    setLoadinRequests(true)
+      getReceivedRequests()
+    .then(data =>{setRequests(data), setRequestsCount(data.filter(r => r.status === "Pending").length)})
+    .catch(console.error)
+    .finally(()=>setLoadinRequests(false))
+  }
   useEffect(() => {
-    const getUser = async () => {
-      try {
-        setError(null);
+     getMeRequest()
+    .then(setProfile)
+    .catch(err =>
+      setError(err.response?.data?.message || "טעינת פרטי החשבון נכשלה")
+    )
+    .finally(() => setIsLoading(false));
 
-        const user = await getMeRequest();
-        console.log("User received from API:", user);
+  
 
-        setProfile(user);
-
-      } catch (error) {
-        setError(
-          error.response?.data?.message ||
-          "טעינת פרטי החשבון נכשלה"
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    getUser();
+fetchMyLoans()
+fetchGetLoans()
+fetchRequest()
+ 
   }, []);
 
   if (isLoading) {
@@ -58,15 +88,18 @@ const MyAccountPage = () => {
       </main>
     );
   }
-
   return (
     <main className="my-account-page">
 
-      <ProfileHeader profile={profile} />
+      <ProfileHeader profile={profile} myLoansCount={myLoansCount} getLoansCount={getLoansCount}/>
 
       <AccountTabs
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        myLoansCount={myLoansCount}
+        getLoansCount={getLoansCount}
+        requestsCount={requestsCount}
+        fetchFuncs={{fetchGetLoans,fetchMyLoans,fetchRequest}}
       />
 
       <section className="account-tab-content">
@@ -81,6 +114,11 @@ const MyAccountPage = () => {
         {activeTab === "books" && <MyBooksPage/> }
 
         {activeTab === "notifications" && <NotificationsPage />}
+        {activeTab === "myloans" && <MyBorrowedBooksPage loans={myLoans} setLoans={setMyLoans} setMyLoansCount={setMyLoansCount} loading={loadingMyLoans} />}
+        {activeTab === "getloans" && <MyLentBooksPage loans={getLoans} setLoans={setGetLoans} setGetLoansCount={setGetLoansCount} loading={loadingGetLoan} />}
+        {activeTab === "getrequests" && <ReceivedRequestsPage requests={requests} setRequests={setRequests} setRequestsCount={setRequestsCount} loading={loadinRequests} />}
+        {activeTab === "waitlist" && <MyWaitlistsPage />}
+        {activeTab === "myreviews" && <MyReviewsPage />}
 
       </section>
 

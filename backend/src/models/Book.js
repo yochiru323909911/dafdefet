@@ -1,4 +1,3 @@
-
 import mongoose from 'mongoose';
 
 const bookSchema = new mongoose.Schema(
@@ -6,25 +5,25 @@ const bookSchema = new mongoose.Schema(
     title: {
       type: String,
       required: true,
-      trim: true,
+      trim: true
     },
     author: {
       type: String,
-      trim: true,
+      trim: true
     },
     imageUrl: {
       type: String,
-      trim: true,
+      trim: true
     },
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',
-      required: true,
+      required: true
     },
     genre: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Genre',
-      required: true,
+      required: true
     },
 
     // Average rating of the book
@@ -35,16 +34,29 @@ const bookSchema = new mongoose.Schema(
       max: 5
     },
 
+    // Number of active reviews for the book
+    ratingCount: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
+
     // Added for Admin: allows soft deletion of books without deleting their history
     isDeleted: {
       type: Boolean,
       default: false
     },
+
+    description: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   {
     collection: 'books',
-    timestamps: true,
-  },
+    timestamps: true
+  }
 );
 
 export default mongoose.models.Book || mongoose.model('Book', bookSchema);

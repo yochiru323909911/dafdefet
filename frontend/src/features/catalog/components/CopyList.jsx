@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import useAuth from '../../../hooks/useAuth.js'
 import AppDialog from '../../../components/common/AppDialog.jsx'
 import {
@@ -105,7 +105,6 @@ const CopyList = ({ copies }) => {
           getBorrowedLoans(),
         ])
 
-        // Loan requests
         const nextRequestStates = {}
         const nextRequestIds = {}
 
@@ -124,7 +123,6 @@ const CopyList = ({ copies }) => {
           }
         })
 
-        // Wait list
         const nextWaitListStates = {}
 
         waitList.forEach((entry) => {
@@ -137,7 +135,6 @@ const CopyList = ({ copies }) => {
           }
         })
 
-        // Loan statuses
         const nextLoanStates = {}
         const nextLoanIds = {}
 
@@ -474,18 +471,30 @@ const CopyList = ({ copies }) => {
             <div className="copy-card__summary">
               <div className="copy-card__lender">
                 <strong>
-                  משאיל: {copy.OwnerId?.fullName || 'לא ידוע'}
+                  משאיל:{' '}
+                  {ownerId ? (
+                    <Link
+                      to={`/users/${ownerId}`}
+                      className="loan-user-link"
+                    >
+                      {copy.OwnerId?.fullName || 'צפייה בפרופיל'}
+                    </Link>
+                  ) : (
+                    'לא ידוע'
+                  )}
                 </strong>
 
-                {copy.OwnerId?.rating != null ? (
+                {copy.OwnerId?.lenderRating > 0 ? (
                   <span>
-                    ★ {copy.OwnerId.rating} אמינות
+                    ★ {Number(copy.OwnerId.lenderRating).toLocaleString('en-US', {
+                      maximumFractionDigits: 2,
+                    })} דירוג כמשאיל
                     {copy.OwnerId.completedLoansCount != null
-                      ? ` (${copy.OwnerId.completedLoansCount} השאלות)`
+                      ? ` (${copy.OwnerId.completedLoansCount} השאלות שהושלמו)`
                       : ''}
                   </span>
                 ) : (
-                  <span>אין דירוג אמינות</span>
+                  <span>עדיין אין דירוג כמשאיל</span>
                 )}
               </div>
 

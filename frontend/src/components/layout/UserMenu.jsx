@@ -11,16 +11,34 @@ const UserMenu = () => {
     };
 
     const displayName = user?.fullName?.trim();
+    const isAdmin = user?.role === 'admin';
 
     return (
         <div className="app-header__user-menu">
             {displayName && (
-                <span className="app-header__greeting">שלום, {displayName}</span>
+                <span className="app-header__greeting">
+                    שלום, {displayName}
+                </span>
             )}
+
+            {isAdmin && (
+                <NavLink
+                    className="app-header__admin"
+                    to="/admin-dashboard"
+                >
+                    חזרה לניהול
+                </NavLink>
+            )}
+
             <NavLink className="app-header__profile" to="/my-account">
                 החשבון שלי
             </NavLink>
-            <button className="app-header__logout" type="button" onClick={handleLogout}>
+
+            <button
+                className="app-header__logout"
+                type="button"
+                onClick={handleLogout}
+            >
                 התנתקות
             </button>
         </div>

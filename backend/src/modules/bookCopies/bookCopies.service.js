@@ -73,7 +73,7 @@ async function getBookCopies(bookId) {
   }
 
   const copies = await BookCopy.find({ bookId })
-    .populate('OwnerId', 'fullName city address')
+    .populate('OwnerId', 'fullName city address lenderRating')
     .lean();
 
   const lendersById = new Map();
@@ -121,7 +121,6 @@ async function getBookCopies(bookId) {
       ...copy,
       OwnerId: {
         ...copy.OwnerId,
-        rating: null,
         completedLoansCount:
           completedLoansByLender.get(copy.OwnerId._id.toString()) || 0,
       },
