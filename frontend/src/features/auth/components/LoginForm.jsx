@@ -1,11 +1,13 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import useAuth from "../../../hooks/useAuth.js";
 
 const LoginForm = () => {
     const { login } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
+    const from = location.state?.from;
 
     const [formData, setFormData] = useState({
         email: "",
@@ -35,11 +37,17 @@ const LoginForm = () => {
         try {
             const user = await login(formData);
 
-            if (user.role === "admin") {
+            if (from?.pathname) {
+                navigate(
+                    `${from.pathname}${from.search || ""}${from.hash || ""}`,
+                    { replace: true }
+                );
+            } else if (user.role === "admin") {
                 navigate("/admin-dashboard", { replace: true });
             } else {
                 navigate("/books-catalog", { replace: true });
             }
+
         } catch (error) {
             const errorCode = error.response?.data?.code;
 

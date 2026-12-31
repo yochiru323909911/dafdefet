@@ -65,7 +65,11 @@ const NotificationItem = ({
 
     const handleNavigation = () => {
         if (navigationTarget) {
-            navigate(`/my-account?tab=${navigationTarget.tab}`);
+            navigate('/my-account', {
+                state: {
+                    tab: navigationTarget.tab
+                }
+            });
         }
     };
 
