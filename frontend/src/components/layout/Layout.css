@@ -1,3 +1,4 @@
+
 .app-header {
   position: sticky;
   top: 0;
@@ -105,7 +106,8 @@
 }
 
 .app-header__auth .app-header__profile,
-.app-header__logout {
+.app-header__logout,
+.app-header__auth .app-header__admin {
   border-radius: 6px;
   padding: 8px 12px;
   font-family: inherit;
@@ -113,17 +115,41 @@
   font-weight: 600;
 }
 
+/* כפתור החשבון שלי */
 .app-header__auth .app-header__profile {
   border: 1px solid #c0c9be;
   background: #fff;
   color: #1c1c19 !important;
 }
 
+.app-header__auth .app-header__profile:hover {
+  background: #f3f1eb;
+}
+
+/* כפתור חזרה לניהול - לאדמין בלבד */
+.app-header__auth .app-header__admin {
+  border: 1px solid #a7835e;
+  background: #f1eee6;
+  color: #59432f !important;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+
+.app-header__auth .app-header__admin:hover {
+  background: #e8e1d5;
+}
+
+/* כפתור התנתקות */
 .app-header__logout {
   border: 1px solid #003e1c;
   background: #003e1c;
   color: #fff;
   cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.app-header__logout:hover {
+  background: #245b39;
 }
 
 .app-footer {
@@ -174,8 +200,19 @@
     margin-right: auto;
   }
 
+  .app-header__user-menu {
+    gap: 5px;
+  }
+
   .app-header__greeting {
     display: none;
+  }
+
+  .app-header__auth .app-header__profile,
+  .app-header__auth .app-header__admin,
+  .app-header__logout {
+    padding: 7px 9px;
+    font-size: 12px;
   }
 
   .app-footer__inner {

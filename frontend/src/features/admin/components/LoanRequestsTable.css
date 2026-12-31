@@ -24,6 +24,7 @@
     color: #3f5142;
     font-weight: 600;
     white-space: nowrap;
+    text-align: center;
 }
 
 .admin-table tbody tr:hover {

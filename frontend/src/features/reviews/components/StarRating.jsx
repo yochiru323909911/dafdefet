@@ -59,7 +59,9 @@ const StarRating = ({
 
       {showValue && (
         <span className="star-rating__value">
-          {rating > 0 ? `${rating.toFixed(2)} / 5` : 'אין דירוג'}
+          {rating > 0
+            ? `${rating.toLocaleString('en-US', { maximumFractionDigits: 2 })} / 5`
+            : 'אין דירוג'}
         </span>
       )}
     </div>

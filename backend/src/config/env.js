@@ -1,3 +1,4 @@
+
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -22,12 +23,7 @@ if (
     'JWT_SECRET must be set to a unique secret of at least 32 characters in backend/.env.'
   );
 }
-const openaiApiKey = process.env.OPENAI_API_KEY?.trim();
 
-if (!openaiApiKey) {
-  throw new Error(
-    'OPENAI_API_KEY must be set in backend/.env.'
-  );
-}
+const openaiApiKey = process.env.OPENAI_API_KEY?.trim() || null;
 
-export { port, openaiApiKey  };
+export { port, openaiApiKey };

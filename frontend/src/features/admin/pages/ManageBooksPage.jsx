@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from 'react'
 import {
     getAllBooks,
@@ -5,6 +6,7 @@ import {
 } from '../admin.api.js'
 
 import BooksTable from '../components/BooksTable.jsx'
+import './adminPages.css'
 
 // עמוד ניהול ספרים בממשק הניהול
 const ManageBooksPage = () => {
@@ -52,12 +54,13 @@ const ManageBooksPage = () => {
 
     return (
         <div className="admin-page">
-            <h1>ניהול ספרים</h1>
-
-            <p>
-                בעמוד זה ניתן לצפות בספרים הקיימים במערכת
-                ולהסיר ספרים לפי הצורך.
-            </p>
+            <div className="admin-page-header">
+                <h1>ניהול ספרים</h1>
+                <p>
+                    בעמוד זה ניתן לצפות בספרים הקיימים במערכת
+                    ולהסיר ספרים לפי הצורך.
+                </p>
+            </div>
 
             {error && (
                 <p className="admin-error">

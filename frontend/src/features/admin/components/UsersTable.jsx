@@ -20,7 +20,7 @@ const UsersTable = ({
 
     return (
         <div className="admin-table-container">
-            <table className="admin-table">
+            <table className="admin-table admin-users-table">
                 <thead>
                     <tr>
                         <th>שם מלא</th>

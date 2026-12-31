@@ -1,16 +1,16 @@
 
 import "../profile.css";
 
-const ProfileHeader = ({ profile,myLoansCount,getLoansCount }) => {
+const ProfileHeader = ({ profile, myLoansCount, getLoansCount }) => {
   const memberSince = profile.createdAt
     ? new Date(profile.createdAt).toLocaleDateString("he-IL", {
-        month: "long",
-        year: "numeric"
-      })
+      month: "long",
+      year: "numeric"
+    })
     : null;
 
-  const rating = Number(profile.rating) || 0;
-  
+  const rating = Number(profile.lenderRating) || 0;
+
   return (
     <section className="account-profile-header">
 
@@ -40,7 +40,11 @@ const ProfileHeader = ({ profile,myLoansCount,getLoansCount }) => {
               {"☆".repeat(5 - Math.round(rating))}
             </span>
 
-            <span>{rating.toFixed(1)}</span>
+            <span>
+              {rating > 0
+                ? rating.toLocaleString("en-US", { maximumFractionDigits: 2 })
+                : "אין דירוגים עדיין"}
+            </span>
           </div>
 
         </div>
@@ -50,12 +54,12 @@ const ProfileHeader = ({ profile,myLoansCount,getLoansCount }) => {
       <div className="account-statistics">
 
         <div className="account-stat-card">
-          <span className="account-stat-number">{myLoansCount?? "—"}/2</span>
+          <span className="account-stat-number">{myLoansCount ?? "—"}/2</span>
           <span className="account-stat-label">ספרים ששאלתי</span>
         </div>
 
         <div className="account-stat-card">
-          <span className="account-stat-number">{getLoansCount?? "—"}</span>
+          <span className="account-stat-number">{getLoansCount ?? "—"}</span>
           <span className="account-stat-label">ספרים שהשאלתי</span>
         </div>
 

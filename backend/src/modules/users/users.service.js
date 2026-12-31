@@ -232,4 +232,26 @@ export const deleteUser = async (userId) => {
     };
 };
 
+// GET PUBLIC USER PROFILE
+export const getPublicUserProfile = async (userId) => {
+    const user = await User.findOne({
+        _id: userId,
+        isDeleted: false
+    }).select(
+        "fullName profileImage lenderRating borrowerRating"
+    );
+
+    if (!user) {
+        throw createError("User not found", 404);
+    }
+
+    return {
+        _id: user._id,
+        fullName: user.fullName,
+        profileImage: user.profileImage,
+        lenderRating: user.lenderRating,
+        borrowerRating: user.borrowerRating
+    };
+};
+
 

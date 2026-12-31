@@ -1,5 +1,5 @@
 
-import "./Home.css";
+import "./home.css";
 import { useNavigate } from "react-router";
 import { useState } from "react";
 

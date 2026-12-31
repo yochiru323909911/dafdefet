@@ -93,12 +93,13 @@ const AdminDashboardPage = () => {
 
     return (
         <div className="admin-dashboard">
-            <h1>לוח בקרה – מנהל מערכת</h1>
+            <div className="admin-dashboard-header">
+                <h1>לוח בקרה – מנהל מערכת</h1>
 
-            <p className="admin-dashboard-subtitle">
-                ברוך הבא לממשק הניהול של הספרייה הקהילתית.
-            </p>
-
+                <p className="admin-dashboard-subtitle">
+                    ברוך הבא לממשק הניהול של הספרייה הקהילתית.
+                </p>
+            </div>
             {error && (
                 <p className="admin-error">
                     {error}

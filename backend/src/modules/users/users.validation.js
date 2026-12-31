@@ -1,8 +1,7 @@
-
 import Joi from "joi";
+import { objectId } from "../../middleware/validate.middleware.js";
 
 // UPDATE PROFILE
-
 export const updateProfileSchema = Joi.object({
   fullName: Joi.string()
     .trim()
@@ -29,7 +28,6 @@ export const updateProfileSchema = Joi.object({
 
 
 // CHANGE PASSWORD
-
 export const changePasswordSchema = Joi.object({
   currentPassword: Joi.string()
     .required(),
@@ -38,4 +36,10 @@ export const changePasswordSchema = Joi.object({
     .min(8)
     .max(72)
     .required()
+});
+
+
+// PUBLIC USER PROFILE
+export const publicUserProfileParamsSchema = Joi.object({
+  userId: objectId.required()
 });

@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import useAuth from '../../../hooks/useAuth.js'
 import {
   addToWaitList,
@@ -60,7 +60,6 @@ const CopyList = ({ copies }) => {
           getBorrowedLoans(),
         ])
 
-        // Loan requests
         const nextRequestStates = {}
 
         requests.forEach((request) => {
@@ -70,14 +69,11 @@ const CopyList = ({ copies }) => {
 
           if (!copyId) return
 
-          // Only Pending requests should affect the request button.
-          // Approved requests are handled according to their Loan status.
           if (request.status === 'Pending') {
             nextRequestStates[String(copyId)] = 'Pending'
           }
         })
 
-        // Wait list
         const nextWaitListStates = {}
 
         waitList.forEach((entry) => {
@@ -90,7 +86,6 @@ const CopyList = ({ copies }) => {
           }
         })
 
-        // Loan statuses
         const nextLoanStates = {}
 
         borrowedLoans.forEach((loan) => {
@@ -100,8 +95,6 @@ const CopyList = ({ copies }) => {
 
           if (!copyId) return
 
-          // Only active loan statuses should affect the catalog.
-          // Returned, Expired and Canceled do not leave any indication.
           if (['AwaitingPickup', 'Active'].includes(loan.status)) {
             nextLoanStates[String(copyId)] = loan.status
           }
@@ -283,18 +276,30 @@ const CopyList = ({ copies }) => {
             <div className="copy-card__summary">
               <div className="copy-card__lender">
                 <strong>
-                  משאיל: {copy.OwnerId?.fullName || 'לא ידוע'}
+                  משאיל:{' '}
+                  {ownerId ? (
+                    <Link
+                      to={`/users/${ownerId}`}
+                      className="loan-user-link"
+                    >
+                      {copy.OwnerId?.fullName || 'צפייה בפרופיל'}
+                    </Link>
+                  ) : (
+                    'לא ידוע'
+                  )}
                 </strong>
 
-                {copy.OwnerId?.rating != null ? (
+                {copy.OwnerId?.lenderRating > 0 ? (
                   <span>
-                    ★ {copy.OwnerId.rating} אמינות
+                    ★ {Number(copy.OwnerId.lenderRating).toLocaleString('en-US', {
+                      maximumFractionDigits: 2,
+                    })} דירוג כמשאיל
                     {copy.OwnerId.completedLoansCount != null
-                      ? ` (${copy.OwnerId.completedLoansCount} השאלות)`
+                      ? ` (${copy.OwnerId.completedLoansCount} השאלות שהושלמו)`
                       : ''}
                   </span>
                 ) : (
-                  <span>אין דירוג אמינות</span>
+                  <span>עדיין אין דירוג כמשאיל</span>
                 )}
               </div>
 

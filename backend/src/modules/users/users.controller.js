@@ -1,14 +1,24 @@
-import { changeUserPassword, deleteUser, getUserProfile, updateUserProfile } from "./users.service.js";
+import {
+    changeUserPassword,
+    deleteUser,
+    getUserProfile,
+    getPublicUserProfile,
+    updateUserProfile
+} from "./users.service.js";
 
-//error helper
+// Error helper
 const errorHandler = (res, error, message) => {
-    console.error(`${message}:`, error)
-    return res.status(error.statusCode || 500).json({
-        message: error.statusCode ? error.message : "Internal server error"
-    })
-}
+    console.error(`${message}:`, error);
 
-//getProfile
+    return res.status(error.statusCode || 500).json({
+        message: error.statusCode
+            ? error.message
+            : "Internal server error"
+    });
+};
+
+
+// Get personal profile
 export const getProfile = async (req, res) => {
     try {
         const userId = req.user.userId;
@@ -21,11 +31,28 @@ export const getProfile = async (req, res) => {
         });
 
     } catch (error) {
-        return errorHandler(res, error, "get profile error")
+        return errorHandler(res, error, "get profile error");
     }
 };
 
-//update user profile
+
+// Get public profile of another user
+export const getPublicProfile = async (req, res) => {
+    try {
+        const user = await getPublicUserProfile(req.params.userId);
+
+        return res.status(200).json({
+            message: "Public profile retrieved successfully",
+            user
+        });
+
+    } catch (error) {
+        return errorHandler(res, error, "get public profile error");
+    }
+};
+
+
+// Update user profile
 export const updateProfile = async (req, res) => {
     try {
         const userId = req.user.userId;
@@ -42,35 +69,41 @@ export const updateProfile = async (req, res) => {
         });
 
     } catch (error) {
-        return errorHandler(res, error, "update profile error")
+        return errorHandler(res, error, "update profile error");
     }
 };
 
-//change user password
+
+// Change user password
 export const changePassword = async (req, res) => {
     try {
-        const userId = req.user.userId
-        const currentPassword = req.body.currentPassword
-        const newPassword = req.body.newPassword
+        const userId = req.user.userId;
+        const currentPassword = req.body.currentPassword;
+        const newPassword = req.body.newPassword;
 
-        const result = await changeUserPassword(userId, currentPassword, newPassword)
+        const result = await changeUserPassword(
+            userId,
+            currentPassword,
+            newPassword
+        );
+
         return res.status(200).json(result);
 
     } catch (error) {
-        return errorHandler(res, error, "change password error")
-
+        return errorHandler(res, error, "change password error");
     }
-}
+};
 
-//soft delete user
+
+// Soft delete user
 export const softDeleteUser = async (req, res) => {
     try {
-        const userId=req.user.userId
-        const result=await deleteUser(userId)
-        return res.status(200).json(result)
+        const userId = req.user.userId;
+        const result = await deleteUser(userId);
+
+        return res.status(200).json(result);
 
     } catch (error) {
-        return errorHandler(res, error, "failed to delete user")
-
+        return errorHandler(res, error, "failed to delete user");
     }
-}
+};
