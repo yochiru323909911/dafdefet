@@ -3,7 +3,8 @@ import { Router } from "express";
 import {
     createReviewHandler,
     getBookReviewsHandler,
-    getUserReviewsHandler
+    getUserReviewsHandler,
+    getMyReviewsHandler
 } from "./reviews.controller.js";
 
 import validate from "../../middleware/validate.middleware.js";
@@ -32,6 +33,13 @@ router.get(
     validate(userReviewsParamsSchema, "params"),
     validate(userReviewsQuerySchema, "query"),
     getUserReviewsHandler
+);
+
+// Get reviews written by the authenticated user
+router.get(
+    "/my",
+    authMiddleware,
+    getMyReviewsHandler
 );
 
 // Create a review - authenticated users only

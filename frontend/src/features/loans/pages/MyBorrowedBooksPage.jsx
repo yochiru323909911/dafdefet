@@ -1,26 +1,15 @@
+
 import { useEffect } from 'react'
 import LoanCard from '../components/LoanCard'
-import LoanReviewsSection from '../../reviews/components/LoanReviewsSection'
 import MyRequestsPage from '../../loanRequests/pages/MyRequestsPage'
-import { Link } from 'react-router'
 
 const MyBorrowedBooksPage = ({
   loans,
-  setLoans,
   setMyLoansCount,
   loading
 }) => {
-
-  console.log("Loan data:", JSON.stringify(loans, null, 2));
-
-  // השאלות פעילות
   const activeLoans = loans.filter(
     loan => loan.status === 'Active' || loan.status === 'AwaitingPickup'
-  )
-
-  // השאלות שהוחזרו
-  const returnedLoans = loans.filter(
-    loan => loan.status === 'Returned'
   )
 
   useEffect(() => {
@@ -54,34 +43,6 @@ const MyBorrowedBooksPage = ({
           ))}
         </ul>
       )}
-
-      <h2>ספרים שהחזרתי – דירוגים וביקורות</h2>
-
-      {!loading && returnedLoans.length === 0 && (
-        <p>אין עדיין ספרים שהוחזרו.</p>
-      )}
-
-      {returnedLoans.map(loan => (
-        <div key={loan._id} className="returned-loan-review">
-          <h3>{loan.bookCopyId?.bookId?.title}</h3>
-
-          <p>
-            משאיל:{" "}
-            {loan.lenderId?._id ? (
-              <Link
-                to={`/users/${loan.lenderId._id}`}
-                className="loan-user-link"
-              >
-                {loan.lenderId.fullName}
-              </Link>
-            ) : (
-              "לא צוין"
-            )}
-          </p>
-
-          <LoanReviewsSection loan={loan} />
-        </div>
-      ))}
 
       <h2>היסטוריית הבקשות שלי</h2>
       <MyRequestsPage />

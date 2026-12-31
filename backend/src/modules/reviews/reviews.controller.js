@@ -56,8 +56,27 @@ async function getUserReviewsHandler(request, response) {
     }
 }
 
+// Get reviews written by the authenticated user
+async function getMyReviewsHandler(request, response) {
+    try {
+        const reviews = await reviewsService.getMyReviews(
+            request.user.userId
+        );
+
+        return response.status(200).json(reviews);
+
+    } catch (error) {
+        console.error("Failed to fetch my reviews:", error);
+
+        return response.status(error.statusCode || 500).json({
+            message: error.message || "Failed to fetch my reviews."
+        });
+    }
+}
+
 export {
     createReviewHandler,
     getBookReviewsHandler,
-    getUserReviewsHandler
+    getUserReviewsHandler,
+    getMyReviewsHandler
 };

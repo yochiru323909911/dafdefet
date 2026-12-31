@@ -16,6 +16,7 @@ import ReceivedRequestsPage from "../../loanRequests/pages/ReceivedRequestsPage.
 import MyWaitlistsPage from "../../waitlist/pages/MyWaitlistsPage.jsx";
 import {getBorrowedLoans,getlentLoans} from '../../loans/loans.api.js'
 import {getReceivedRequests} from '../../loanRequests/loanRequests.api.js'
+import MyReviewsPage from "../../reviews/pages/MyReviewsPage.jsx";
 
 const MyAccountPage = () => {
   const [profile, setProfile] = useState(null);
@@ -117,6 +118,7 @@ fetchRequest()
         {activeTab === "getloans" && <MyLentBooksPage loans={getLoans} setLoans={setGetLoans} setGetLoansCount={setGetLoansCount} loading={loadingGetLoan} />}
         {activeTab === "getrequests" && <ReceivedRequestsPage requests={requests} setRequests={setRequests} setRequestsCount={setRequestsCount} loading={loadinRequests} />}
         {activeTab === "waitlist" && <MyWaitlistsPage />}
+        {activeTab === "myreviews" && <MyReviewsPage />}
 
       </section>
 

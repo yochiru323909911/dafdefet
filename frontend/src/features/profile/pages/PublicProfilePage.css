@@ -1,3 +1,4 @@
+
 .public-profile-page {
     direction: rtl;
     width: 92%;
@@ -67,12 +68,14 @@
 /* אזור הדירוגים */
 
 .public-profile-ratings {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
+    direction: rtl;
 }
 
 .public-rating-section {
+    min-width: 0;
     overflow: hidden;
     background: #fff;
     border: 1px solid #dedbd2;
@@ -169,6 +172,10 @@
 
     .public-profile-header p {
         font-size: 13px;
+    }
+
+    .public-profile-ratings {
+        grid-template-columns: 1fr;
     }
 
     .public-rating-section__header {
