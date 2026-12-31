@@ -103,7 +103,7 @@ if (filters.availableOnly === true) {
     bookId: { $in: books.map((book) => book._id) },
   })
     .select('bookId availabilityStatus OwnerId')
-    .populate('OwnerId', 'fullName city address.street address.houseNumber')
+    .populate('OwnerId', 'fullName city address.street address.houseNumber lenderRating')
     .lean();
   const summariesByBookId = new Map();
 
@@ -150,6 +150,7 @@ if (filters.availableOnly === true) {
       if (!lender) {
         lender = {
           fullName: owner.fullName || 'משאיל',
+          lenderRating: owner.lenderRating || 0,
           copyCount: 0,
           statusCounts: {},
         };
