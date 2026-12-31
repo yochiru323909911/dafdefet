@@ -104,12 +104,12 @@
 }
 
 .app-dialog__confirm {
-  background: #5263d8;
+  background: #003e1c; 
   color: white;
 }
 
 .app-dialog__confirm:hover {
-  background: #4051c5;
+  background: #015526;
 }
 
 .app-dialog__cancel {
