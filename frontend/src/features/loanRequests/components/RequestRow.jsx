@@ -1,5 +1,7 @@
+
 import { useState } from "react";
 import StarRating from '../../reviews/components/StarRating.jsx'
+import { Link } from "react-router";
 
 function RequestRow({request,active,approve,reject}) {
     const [btnText1,setBtnText1]=useState('אישור בקשה')
@@ -20,7 +22,13 @@ function RequestRow({request,active,approve,reject}) {
       <div className="borrower-info">
         <div>
            <div className="borrower-name-rating">
-          <h5>{request.borrowerId?.fullName}</h5>
+           {request.borrowerId?._id ? (
+  <Link to={`/users/${request.borrowerId._id}`} className="request-borrower-link">
+    <h5>{request.borrowerId.fullName}</h5>
+  </Link>
+) : (
+  <h5>{request.borrowerId?.fullName}</h5>
+)}
           
            <StarRating
           value={request.borrowerId?.borrowerRating}

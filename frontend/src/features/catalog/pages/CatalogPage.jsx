@@ -159,10 +159,10 @@ const CatalogPage = () => {
 
     const availabilityFiltered = onlyAvailable
       ? sorted.filter((book) => book.copySummary
-          ? book.copySummary.statusCounts.available > 0
-          : book.availabilityStatus
-            ? book.availabilityStatus === 'available'
-            : book.status !== 'borrowed')
+        ? book.copySummary.statusCounts.available > 0
+        : book.availabilityStatus
+          ? book.availabilityStatus === 'available'
+          : book.status !== 'borrowed')
       : sorted
 
     return availabilityFiltered
@@ -318,8 +318,6 @@ const CatalogPage = () => {
             </div>
           ) : displayedBooks.length > 0 ? (
             <section className="catalog-grid" aria-label="רשימת ספרים">
-              {filteredBooks.map((book) => (
-                <BookCard key={book._id} book={book} statusView={true}/>
               {displayedBooks.map((book) => (
                 <BookCard key={book._id} book={book} />
               ))}

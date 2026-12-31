@@ -1,5 +1,4 @@
-
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect, useCallback } from "react";
 import { loginRequest } from "../features/auth/auth.api.js";
 
 // Create Auth Context
@@ -31,13 +30,26 @@ export const AuthProvider = ({ children }) => {
     };
 
     // Logout
-    const logout = () => {
+    const logout = useCallback(() => {
         setUser(null);
         setToken(null);
 
         localStorage.removeItem("token");
         localStorage.removeItem("user");
-    };
+    }, []);
+
+    // Handle expired or invalid token
+    useEffect(() => {
+        const handleUnauthorized = () => {
+            logout();
+        };
+
+        window.addEventListener("auth:unauthorized", handleUnauthorized);
+
+        return () => {
+            window.removeEventListener("auth:unauthorized", handleUnauthorized);
+        };
+    }, [logout]);
 
     const value = {
         user,

@@ -36,8 +36,11 @@ const getSafeUser = (user) => ({
   role: user.role,
   isEmailVerified: user.isEmailVerified,
   isBlocked: user.isBlocked,
-  createdAt: user.createdAt
+  createdAt: user.createdAt,
 
+  // User ratings
+  lenderRating: user.lenderRating,
+  borrowerRating: user.borrowerRating
 });
 
 

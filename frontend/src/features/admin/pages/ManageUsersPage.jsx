@@ -6,6 +6,7 @@ import {
 } from '../admin.api.js'
 
 import UsersTable from '../components/UsersTable.jsx'
+import './adminPages.css'
 
 // עמוד ניהול משתמשים בממשק הניהול
 const ManageUsersPage = () => {
@@ -59,12 +60,14 @@ const ManageUsersPage = () => {
 
     return (
         <div className="admin-page">
-            <h1>ניהול משתמשים</h1>
+            <div className="admin-page-header">
+                <h1>ניהול משתמשים</h1>
 
-            <p>
-                בעמוד זה ניתן לצפות במשתמשים הרשומים במערכת,
-                לחסום משתמשים ולבטל חסימות.
-            </p>
+                <p>
+                    בעמוד זה ניתן לצפות במשתמשים הרשומים במערכת,
+                    לחסום משתמשים ולבטל חסימות.
+                </p>
+            </div>
 
             {error && (
                 <p className="admin-error">

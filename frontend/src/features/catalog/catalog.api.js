@@ -255,3 +255,35 @@ export async function getMyWaitList() {
 
   return data;
 }
+
+export async function cancelLoanRequest(loanRequestId) {
+  const response = await fetch(`${API_BASE_URL}/api/loan-request/${loanRequestId}/cancel`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({
+      'Content-Type': 'application/json',
+    }),
+    body: JSON.stringify({ loanRequestId }),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'ביטול הבקשה נכשל');
+  }
+
+  return data;
+}
+
+export async function cancelLoan(loanId) {
+  const response = await fetch(`${API_BASE_URL}/api/loan/${loanId}/cancel`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({
+      'Content-Type': 'application/json',
+    }),
+    body: JSON.stringify({ loanId }),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || 'ביטול האיסוף נכשל');
+  }
+
+  return data;
+}

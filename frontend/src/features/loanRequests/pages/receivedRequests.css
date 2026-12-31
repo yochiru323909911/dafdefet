@@ -289,3 +289,12 @@
   align-items: center;
   gap: 12px;
 }
+.request-borrower-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.request-borrower-link:hover {
+    color: #426747;
+    text-decoration: underline;
+}

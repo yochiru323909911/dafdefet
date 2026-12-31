@@ -16,13 +16,17 @@ import ReceivedRequestsPage from "../../loanRequests/pages/ReceivedRequestsPage.
 import MyWaitlistsPage from "../../waitlist/pages/MyWaitlistsPage.jsx";
 import {getBorrowedLoans,getlentLoans} from '../../loans/loans.api.js'
 import {getReceivedRequests} from '../../loanRequests/loanRequests.api.js'
+import { useLocation } from 'react-router';
+
+import MyReviewsPage from "../../reviews/pages/MyReviewsPage.jsx";
 
 const MyAccountPage = () => {
+  const location = useLocation();
   const [profile, setProfile] = useState(null);
-  const [activeTab, setActiveTab] = useState("personal");
-    const [myLoansCount, setMyLoansCount] = useState();
-    const [getLoansCount, setGetLoansCount] = useState();
-    const [requestsCount, setRequestsCount] = useState();
+  const [activeTab, setActiveTab] = useState(location.state?.tab || 'personal');
+  const [myLoansCount, setMyLoansCount] = useState();
+  const [getLoansCount, setGetLoansCount] = useState();
+  const [requestsCount, setRequestsCount] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [myLoans, setMyLoans] = useState([]);
@@ -117,6 +121,7 @@ fetchRequest()
         {activeTab === "getloans" && <MyLentBooksPage loans={getLoans} setLoans={setGetLoans} setGetLoansCount={setGetLoansCount} loading={loadingGetLoan} />}
         {activeTab === "getrequests" && <ReceivedRequestsPage requests={requests} setRequests={setRequests} setRequestsCount={setRequestsCount} loading={loadinRequests} />}
         {activeTab === "waitlist" && <MyWaitlistsPage />}
+        {activeTab === "myreviews" && <MyReviewsPage />}
 
       </section>
 

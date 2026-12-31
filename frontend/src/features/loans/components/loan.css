@@ -106,6 +106,20 @@ justify-content: start;}
     font-weight: 600;
     direction: ltr;
 }
+
+.loan-user-link {
+    color: #426747;
+    font-weight: 600;
+    text-decoration: none;
+    margin-right: 5px;
+    transition: color 0.2s ease;
+}
+
+.loan-user-link:hover {
+    color: #263f2b;
+    text-decoration: underline;
+}
+
 .confirmation-overlay {
     position: fixed;
     inset: 0;

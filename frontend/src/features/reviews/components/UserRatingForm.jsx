@@ -6,6 +6,7 @@ import './UserRatingForm.css'
 const UserRatingForm = ({
   loanId,
   type,
+  targetName,
   onReviewSubmitted
 }) => {
   const [rating, setRating] = useState(0)
@@ -18,8 +19,8 @@ const UserRatingForm = ({
 
   const title =
     type === 'LENDER'
-      ? 'דירוג המשאיל'
-      : 'דירוג השואל'
+      ? `איך הייתה חוויית שאילת הספר מ${targetName}?`
+      : `איך הייתה חוויית ההשאלה שלך ל${targetName}?`
 
   const handleSubmit = async (event) => {
     event.preventDefault()

@@ -7,6 +7,7 @@ import {
 
 import LoansTable from '../components/LoansTable.jsx'
 import LoanRequestsTable from '../components/LoanRequestsTable.jsx'
+import './adminPages.css'
 
 // עמוד ניהול השאלות ובקשות ההשאלה
 const ManageLoansPage = () => {
@@ -43,12 +44,14 @@ const ManageLoansPage = () => {
 
     return (
         <div className="admin-page">
-            <h1>ניהול השאלות</h1>
+            <div className="admin-page-header">
+                <h1>ניהול השאלות</h1>
+                <p>
+                    בעמוד זה ניתן לצפות בהשאלות הקיימות
+                    ובבקשות ההשאלה שהוגשו במערכת.
+                </p>
+            </div>
 
-            <p>
-                בעמוד זה ניתן לצפות בהשאלות הקיימות
-                ובבקשות ההשאלה שהוגשו במערכת.
-            </p>
 
             {error && (
                 <p className="admin-error">

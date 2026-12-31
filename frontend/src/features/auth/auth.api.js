@@ -1,11 +1,11 @@
 import api from "../../services/api";
 
 export const loginRequest = async (credentials) => {
-    const response = await api.post("/auth/login", credentials);
+    const response = await api.post("/api/auth/login", credentials);
     return response.data;
 };
 export const registerRequest=async(userData)=>{
-    const response=await api.post("/auth/register", userData)
+    const response=await api.post("/api/auth/register", userData)
     return response.data
 }
 

@@ -34,17 +34,37 @@ api.interceptors.request.use(
     }
 );
 
+// Response Interceptor
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const status = error.response?.status;
+        const requestUrl = error.config?.url || "";
+
+        const isLoginRequest = requestUrl.includes("/auth/login");
+        const hasToken = Boolean(
+            error.config?.headers?.Authorization
+        );
+
+        if (status === 401 && hasToken && !isLoginRequest) {
+            window.dispatchEvent(new Event("auth:unauthorized"));
+        }
+
+        return Promise.reject(error);
+    }
+);
+
 export function getAuthHeaders(headers = {}) {
-  const token = localStorage.getItem('token');
-  if (!token) {
-    throw new Error('יש להתחבר כדי לבצע פעולה זו.');
-  }
+    const token = localStorage.getItem("token");
 
-  return {
-    ...headers,
-    Authorization: `Bearer ${token}`,
-  };
+    if (!token) {
+        throw new Error("יש להתחבר כדי לבצע פעולה זו.");
+    }
+
+    return {
+        ...headers,
+        Authorization: `Bearer ${token}`,
+    };
 }
-
 
 export default api;
