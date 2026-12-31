@@ -1,7 +1,9 @@
 
 import "./Home.css";
 import { useNavigate } from "react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getBooksHandler } from "../catalog/catalog.api";
+import BookCard from "../catalog/components/BookCard";
 
 function Home({
   stats = null,
@@ -9,9 +11,45 @@ function Home({
   recommendedBooks = [],
   heroImage = null,
 }) {
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
-    const [searchValue, setSearchValue] = useState("");
+  const [searchValue, setSearchValue] = useState("");
+  const [latestBooks, setLatestBooks] = useState(recommendedBooks);
+  const [loadingBooks, setLoadingBooks] = useState(true);
+
+  useEffect(() => {
+    const fetchLatestBooks = async () => {
+      try {
+        setLoadingBooks(true);
+
+        const response = await getBooksHandler();
+
+        const books =
+          response?.data?.books ??
+          response?.data?.data?.books ??
+          response?.data?.data ??
+          response?.data ??
+          response?.books ??
+          response;
+
+        if (!Array.isArray(books)) {
+          throw new Error("Invalid books response");
+        }
+
+        const sortedBooks = [...books].sort((a, b) => {
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        setLatestBooks(sortedBooks.slice(0, 4));
+      } catch (error) {
+        console.error("Failed to fetch latest books:", error);
+      } finally {
+        setLoadingBooks(false);
+      }
+    };
+
+    fetchLatestBooks();
+  }, []);
 
   return (
     <div className="home-page" dir="rtl">
@@ -33,26 +71,26 @@ function Home({
                 ותיהנו מספרים חדשים בלי לקנות אותם.
               </p>
 
-            <form
-            className="hero-search"
-            onSubmit={(e) => {
-                e.preventDefault();
-                navigate("/books-catalog", {
-                state: { searchValue },
-                });
-            }}
-            >
-            <input
-                type="search"
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                placeholder="חיפוש לפי שם ספר או מחבר..."
-            />
+              <form
+                className="hero-search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  navigate("/books-catalog", {
+                    state: { searchValue },
+                  });
+                }}
+              >
+                <input
+                  type="search"
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  placeholder="חיפוש לפי שם ספר או מחבר..."
+                />
 
-            <button type="submit" className="btn btn-primary">
-                חיפוש בקטלוג
-            </button>
-            </form>
+                <button type="submit" className="btn btn-primary">
+                  חיפוש בקטלוג
+                </button>
+              </form>
 
               {popularGenres.length > 0 && (
                 <div className="popular-genres">
@@ -73,51 +111,45 @@ function Home({
               )}
             </div>
 
+                        
             <div className="hero-visual">
               <div className="hero-image-wrapper">
-                {heroImage ? (
-                  <img
-                    src={heroImage}
-                    alt="ספרים בספרייה"
-                    className="hero-image"
-                  />
-                ) : (
-                  <div className="hero-image-placeholder">
-                    <span>📚</span>
-                    <p>עולם של ספרים מחכה לכם</p>
-                  </div>
-                )}
+                <img
+                  src="https://lh3.googleusercontent.com/aida/ALJJyrDr1Nrpm93qT0Inp6tyOBE-gvnKq_t9Di3igMGijT6QktsoYv_NG7WCGI8AjncL1Xb623d9dk1MmX9t9I1NR6bgYKIPDxSNMdgU_guu1rIxabo81IfzGUjGi3qj8QBzLtwDzVGc9VTb_8O0gfSUn31CJtJlEXO4w5UxGYOO6mhoGqTdmtR4SXvrh6TC7tl1KYQBjAgBer7DW3yzaczZVJhlgTXPN-0DrBFv6zYd9ayuvwCB-WxttMaoXw"
+                  alt="ערימת ספרים מודפסים על שולחן עץ באור בוקר חם"
+                  className="hero-image"
+                />
 
-                  <div className="hero-stats">
-                      <div className="stat-item">
-                        <strong>50+</strong>
-                        <span>ספרים בקטלוג</span>
-                      </div>
-                      <div className="stat-item">
-                        <strong>14 יום</strong>
-                        <span>תקופת השאלה</span>
-                      </div>
-
-                      <div className="stat-item">
-                        <strong>48 שעות</strong>
-                        <span>לשמירה לאיסוף</span>
-                      </div>
+                <div className="hero-stats">
+                  <div className="stat-item">
+                    <strong>50+</strong>
+                    <span>ספרים בקטלוג</span>
                   </div>
+
+                  <div className="stat-item">
+                    <strong>14 יום</strong>
+                    <span>תקופת השאלה</span>
+                  </div>
+
+                  <div className="stat-item">
+                    <strong>48 שעות</strong>
+                    <span>לשמירה לאיסוף</span>
+                  </div>
+                </div>
               </div>
             </div>
 
           </div>
         </section>
 
-        {/* Recommended Books */}
         <section className="recommended-section">
           <div className="home-container">
 
             <div className="section-header">
               <div>
-                <h2>ספרים מומלצים השבוע</h2>
+                <h2>ספרים חדשים שעלו לאתר</h2>
                 <p>
-                  גלו ספרים שאולי תאהבו לקרוא
+                  גלו ספרים שאולי עוד לא קראתם
                 </p>
               </div>
 
@@ -126,86 +158,22 @@ function Home({
               </a>
             </div>
 
-            {recommendedBooks.length > 0 ? (
+            {loadingBooks ? (
+              <div className="empty-books">
+                <p>טוענים ספרים...</p>
+              </div>
+            ) : latestBooks.length > 0 ? (
               <div className="books-grid">
 
-                {recommendedBooks.map((book) => (
-                  <a
-                    key={book._id || book.id}
-                    href={`/book-details/${book._id || book.id}`}
-                    className="book-card"
-                  >
-                    <div className="book-cover-wrapper">
-                      {book.image ? (
-                        <img
-                          src={book.image}
-                          alt={`כריכת הספר ${book.title}`}
-                          className="book-cover"
-                        />
-                      ) : (
-                        <div className="book-cover-placeholder">
-                          📖
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="book-info">
-
-                      <div className="book-meta">
-                        <span className="book-category">
-                          {book.category}
-                        </span>
-
-                        {book.availability && (
-                          <span
-                            className={`availability-badge ${
-                              book.availability === "AVAILABLE"
-                                ? "available"
-                                : "unavailable"
-                            }`}
-                          >
-                            {book.availability === "AVAILABLE"
-                              ? "זמין"
-                              : "לא זמין"}
-                          </span>
-                        )}
-                      </div>
-
-                      <h3>{book.title}</h3>
-
-                      <p className="book-author">
-                        {book.author}
-                      </p>
-
-                    </div>
-
-                    {(book.rating != null ||
-                      book.ownerRating != null) && (
-                      <div className="book-ratings">
-
-                        {book.rating != null && (
-                          <span>
-                            ★ {book.rating}
-                          </span>
-                        )}
-
-                        {book.ownerRating != null && (
-                          <span>
-                            דירוג משאיל: {book.ownerRating}
-                          </span>
-                        )}
-
-                      </div>
-                    )}
-
-                  </a>
+                {latestBooks.map((book) => (
+                  <BookCard key={book._id} book={book}/>
                 ))}
 
               </div>
             ) : (
               <div className="empty-books">
                 <span>📚</span>
-                <p>הספרים המומלצים יוצגו כאן בקרוב</p>
+                <p>הספרים החדשים יוצגו כאן בקרוב</p>
                 <a href="/books-catalog" className="text-link">
                   מעבר לקטלוג הספרים
                 </a>
