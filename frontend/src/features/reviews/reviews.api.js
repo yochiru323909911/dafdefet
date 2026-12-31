@@ -20,3 +20,9 @@ export const getUserReviews = async (userId, type) => {
   })
   return response.data
 }
+
+// שליפת הביקורות שכתב המשתמש המחובר
+export const getMyReviews = async () => {
+  const response = await api.get('/reviews/my')
+  return response.data
+}
