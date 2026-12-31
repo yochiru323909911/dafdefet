@@ -35,7 +35,7 @@ const MyLentBooksPage = ({loans,setLoans,setGetLoansCount,loading}) => {
     {loading&&<p className='loading-loans'>טוען...</p>}
     {loans.length===0&&!loading?
     <p className='loans-not-found'>לא נמצאו השאלות</p>:<ul className='loan-ul'>{
-    loans.map(loan=><LoanCard key={loan._id} loan={loan} type="lent" pickup={pickup} returnBook={returnBook}/>)}</ul>}
+    [...loans].reverse().map(loan=><LoanCard key={loan._id} loan={loan} type="lent" pickup={pickup} returnBook={returnBook}/>)}</ul>}
     </div>
   )
 }
