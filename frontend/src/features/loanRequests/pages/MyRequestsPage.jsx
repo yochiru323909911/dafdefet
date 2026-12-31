@@ -27,7 +27,7 @@ const MyRequestsPage = () => {
                 </tr>
               </thead>
               {requests.length===0&&!loanding?<p className='requests-not-found'>לא נמצאו בקשות</p>:<tbody>{
-      requests.map(request=><RequestCard key={request._id} request={request}/>)
+      [...requests].reverse().map(request=><RequestCard key={request._id} request={request}/>)
       }</tbody>}
         </table></div></>
   )
