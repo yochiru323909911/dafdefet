@@ -243,14 +243,33 @@ async function getUserReviews(userId, type) {
         .sort({ createdAt: -1 });
 }
 
+// Get active reviews written by a specific user
+async function getMyReviews(userId) {
+    if (!mongoose.isValidObjectId(userId)) {
+        const error = new Error("Invalid user ID");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    return Review.find({
+        authorId: userId,
+        isDeleted: false
+    })
+        .populate("bookId", "title author imageUrl")
+        .populate("targetUserId", "fullName profileImage")
+        .sort({ createdAt: -1 });
+}
+
 export {
     createReview,
     getBookReviews,
-    getUserReviews
+    getUserReviews,
+    getMyReviews
 };
 
 export default {
     createReview,
     getBookReviews,
-    getUserReviews
+    getUserReviews,
+    getMyReviews
 };

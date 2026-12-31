@@ -1,0 +1,367 @@
+
+/* ========================================
+   עמוד הביקורות שלי
+======================================== */
+
+.my-reviews-page {
+  direction: rtl;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+
+  width: calc(100% - 80px);
+  max-width: 1250px;
+  margin: 0 auto 40px;
+}
+
+/* ========================================
+   כרטיסיות ראשיות
+======================================== */
+
+.my-reviews-section {
+  min-width: 0;
+  padding: 18px;
+
+  background-color: #F6F3EE;
+  border: 1px solid #E7E5DF;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(28, 28, 25, 0.035);
+}
+
+/* ========================================
+   כותרת כל כרטיסייה
+======================================== */
+
+.my-reviews-section__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid #DCD8CE;
+}
+
+.my-reviews-section__header h2 {
+  margin: 0 0 3px;
+  color: #003E1C;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.my-reviews-section__header p {
+  margin: 0;
+  color: #687168;
+  font-size: 0.88rem;
+}
+
+/* אייקון עגול */
+
+.my-reviews-section__icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background-color: #E4EDE4;
+  color: #003E1C;
+
+  font-size: 20px;
+}
+
+/* ========================================
+   תוכן הכרטיסיות
+======================================== */
+
+.my-reviews-section__content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* כרטיס השאלה שממתינה לדירוג */
+
+.my-reviews-loan {
+  min-width: 0;
+  padding: 12px;
+
+  background-color: #FCF9F4;
+  border: 1px solid #E7E5DF;
+  border-radius: 9px;
+}
+
+.my-reviews-loan > h3 {
+  margin: 0 0 10px;
+  color: #003E1C;
+  font-size: 1rem;
+}
+
+/* ========================================
+   אזור דירוגים וביקורות
+======================================== */
+
+.my-reviews-page .loan-reviews-section {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.my-reviews-page .loan-reviews-section > h3 {
+  margin: 0 0 5px;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+/* הצגת טופסי הדירוג אחד מתחת לשני */
+
+.my-reviews-page .loan-reviews-grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 5px;
+}
+
+/* כרטיס פנימי של כל טופס */
+
+.my-reviews-page .loan-review-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  padding: 5px;
+  margin: 0;
+
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+}
+
+/* ========================================
+   הקטנת החלק העליון של הטפסים
+======================================== */
+
+/* הטופס עצמו */
+
+.my-reviews-page .loan-review-card .user-rating-form,
+.my-reviews-page .loan-review-card .book-review-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+
+  gap: 7px;
+  padding: 0;
+
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* כותרת הטופס */
+
+.my-reviews-page .loan-review-card .user-rating-form h3,
+.my-reviews-page .loan-review-card .book-review-form h3 {
+  font-size: 0.85rem;
+  line-height: 1.2;
+
+  margin: 0;
+  padding: 0 0 4px;
+
+  border-bottom: 1px solid #E5EAE2;
+}
+
+/* צמצום הרווחים בשדות */
+
+.my-reviews-page .loan-review-card .user-rating-form__field,
+.my-reviews-page .loan-review-card .book-review-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  margin: 0;
+}
+
+/* כיתובים כמו "הדירוג שלך" ו"כתיבת ביקורת (לא חובה)" */
+
+.my-reviews-page .loan-review-card .user-rating-form label,
+.my-reviews-page .loan-review-card .book-review-form label {
+  font-size: 0.78rem;
+  line-height: 1.2;
+  font-weight: 600;
+
+  margin: 0;
+}
+
+/* ========================================
+   שדה כתיבת הביקורת
+======================================== */
+
+.my-reviews-page .loan-review-card .user-rating-form textarea,
+.my-reviews-page .loan-review-card .book-review-form textarea {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 125px;
+  box-sizing: border-box;
+
+  padding: 10px;
+
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+
+  resize: vertical;
+}
+
+/* מונה תווים */
+
+.my-reviews-page .loan-review-card .user-rating-form__counter,
+.my-reviews-page .loan-review-card .book-review-form__counter {
+  font-size: 0.72rem;
+  margin: 0;
+}
+
+/* כפתור שליחה */
+
+.my-reviews-page .loan-review-card .user-rating-form__submit,
+.my-reviews-page .loan-review-card .book-review-form__submit {
+  margin-top: 2px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+/* ========================================
+   ביקורות שכבר נכתבו
+======================================== */
+
+.my-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.my-review-card {
+  min-width: 0;
+  padding: 13px;
+
+  background-color: #FCF9F4;
+  border: 1px solid #E7E5DF;
+  border-radius: 9px;
+}
+
+.my-review-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.my-review-card__header h3 {
+  margin: 4px 0 0;
+  color: #003E1C;
+  font-size: 0.98rem;
+}
+
+.my-review-type {
+  color: #687168;
+  font-size: 0.82rem;
+}
+
+.my-review-comment {
+  margin: 10px 0;
+  color: #333;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.my-review-date {
+  color: #687168;
+  font-size: 0.8rem;
+}
+
+/* ========================================
+   הודעות
+======================================== */
+
+.my-reviews-message {
+  margin: 8px 0;
+  color: #687168;
+  line-height: 1.5;
+}
+
+.my-reviews-error {
+  color: #A63830;
+  text-align: center;
+}
+
+/* ========================================
+   התאמה למסכים קטנים
+======================================== */
+
+@media (max-width: 850px) {
+  .my-reviews-page {
+    grid-template-columns: 1fr;
+    width: calc(100% - 40px);
+  }
+}
+
+@media (max-width: 550px) {
+  .my-reviews-page {
+    width: calc(100% - 24px);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .my-reviews-section {
+    padding: 13px;
+  }
+
+  .my-reviews-section__header h2 {
+    font-size: 1.08rem;
+  }
+
+  .my-review-card__header {
+    flex-direction: column;
+  }
+}
+
+
+/* שם הספר - עיצוב אלגנטי ועדין */
+.my-reviews-page .my-reviews-loan > h3 {
+  position: relative;
+
+  margin: 0 0 16px;
+  padding: 0 0 9px;
+
+  color: #655B43;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.5;
+
+  text-align: right;
+}
+
+/* קו הפרדה קצר ועדין */
+.my-reviews-page .my-reviews-loan > h3::after {
+  content: "";
+  display: block;
+  width: 90px;
+  height: 2px;
+  margin-top: 7px;
+  background-color: #A69A78;
+  border-radius: 2px;
+}
+

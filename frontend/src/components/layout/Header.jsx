@@ -18,7 +18,7 @@ const Header = () => {
                 <div className="app-header__links">
                     <NavLink to="/" end>ראשי</NavLink>
                     <NavLink to="/books-catalog">קטלוג ספרים</NavLink>
-                    <NavLink to="/AddBook">הוסף ספר</NavLink>
+                    <NavLink to="/my-books">הספרים שלי</NavLink>
                 </div>
 
                 <div className="app-header__auth">

@@ -39,9 +39,7 @@ async function getBookCopiesHandler(request, response) {
 
 async function getBooksByOwnerHandler(request, response) {
   try {
-    console.log("getBooksByOwnerHandler")
     const userId = request.user.userId;
-    console.log("userId", userId);
     const userBooks = await getBooksByOwner(userId);
     return response.status(200).json(userBooks);
   } catch (error) {

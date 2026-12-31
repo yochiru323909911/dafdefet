@@ -18,6 +18,7 @@ import {getBorrowedLoans,getlentLoans} from '../../loans/loans.api.js'
 import {getReceivedRequests} from '../../loanRequests/loanRequests.api.js'
 import { useLocation } from 'react-router';
 
+import MyReviewsPage from "../../reviews/pages/MyReviewsPage.jsx";
 
 const MyAccountPage = () => {
   const location = useLocation();
@@ -120,6 +121,7 @@ fetchRequest()
         {activeTab === "getloans" && <MyLentBooksPage loans={getLoans} setLoans={setGetLoans} setGetLoansCount={setGetLoansCount} loading={loadingGetLoan} />}
         {activeTab === "getrequests" && <ReceivedRequestsPage requests={requests} setRequests={setRequests} setRequestsCount={setRequestsCount} loading={loadinRequests} />}
         {activeTab === "waitlist" && <MyWaitlistsPage />}
+        {activeTab === "myreviews" && <MyReviewsPage />}
 
       </section>
 

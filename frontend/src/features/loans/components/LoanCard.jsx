@@ -1,9 +1,8 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router';
+import AppDialog from '../../../components/common/AppDialog.jsx';
 import './loan.css';
-import PickupConfirmation from './PickupConfirmation';
-import ReturnConfirmation from './ReturnConfirmation';
 
 function LoanCard({ loan, type, pickup, returnBook }) {
     const status =
@@ -12,8 +11,25 @@ function LoanCard({ loan, type, pickup, returnBook }) {
         loan.status === "Returned" ? "הוחזר" :
         loan.status === "Canceled" ? "בוטל" : "פג תוקף";
 
-    const [showPickup, setShowPickup] = useState(false);
-    const [showReturn, setShowReturn] = useState(false);
+    const [busy, setBusy] = useState(false);
+
+    const [dialog, setDialog] = useState({
+        isOpen: false,
+        type: 'info',
+        title: '',
+        message: '',
+        confirmText: 'אישור',
+        cancelText: 'ביטול',
+        onConfirm: null,
+    });
+
+    const closeDialog = () => {
+        setDialog((prev) => ({
+            ...prev,
+            isOpen: false,
+            onConfirm: null,
+        }));
+    };
 
     // המשתמש שמולו מתבצעת ההשאלה
     const otherUser = type === "borrowed"
@@ -23,6 +39,61 @@ function LoanCard({ loan, type, pickup, returnBook }) {
     const otherUserLabel = type === "borrowed"
         ? "משאיל"
         : "שואל";
+
+    const executeAction = async (action) => {
+        closeDialog();
+        setBusy(true);
+
+        try {
+            if (action === 'pickup') {
+                await pickup(loan._id);
+
+                setDialog({
+                    isOpen: true,
+                    type: 'success',
+                    title: 'איסוף הספר אושר!',
+                    message: 'איסוף הספר אושר בהצלחה. תקופת ההשאלה החלה.',
+                });
+            }
+
+            else if (action === 'return') {
+                await returnBook(loan._id);
+
+                setDialog({
+                    isOpen: true,
+                    type: 'success',
+                    title: 'החזרת הספר אושרה!',
+                    message: 'החזרת הספר אושרה בהצלחה.',
+                });
+            }
+
+        } catch (error) {
+            setDialog({
+                isOpen: true,
+                type: 'error',
+                title: 'הפעולה נכשלה',
+                message: error.message || 'אירעה שגיאה בביצוע הפעולה. נסו שוב.',
+            });
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleAction = (action) => {
+        const isPickup = action === 'pickup';
+
+        setDialog({
+            isOpen: true,
+            type: 'confirm',
+            title: isPickup ? 'אישור איסוף הספר' : 'אישור החזרת הספר',
+            message: isPickup
+                ? 'האם לאשר שהשואל אסף את הספר? לאחר האישור תתחיל תקופת ההשאלה.'
+                : 'האם לאשר שהספר הוחזר למשאיל?',
+            confirmText: 'כן, אשר',
+            cancelText: 'ביטול',
+            onConfirm: () => executeAction(action),
+        });
+    };
 
     return (
         <>
@@ -102,18 +173,20 @@ function LoanCard({ loan, type, pickup, returnBook }) {
                             {loan.status === "AwaitingPickup" && (
                                 <button
                                     className="loan-action-btn"
-                                    onClick={() => setShowPickup(true)}
+                                    disabled={busy}
+                                    onClick={() => handleAction('pickup')}
                                 >
-                                    אשר לקיחת הספר
+                                    {busy ? 'מעדכן...' : 'אשר לקיחת הספר'}
                                 </button>
                             )}
 
                             {loan.status === "Active" && (
                                 <button
                                     className="loan-action-btn"
-                                    onClick={() => setShowReturn(true)}
+                                    disabled={busy}
+                                    onClick={() => handleAction('return')}
                                 >
-                                    אשר החזרה
+                                    {busy ? 'מעדכן...' : 'אשר החזרה'}
                                 </button>
                             )}
                         </>
@@ -121,27 +194,17 @@ function LoanCard({ loan, type, pickup, returnBook }) {
                 </div>
             </li>
 
-            {showPickup && (
-                <PickupConfirmation
-                    onConfirm={async (id) => {
-                        await pickup(id);
-                        setShowPickup(false);
-                    }}
-                    onCancel={setShowPickup}
-                    loanId={loan._id}
-                />
-            )}
-
-            {showReturn && (
-                <ReturnConfirmation
-                    onConfirm={async (id) => {
-                        await returnBook(id);
-                        setShowReturn(false);
-                    }}
-                    onCancel={setShowReturn}
-                    loanId={loan._id}
-                />
-            )}
+            <AppDialog
+                isOpen={dialog.isOpen}
+                type={dialog.type}
+                title={dialog.title}
+                message={dialog.message}
+                confirmText={dialog.confirmText}
+                cancelText={dialog.cancelText}
+                showCancel={dialog.type === 'confirm'}
+                onConfirm={dialog.onConfirm || closeDialog}
+                onCancel={closeDialog}
+            />
         </>
     );
 }

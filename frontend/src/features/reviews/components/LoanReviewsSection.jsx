@@ -33,6 +33,10 @@ const LoanReviewsSection = ({ loan }) => {
   const bookId = getId(loan?.bookCopyId?.bookId)
   const loanId = getId(loan)
 
+  // שמות השואל והמשאיל
+  const borrowerName = loan?.borrowerId?.fullName || 'השואל'
+  const lenderName = loan?.lenderId?.fullName || 'המשאיל'
+
   const isBorrower = String(userId) === String(borrowerId)
   const isLender = String(userId) === String(lenderId)
 
@@ -143,8 +147,6 @@ const LoanReviewsSection = ({ loan }) => {
 
   return (
     <section className="loan-reviews-section">
-      <h3>דירוגים וביקורות</h3>
-
       <div className="loan-reviews-grid">
         {isBorrower && (
           <>
@@ -170,6 +172,7 @@ const LoanReviewsSection = ({ loan }) => {
                 <UserRatingForm
                   loanId={loanId}
                   type="LENDER"
+                  targetName={lenderName}
                   onReviewSubmitted={handleReviewSubmitted}
                 />
               )}
@@ -187,6 +190,7 @@ const LoanReviewsSection = ({ loan }) => {
               <UserRatingForm
                 loanId={loanId}
                 type="BORROWER"
+                targetName={borrowerName}
                 onReviewSubmitted={handleReviewSubmitted}
               />
             )}
