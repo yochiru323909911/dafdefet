@@ -57,6 +57,46 @@ const getCopySummaryLabel = (copySummary) => {
         .join(' · ')
 }
 
+const StarRating = ({ rating = 0, count = null }) => {
+    const value = Number(rating) || 0
+    const roundedRating = Math.round(value)
+
+    return (
+        <div
+            className="book-rating"
+            aria-label={`דירוג ${value.toFixed(1)} מתוך 5`}
+        >
+            <span className="book-rating__stars" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                        key={star}
+                        className={star <= roundedRating ? 'book-rating__star--filled' : ''}
+                    >
+                        ★
+                    </span>
+                ))}
+            </span>
+
+            {value > 0 ? (
+                <>
+                    <span className="book-rating__value">
+                        {value.toFixed(1)}
+                    </span>
+                    {count !== null && (
+                        <span className="book-rating__count">
+                            ({count})
+                        </span>
+                    )}
+                </>
+            ) : (
+                <span className="book-rating__empty">
+                    אין דירוג עדיין
+                </span>
+            )}
+        </div>
+    )
+}
+
 const BookCard = ({
     book,
     onSelect,
@@ -174,6 +214,10 @@ const BookCard = ({
                     <h2>{book.title}</h2>
                     {book.author && <p className="book-card__author">{book.author}</p>}
                     {category && <p className="book-card__category">{category}</p>}
+                    <StarRating
+                        rating={book.rating}
+                        count={book.ratingCount}
+                    />
                     {copyCondition && (
                         <span className={`book-status book-status--${statusVariant} book-card__copy-status`}>
                             {statusLabel}
@@ -238,8 +282,15 @@ const BookCard = ({
                                     <ul className="book-locations-dialog__lenders">
                                         {location.lenders.map((lender, lenderIndex) => (
                                             <li key={`${lender.fullName}-${lenderIndex}`}>
-                                                {lender.fullName}
-                                                {lender.copyCount > 1 && ` · ${lender.copyCount} עותקים`}
+                                                <div className="book-locations-dialog__lender">
+                                                    <span>{lender.fullName}</span>
+
+                                                    {lender.copyCount > 1 && (
+                                                        <span> · {lender.copyCount} עותקים</span>
+                                                    )}
+
+                                                    <StarRating rating={lender.lenderRating} />
+                                                </div>
                                             </li>
                                         ))}
                                     </ul>

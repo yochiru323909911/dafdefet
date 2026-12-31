@@ -348,3 +348,52 @@
   height: 84px;
   font-size: 28px;
 }
+
+.book-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    direction: ltr;
+    flex-direction: row-reverse;
+    width: fit-content;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.book-rating__stars {
+    display: inline-flex;
+    gap: 1px;
+    color: #d5d5d5;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.book-rating__star--filled {
+    color: #f5b301;
+}
+
+.book-rating__value {
+    color: #444;
+    font-weight: 600;
+}
+
+.book-rating__count {
+    color: #888;
+}
+
+.book-rating__empty {
+    color: #999;
+    font-size: 12px;
+    direction: rtl;
+}
+
+.book-locations-dialog__lender {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.book-locations-dialog__lender .book-rating {
+    margin-top: 0;
+}
