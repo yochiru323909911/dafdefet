@@ -118,11 +118,16 @@
   color: #717970;
 }
 .requests-not-found{
-    justify-content: center;
-    height: 200px;
+     justify-content: center;
+    height: 150px;
     display: flex;
-    align-items: center; 
-}
+    align-items: center;
+    border: 1px solid #c0c9be;
+  border-radius: 8px;
+  background: #f6f3ee;
+  padding: 8px 12px;
+  color: #414941;
+  margin-bottom: 5px;}
 .requests-loading{
    justify-content: center;
     height: 200px;

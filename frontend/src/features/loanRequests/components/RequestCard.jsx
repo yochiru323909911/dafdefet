@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router';
 import '../pages/myRequests.css'
-function RequestCard({request}) {
+function RequestCard({request,type}) {
     const status={
         "Pending":"ממתין לאישור",
       "Approved":"אושר",
@@ -14,7 +14,7 @@ function RequestCard({request}) {
                     <div className='book-title'>{request.bookCopyId?.bookId?.title}</div>
                     <div className='book-author'>{request.bookCopyId?.bookId?.author}</div>
                   </td>
-                  <td><span className='lender-name'>{request.bookCopyId?.OwnerId?.fullName}</span> • <span className='lender-location'>{request.bookCopyId?.OwnerId?.city} </span></td>
+                  <td><span className='lender-name'>{type?request.borrowerId?.fullName:request.bookCopyId?.OwnerId?.fullName}</span> • <span className='lender-location'>{type?request.borrowerId?.city:request.bookCopyId?.OwnerId?.city} </span></td>
                   <td className='request-date'>{new Date(request.requestedAt).toLocaleDateString('he-IL')}</td>
                   <td className='request-date'>{request.respondedAt?<>{new Date(request.respondedAt).toLocaleDateString('he-IL')}</>:<>--</>}</td>
                   <td >

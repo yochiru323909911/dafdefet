@@ -45,9 +45,9 @@ const AccountTabs = ({
         >
           {tab.label}
 
-          {tab.id === "myloans" && <>({myLoansCount ?? "—"})</>}
-          {tab.id === "getloans" && <>({getLoansCount ?? "—"})</>}
-          {tab.id === "getrequests" && <>({requestsCount ?? "—"})</>}
+          {tab.id === "myloans" && <>({myLoansCount ?? "-"})</>}
+          {tab.id === "getloans" && <>({getLoansCount ?? "-"})</>}
+          {tab.id === "getrequests" && <>({requestsCount ?? "-"})</>}
         </button>
       ))}
     </nav>
