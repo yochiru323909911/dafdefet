@@ -85,7 +85,7 @@ const groupedRequests = activeRequests.reduce((groups, request) => {
   <thead>
                 <tr class="request-row">
                   <th >ספר ומחבר</th>
-                  <th >משאיל ומיקום</th>
+                  <th >שואל ומיקום</th>
                   <th >תאריך בקשה</th>
                   <th >תאריך עדכון</th>
                   <th >סטטוס</th>
@@ -93,7 +93,7 @@ const groupedRequests = activeRequests.reduce((groups, request) => {
                 </tr>
               </thead>
       <tbody>
-    {inactiveRequests.map(request=><RequestCard request={request}/>)}</tbody></table>
+    {inactiveRequests.map(request=><RequestCard request={request}  type={"lender"}/>)}</tbody></table>
    </div>}
    </div>
   )
